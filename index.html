@@ -376,7 +376,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=12;const GAME_LABEL='0.4.1';
+const GAME_VER=13;const GAME_LABEL='0.4.2';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -1886,7 +1886,7 @@ function drawWanderer(s,walk){
   coat='#1f2433',coatHi='#2e3548',tunic='#3b4459',pants='#70778a',pantsSh='#575d6e',boot='#3b2a24',bootHi='#5a4236',fur='#2a2326',silver='#cfd8e6',
   gold='#d9b45a',hair='#7fd0ee',hairHi='#c4efff',hairSh='#4ea6cc',skin='#f6e6dc',eye='#e6b530',rune='#6fd8ff';
  const up=wk?-Math.abs(Math.cos(ph))*.9:Math.sin(t*2)*.25,hs=(RM?0:Math.sin(t*2.3)*.4)+s*.3,cs=s*.8+(wk?Math.sin(ph)*.6:(RM?0:Math.sin(t*1.6)*.3));// hs: hair sway; cs: coat-tail swing
- g.save();g.translate(0,up+(walk===undefined?0:6));// in play +6 plants the boots on the shadow; menu tiles keep the shared framing
+ g.save();g.translate(0,up+(walk===undefined?0:6));g.translate(0,18);g.scale(1.15,1.15);g.translate(0,-18);// in play +6 plants the boots on the shadow; menu tiles keep the shared framing. Drawn 15% larger (grown about the feet) at the owner's request
  // long coat, back half: two tails reaching below the knees, swinging with the stride
  g.fillStyle=coat;g.beginPath();g.moveTo(-4.6,-13);g.quadraticCurveTo(-6.4,0,-7.6+cs,14.6);g.lineTo(-3.2+cs,13.4);g.lineTo(0,4);g.lineTo(3.2+cs,13.4);g.lineTo(7.6+cs,14.6);g.quadraticCurveTo(6.4,0,4.6,-13);g.closePath();g.fill();
  // long sky-blue hair behind the shoulders, down to the waist
