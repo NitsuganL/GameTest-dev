@@ -376,7 +376,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=11;const GAME_LABEL='0.4.0';
+const GAME_VER=12;const GAME_LABEL='0.4.1';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -595,7 +595,7 @@ console.assert(need(1)===7&&need(10)===54,'xp curve');
 const KEY=DEV_CH?'overclock-v1-dev':'overclock-v1';// the dev copy has its own save
 let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins:{},skin:'default'};
 // Dark Lord (key 'default', formerly Bone Sovereign) is free; the others only come from end-of-run treasure chests (or the dev code)
-const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1},pyro:{name:'Pyromancer',chest:1},fallen:{name:'The Fallen Sorcerer',chest:1},archangel:{name:'Archangel',chest:1},wraith:{name:'Frost Wraith',chest:1},astral:{name:'Astral Herald',chest:1},countess:{name:'Blood Countess',chest:1},revenant:{name:'Dread Revenant',chest:1}};
+const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1},pyro:{name:'Pyromancer',chest:1},fallen:{name:'The Fallen Sorcerer',chest:1},archangel:{name:'Archangel',chest:1},wraith:{name:'Frost Wraith',chest:1},astral:{name:'Astral Herald',chest:1},countess:{name:'Blood Countess',chest:1},revenant:{name:'Dread Revenant',chest:1},wanderer:{name:'Azure Wanderer',chest:1}};
 const owned=k=>!SKINS[k].chest||!!save.skins[k];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{...s.up},unlock:{missiles:1,...s.unlock},skins:{...s.skins}}}catch(e){}
 if((save.skinV||0)<2){save.skinV=2;save.skin='default'}// one-time switch of older saves to the new default skin
@@ -1049,7 +1049,7 @@ function showSkinLabel(){const k=previewSkin||save.skin;
 function previewOn(e){const b=e.target.closest('[data-skin]');if(!b)return;previewSkin=b.dataset.skin;showSkinLabel()}
 function previewOff(){if(previewSkin===null)return;previewSkin=null;showSkinLabel()}
 // skin case: a strip of skin tiles scrolls past a centre marker, slowing to a stop on the skin already won
-const SKIN_COL={lich:'#9a6bff',pyro:'#ff6a2a',fallen:'#e0457a',archangel:'#ffd35a',wraith:'#8fe6ff',astral:'#6a4bd8',countess:'#e01e3c',revenant:'#2ee6e0'};
+const SKIN_COL={lich:'#9a6bff',pyro:'#ff6a2a',fallen:'#e0457a',archangel:'#ffd35a',wraith:'#8fe6ff',astral:'#6a4bd8',countess:'#e01e3c',revenant:'#2ee6e0',wanderer:'#7fd0ee'};
 function skinPic(k){const T=96,c=document.createElement('canvas');c.width=c.height=T;// g is the main canvas: borrow its corner for one draw, the next frame paints over it
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,T,T);g.setTransform(1.5,0,0,1.5,T/2,T*.64);drawSkin(0,k);g.restore();c.getContext('2d').drawImage(cv,0,0,T,T,0,0,T,T);return c}
 function openCase(win){const ks=Object.keys(SKINS).filter(k=>SKINS[k].chest),N=48,WI=42,STEP=126,pics={},st=$('#cstrip');ks.forEach(k=>pics[k]=skinPic(k));
@@ -1340,7 +1340,7 @@ function paintEnemy(g,type,r,t){
 function drawPlayer(){
  g.save();g.translate(R.x,R.y);g.scale(PLAYER_SCALE,PLAYER_SCALE);if(R.inv>0&&(R.t*20|0)%2)g.globalAlpha=.45;
  // floats: slow hover bob (shadow shrinks as it rises), robe hem trails behind while moving and ripples gently
- const bob=RM||save.skin==='countess'||save.skin==='revenant'?0:Math.sin(R.t*3)*2.5;// the countess and the revenant walk on the ground instead of hovering
+ const bob=RM||save.skin==='countess'||save.skin==='revenant'||save.skin==='wanderer'?0:Math.sin(R.t*3)*2.5;// the countess and the revenant walk on the ground instead of hovering
  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,21,12-bob*.8,3.5,0,0,7);g.fill();
  g.scale(R.face,1);g.translate(0,-4-bob);const s=(R.moving?-2.5:0)+(RM?0:Math.sin(R.t*4)*.8);
  if(!OUTLINE){drawSkin(s,0,R.moving);g.restore();return}
@@ -1371,6 +1371,7 @@ function drawSkin(s,key,walk){
  if(key==='wraith')return drawWraith(s);
  if(key==='astral')return drawAstral(s);
  if(key==='revenant')return drawRevenant(s,walk);
+ if(key==='wanderer')return drawWanderer(s,walk);
  drawDarkLord(s);
 }
 // Dark Lord (the free starter skin): a hooded sorcerer, not undead. Face lost in shadow with two ember eyes, an iron spike crown worn over the hood,
@@ -1876,6 +1877,59 @@ function drawFallen(s){
  g.lineCap='butt';
  g.restore();
 }
+// Azure Wanderer skin (original design): a calm traveller with long sky-blue hair and golden eyes, a long open charcoal coat with a
+// dark fur collar held by a silver crescent clasp, slate tunic with a gold trim line, brown belt, loose grey trousers tucked into laced
+// boots. Own touches: silver-trimmed coat edges with faint blue runes at the hem, and a glowing water orb floating over the right hand.
+// Walks on the ground (no hover) like the countess and the revenant.
+function drawWanderer(s,walk){
+ const t=RM?0:ct(),ph=walk&&!RM?R.t*9:0,wk=walk&&!RM?1:0,poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
+  coat='#1f2433',coatHi='#2e3548',tunic='#3b4459',pants='#70778a',pantsSh='#575d6e',boot='#3b2a24',bootHi='#5a4236',fur='#2a2326',silver='#cfd8e6',
+  gold='#d9b45a',hair='#7fd0ee',hairHi='#c4efff',hairSh='#4ea6cc',skin='#f6e6dc',eye='#e6b530',rune='#6fd8ff';
+ const up=wk?-Math.abs(Math.cos(ph))*.9:Math.sin(t*2)*.25,hs=(RM?0:Math.sin(t*2.3)*.4)+s*.3,cs=s*.8+(wk?Math.sin(ph)*.6:(RM?0:Math.sin(t*1.6)*.3));// hs: hair sway; cs: coat-tail swing
+ g.save();g.translate(0,up+(walk===undefined?0:6));// in play +6 plants the boots on the shadow; menu tiles keep the shared framing
+ // long coat, back half: two tails reaching below the knees, swinging with the stride
+ g.fillStyle=coat;g.beginPath();g.moveTo(-4.6,-13);g.quadraticCurveTo(-6.4,0,-7.6+cs,14.6);g.lineTo(-3.2+cs,13.4);g.lineTo(0,4);g.lineTo(3.2+cs,13.4);g.lineTo(7.6+cs,14.6);g.quadraticCurveTo(6.4,0,4.6,-13);g.closePath();g.fill();
+ // long sky-blue hair behind the shoulders, down to the waist
+ g.fillStyle=hairSh;g.beginPath();g.moveTo(-3.7,-21);g.quadraticCurveTo(-4.2,-25,0,-25.2);g.quadraticCurveTo(4.2,-25,3.7,-21);g.quadraticCurveTo(5.4,-11,5.2+hs,-2.4);g.lineTo(2.8+hs,-3.6);g.lineTo(2.2,-13);g.lineTo(-2.2,-13);g.lineTo(-2.8+hs,-3.6);g.lineTo(-5.2+hs,-2.4);g.quadraticCurveTo(-5.4,-11,-3.7,-21);g.closePath();g.fill();
+ // legs: loose grey trousers tucked into laced boots; in step when walking
+ for(const i of[0,1]){const sg=i?1:-1,q=ph+(i?Math.PI:0),fx=sg*1.7+(wk?Math.sin(q)*3:0),fy=17.6-(wk?Math.max(0,Math.cos(q))*1.5:0),kx=(sg*1.6+fx)/2+.4,ky=(-1+fy)/2+1;
+  g.lineCap='round';g.strokeStyle=i?pants:pantsSh;g.lineWidth=3.2;g.beginPath();g.moveTo(sg*1.6,-1);g.lineTo(kx,ky);g.lineTo(fx,fy-5.2);g.stroke();
+  g.strokeStyle=boot;g.lineWidth=2.3;g.beginPath();g.moveTo(fx,fy-5.4);g.lineTo(fx,fy-.8);g.stroke();
+  g.strokeStyle=bootHi;g.lineWidth=.3;g.beginPath();for(let y=fy-4.8;y<fy-1;y+=1){g.moveTo(fx-.7,y);g.lineTo(fx+.7,y+.5)}g.stroke();// laces
+  g.fillStyle=boot;g.beginPath();g.ellipse(fx+.6,fy,1.8,.65,0,0,7);g.fill()}
+ g.lineCap='butt';
+ // slate tunic with a gold trim line running down from the collar
+ g.fillStyle=tunic;g.beginPath();g.moveTo(-3.6,-13.2);g.quadraticCurveTo(-4.1,-7,-3.6,-.6);g.lineTo(3.6,-.6);g.quadraticCurveTo(4.1,-7,3.6,-13.2);g.quadraticCurveTo(0,-14,-3.6,-13.2);g.closePath();g.fill();
+ g.strokeStyle=gold;g.lineWidth=.35;g.beginPath();g.moveTo(-1.6,-13.4);g.lineTo(0,-10.8);g.lineTo(1.6,-13.4);g.moveTo(0,-10.8);g.lineTo(0,-.8);g.stroke();
+ // brown belt with a silver buckle
+ g.fillStyle='#4a3428';g.fillRect(-3.9,-3.6,7.8,1.4);g.strokeStyle=silver;g.lineWidth=.35;g.strokeRect(-.8,-3.7,1.6,1.6);
+ // coat front: open panels down both sides, silver-trimmed edges, faint runes glowing at the hem
+ for(const k of[-1,1]){g.fillStyle=k<0?coat:coatHi;g.beginPath();g.moveTo(k*2.2,-13.6);g.lineTo(k*4.8,-13);g.quadraticCurveTo(k*5.8,-2,k*6.6+cs,10.6);g.lineTo(k*3.4+cs,9.4);g.quadraticCurveTo(k*3.4,-2,k*2.6,-9);g.closePath();g.fill();
+  g.strokeStyle=silver;g.lineWidth=.3;g.beginPath();g.moveTo(k*2.6,-9);g.quadraticCurveTo(k*3.4,-2,k*3.4+cs,9.4);g.lineTo(k*6.6+cs,10.6);g.stroke();
+  if(!RM){g.fillStyle=rune;g.globalAlpha=.45+.35*Math.sin(t*2+k);for(const d of[0,1,2])g.fillRect(k*(4+d*.9)+cs-.25,9.6+d*.32,.5,.5);g.globalAlpha=1}}
+ // sleeves: left hand on the hip, right arm relaxed with fingerless gloves
+ g.lineCap='round';g.strokeStyle=coat;g.lineWidth=2;g.beginPath();g.moveTo(-4.4,-12.4);g.lineTo(-6.6,-7);g.lineTo(-4.2,-3.4);g.moveTo(4.4,-12.4);g.lineTo(6,-6.6);g.lineTo(6.6,-2.4);g.stroke();
+ g.strokeStyle=silver;g.lineWidth=.35;g.beginPath();g.moveTo(-6.9,-7.4);g.lineTo(-6,-6.4);g.moveTo(5.5,-6.9);g.lineTo(6.6,-6.3);g.stroke();
+ g.lineCap='butt';g.fillStyle='#15161c';g.beginPath();g.arc(-4,-3.3,.95,0,7);g.arc(6.7,-1.9,.95,0,7);g.fill();g.fillStyle=skin;g.fillRect(-4.4,-3.9,.8,.5);g.fillRect(6.3,-1.5,.8,.6);
+ // water orb hovering over the right hand, with a slow inner swirl
+ {const oy=RM?0:Math.sin(t*2.2)*.6,ox=7.4,yy=-5.4+oy,og=g.createRadialGradient(ox-.5,yy-.5,.2,ox,yy,2.2);og.addColorStop(0,'#e8fbff');og.addColorStop(.5,'#5ccdf5');og.addColorStop(1,'rgba(40,140,220,.15)');
+  g.fillStyle=og;g.beginPath();g.arc(ox,yy,2.2,0,7);g.fill();
+  if(!RM){g.strokeStyle='rgba(230,250,255,.7)';g.lineWidth=.3;g.beginPath();g.arc(ox,yy,1.2,t*3,t*3+2.2);g.stroke()}}
+ // shoulders, then the dark fur collar with a silver crescent clasp
+ for(const k of[-1,1]){g.fillStyle=coatHi;g.beginPath();g.ellipse(k*4.4,-12.6,1.9,1.3,0,0,7);g.fill()}
+ g.fillStyle=fur;for(const[x,y,r]of[[-3.2,-14.2,1.5],[-1.6,-15.2,1.6],[0,-15.4,1.6],[1.6,-15.2,1.6],[3.2,-14.2,1.5],[-2.4,-13.4,1.3],[2.4,-13.4,1.3]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ g.strokeStyle=silver;g.lineWidth=.45;g.beginPath();g.arc(0,-13.4,.8,-.6,Math.PI+.6,true);g.stroke();
+ // head: fair face, golden eyes, a small calm smile
+ g.fillStyle=skin;g.beginPath();g.moveTo(-3,-20.6);g.quadraticCurveTo(-3,-17.2,0,-16.3);g.quadraticCurveTo(3,-17.2,3,-20.6);g.quadraticCurveTo(3,-23.8,0,-23.8);g.quadraticCurveTo(-3,-23.8,-3,-20.6);g.fill();
+ for(const k of[-1,1]){g.fillStyle='#fff';g.beginPath();g.ellipse(k*1.25,-20.2,.78,.55,0,0,7);g.fill();g.fillStyle=eye;g.beginPath();g.arc(k*1.2,-20.15,.45,0,7);g.fill();
+  g.fillStyle='#3a2606';g.beginPath();g.arc(k*1.2,-20.15,.18,0,7);g.fill();g.fillStyle='#fff';g.fillRect(k*1.2-.32,-20.5,.2,.2);
+  g.strokeStyle='#1d2a3a';g.lineWidth=.3;g.beginPath();g.moveTo(k*2.05,-20.3);g.quadraticCurveTo(k*1.3,-21,k*.45,-20.5);g.stroke()}
+ g.strokeStyle='#b0706a';g.lineWidth=.28;g.beginPath();g.moveTo(-.5,-17.6);g.quadraticCurveTo(0,-17.2,.5,-17.6);g.stroke();
+ // front hair: soft bangs and long face-framing locks over the coat
+ g.fillStyle=hair;g.beginPath();g.moveTo(-3.4,-19.6);g.quadraticCurveTo(-3.3,-25,.2,-24.9);g.quadraticCurveTo(3.6,-24.7,3.5,-19.6);g.quadraticCurveTo(2.7,-21.4,1.8,-22.2);g.quadraticCurveTo(1.6,-20.8,.9,-20.6);g.quadraticCurveTo(.4,-22.2,-.4,-22.6);g.quadraticCurveTo(-.9,-21,-1.8,-20.9);g.quadraticCurveTo(-2.2,-22,-2.4,-22.2);g.quadraticCurveTo(-2.9,-21,-3.4,-19.6);g.closePath();g.fill();
+ for(const k of[-1,1])poly(hair,k*2.8,-21.6,k*3.7,-21,k*4.2+hs*.6,-8.6,k*3+hs*.6,-9.8);
+ g.strokeStyle=hairHi;g.lineWidth=.35;g.beginPath();g.moveTo(-1.8,-24.2);g.quadraticCurveTo(0,-24.9,1.8,-24.2);g.moveTo(-3.3,-19);g.quadraticCurveTo(-3.8,-14,-3.6+hs*.6,-10);g.moveTo(3.3,-19);g.quadraticCurveTo(3.8,-14,3.6+hs*.6,-10);g.stroke();
+ g.restore()}
 // The Dread Revenant skin, an original design inspired by a reference the user supplied: a black knight in spiked plate with skull-faced pauldrons,
 // a horned helm with a slit of cyan soul light for a visor, and two huge jagged greatswords studded with glowing skull eyes: one carried on his right-side shoulder,
 // blade laid back behind the helm, one held on his left, forward and low, over a faint rotating rune circle. Drawn side-on so he walks with a front-to-back stride
