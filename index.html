@@ -106,6 +106,10 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 .stile canvas{position:static;width:72px;height:72px}
 .stile.lk canvas{filter:brightness(0) drop-shadow(0 0 1.5px #9a8ac0)}
 .stile.lk .sn{color:#9a92a6}
+.stile .sprice{position:absolute;top:5px;right:5px;padding:0 6px;border-radius:999px;background:#0b1020cc;border:1px solid #d9a441;color:#ffd98a;font:700 11px/1.5 "Alegreya Sans",sans-serif}
+.stile .spin{display:block;margin-top:1px;font:600 9px/1.2 "Alegreya Sans",sans-serif;color:#a99fc0;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.sbuy{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;min-height:44px;margin:6px 0;color:#e6dac4;font-size:15px;text-align:center}
+.sbuy:empty{visibility:hidden}
 .stile .lock{position:absolute;top:6px;right:6px;width:15px;height:15px;color:#c9b88a}
 .stile.pv{border-color:#a98bff}
 .stile[aria-pressed=true]{border-color:#d9a441;box-shadow:inset 0 0 0 1px #d9a441,0 0 14px #d9a44188}
@@ -326,11 +330,12 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
   <div id="case" role="dialog" aria-modal="true" aria-label="Opening skin case"><div class="cwin"><div class="cstrip" id="cstrip"></div><div class="cmark"></div></div><p id="caseRes" aria-live="polite"></p><button id="caseClose" hidden>Collect</button></div></section>
   <section class="ov" id="skins"><div class="mm">
     <div class="banner"><h2 style="font-size:clamp(32px,6vw,54px)">Skins</h2><p id="sCount"></p></div>
-    <p class="snote">Pick a skin to wear it. Locked skins are found in end-of-run chests.</p>
+    <p class="snote">Pick a skin to wear it. Skins with a price can be bought with gold; the rest are won from end-of-run chests or the mystery skin case.</p>
     <div class="mmid">
       <div class="sgrid" id="ssel"></div>
       <div class="skinbox" aria-hidden="true"></div>
     </div>
+    <div class="sbuy" id="sbuy" aria-live="polite"></div>
     <button class="back mbtn">Back</button>
   </div></section>
   <section class="ov" id="wpick"><div class="wrap">
@@ -379,7 +384,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=15;const GAME_LABEL='0.4.4';
+const GAME_VER=16;const GAME_LABEL='0.4.5';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -598,8 +603,11 @@ console.assert(need(1)===7&&need(10)===54,'xp curve');
 const KEY=DEV_CH?'overclock-v1-dev':'overclock-v1';// the dev copy has its own save
 let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins:{},skin:'default'};
 // Dark Lord (key 'default', formerly Bone Sovereign) is free; the others only come from end-of-run treasure chests (or the dev code)
-const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1},pyro:{name:'Pyromancer',chest:1},fallen:{name:'The Fallen Sorcerer',chest:1},archangel:{name:'Archangel',chest:1},wraith:{name:'Frost Wraith',chest:1},astral:{name:'Astral Herald',chest:1},countess:{name:'Blood Countess',chest:1},revenant:{name:'Dread Revenant',chest:1},wanderer:{name:'Azure Wanderer',chest:1}};
-const owned=k=>!SKINS[k].chest||!!save.skins[k];
+const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1},pyro:{name:'Pyromancer',price:1500},fallen:{name:'The Fallen Sorcerer',chest:1},archangel:{name:'Archangel',chest:1},wraith:{name:'Frost Wraith',price:2000},astral:{name:'Astral Herald',chest:1},countess:{name:'Blood Countess',chest:1},revenant:{name:'Dread Revenant',chest:1},wanderer:{name:'Azure Wanderer',price:2500}};
+// SKIN SHOP (dev 0.4.5, owner's split): skins with a price are bought with gold in the Skins menu and never come from a spin;
+// skins with chest:1 are spin-only (end-of-run chest and the mystery skin case). Skins won earlier stay owned either way.
+const SPIN=k=>!!SKINS[k].chest;
+const owned=k=>!(SKINS[k].chest||SKINS[k].price)||!!save.skins[k];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{...s.up},unlock:{missiles:1,...s.unlock},skins:{...s.skins}}}catch(e){}
 if((save.skinV||0)<2){save.skinV=2;save.skin='default'}// one-time switch of older saves to the new default skin
 // debug mode (menu toggle, or #debug in the address): everything unlocked and nothing saved; realSave holds the real progress to restore when it is turned off
@@ -623,7 +631,7 @@ const CHEST_ODDS={half:{boost:.72,up:.24,skin:.04},full:{boost:.40,up:.45,skin:.
 for(const o of Object.values(CHEST_ODDS))console.assert(Math.abs(o.boost+o.up+o.skin-1)<1e-9,'chest odds');
 const pickR=a=>a[Math.random()*a.length|0];
 function openChest(full){
- const o=CHEST_ODDS[full?'full':'half'],r=Math.random(),locked=Object.keys(SKINS).filter(k=>!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
+ const o=CHEST_ODDS[full?'full':'half'],r=Math.random(),locked=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
  let k=r<o.skin?'skin':r<o.skin+o.up?'up':'boost';
  if(k==='skin'&&!locked.length)k='up';   // nothing left to win: fall back down the table
  if(k==='up'&&!open.length)k='boost';
@@ -1045,6 +1053,7 @@ function choose(i){
 
 // ---------- screens ----------
 function show(id){if(previewSkin){previewSkin=null;showSkinLabel()}if(id){$('#hudmenu').hidden=true;$('#bGear').setAttribute('aria-expanded','false')}document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on','#'+o.id===id));$('#hudbtn').style.display=id?'none':'flex'}
+let buyPick=null,buyMsg='';// skin shop: the priced skin waiting for a Buy click, and the message shown after a purchase
 let previewSkin=null;// skin shown in the Skins menu while hovering or focusing a button
 function showSkinLabel(){const k=previewSkin||save.skin;
  document.querySelectorAll('.skinbox').forEach(b=>{b.textContent=SKINS[k].name+(owned(k)?'':' · Locked');if(b.id==='bSkinBox'){const s=document.createElement('small');s.textContent='Change skin';b.append(s)}});
@@ -1084,12 +1093,16 @@ function renderMenu(){
  {const ks=Object.keys(SKINS),lock='<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z"/></svg>';
   $('#sCount').textContent=ks.filter(owned).length+' / '+ks.length+' collected';
   $('#ssel').innerHTML=ks.map(k=>{const o=owned(k),eq=save.skin===k;
-   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}${o?'':', locked'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':lock}<span class="sn">${SKINS[k].name}</span></button>`}).join('');
+   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}${o?'':SKINS[k].price?', locked, costs '+SKINS[k].price+' gold':', locked, spin only'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':SKINS[k].price?`<span class="sprice">${SKINS[k].price}g</span>`:lock}<span class="sn">${SKINS[k].name}</span>${!o&&SPIN(k)?'<span class="spin">Spin only</span>':''}</button>`}).join('');
   $('#ssel').querySelectorAll('.stile').forEach(t=>{const c=skinPic(t.dataset.skin);c.setAttribute('aria-hidden','true');t.prepend(c)})}
  previewSkin=null;showSkinLabel();
- {const nLocked=Object.keys(SKINS).filter(k=>!owned(k)).length,maxed=SHOP.every(it=>U(it.id)>=it.max),rich=save.coins>=RESET_GOLD;// trade-in: asks once more before wiping the upgrade table
+ {const k=buyPick,el=$('#sbuy');// buy bar for the priced skin last clicked
+  if(!k||owned(k)){buyPick=null;el.innerHTML=buyMsg}
+  else{const pr=SKINS[k].price,need=pr-Math.floor(save.coins);el.innerHTML=need>0?`<span>${SKINS[k].name} costs ${pr} gold. You have ${Math.floor(save.coins)}, so you need ${need} more.</span>`
+   :`<span>Buy ${SKINS[k].name} for ${pr} gold? You have ${Math.floor(save.coins)}.</span><button class="go" data-sbuy="${k}">Buy · ${pr} gold</button><button data-sbuy="">Cancel</button>`}}
+ {const nLocked=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k)).length,maxed=SHOP.every(it=>U(it.id)>=it.max),rich=save.coins>=RESET_GOLD;// trade-in: asks once more before wiping the upgrade table
   $('#reset').innerHTML=resetArm?`<button class="go" data-reset="yes">Yes, pay ${RESET_GOLD} gold and remove every upgrade</button><button data-reset="no">Cancel</button>`
-   :`<button data-reset="arm" ${!nLocked||!maxed||!rich?'disabled':''}>${!nLocked?'Every skin is already unlocked':!maxed?'Max every upgrade first':!rich?'Requires '+RESET_GOLD+' gold':'Open a mystery skin case · '+RESET_GOLD+' gold'}</button>`;
+   :`<button data-reset="arm" ${!nLocked||!maxed||!rich?'disabled':''}>${!nLocked?'Every spin-only skin is already unlocked':!maxed?'Max every upgrade first':!rich?'Requires '+RESET_GOLD+' gold':'Open a mystery skin case · '+RESET_GOLD+' gold'}</button>`;
   const nMax=SHOP.filter(it=>U(it.id)>=it.max).length,bar=(lab,v,mx,txt)=>`<div><span>${lab}</span><i><b style="width:${Math.min(100,v/mx*100)}%"></b></i><span>${txt}</span></div>`;
   $('#tradeProg').innerHTML=nLocked?`<div class="prog">${bar('Upgrades maxed',nMax,SHOP.length,nMax+' / '+SHOP.length)}${bar('Gold',Math.min(save.coins,RESET_GOLD),RESET_GOLD,Math.min(save.coins,RESET_GOLD)+' / '+RESET_GOLD)}</div>`:'';
   $('#resetMsg').textContent=resetMsg}
@@ -2472,13 +2485,16 @@ const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.c
  if(b.id==='bHow'){const t=$('#howTxt'),open=t.hidden;t.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
  if(b.id==='bUpg'||b.id==='bSkins'||b.id==='bSkinBox'){const p=b.id==='bUpg'?'#upg':'#skins';show(p);$(p+' .back').focus();return}
  if(b.id==='caseClose'){$('#case').classList.remove('on');resetMsg=$('#caseRes').textContent+' Equip it from the Skins menu.';renderMenu();$('[data-reset]').focus();return}// name shown under the button only after the reel, so it isn't spoiled behind the case
- if(b.classList.contains('back')){resetArm=0;resetMsg='';renderMenu();show('#menu');$('#bStart').focus();return}
+ if(b.classList.contains('back')){resetArm=0;resetMsg='';buyPick=null;buyMsg='';renderMenu();show('#menu');$('#bStart').focus();return}
  let focus;
  if(b.dataset.reset){const r=b.dataset.reset;resetArm=r==='arm'?1:0;resetMsg='';
-  if(r==='yes'){const L=Object.keys(SKINS).filter(k=>!owned(k));if(L.length&&SHOP.every(it=>U(it.id)>=it.max)&&save.coins>=RESET_GOLD){const s=pickR(L);save.coins-=RESET_GOLD;save.up={};save.skins[s]=1;setTimeout(()=>openCase(s))}}// saved before the reel spins, so closing the page mid-spin loses nothing; the reel only reveals it
+  if(r==='yes'){const L=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k));if(L.length&&SHOP.every(it=>U(it.id)>=it.max)&&save.coins>=RESET_GOLD){const s=pickR(L);save.coins-=RESET_GOLD;save.up={};save.skins[s]=1;setTimeout(()=>openCase(s))}}// saved before the reel spins, so closing the page mid-spin loses nothing; the reel only reveals it
   focus='[data-reset]'}
  if(b.dataset.unl){const k=b.dataset.unl;if(save.coins>=WP[k].price){save.coins-=WP[k].price;save.unlock[k]=1;save.start=k;focus='[data-unl]'}}
- else if(b.dataset.skin){if(!owned(b.dataset.skin)){previewSkin=b.dataset.skin;showSkinLabel();return}save.skin=b.dataset.skin;focus=`[data-skin="${b.dataset.skin}"]`}
+ else if(b.dataset.sbuy!==undefined){const k=b.dataset.sbuy;buyPick=null;buyMsg='';
+  if(k&&SKINS[k]&&SKINS[k].price&&!owned(k)&&save.coins>=SKINS[k].price){save.coins-=SKINS[k].price;save.skins[k]=1;save.skin=k;buyMsg='You bought '+SKINS[k].name+'. It is now equipped.';sfx('lvl');focus=`[data-skin="${k}"]`}
+  else focus='#ssel .stile'}
+ else if(b.dataset.skin){buyMsg='';const sk=b.dataset.skin;if(!owned(sk)){buyPick=SKINS[sk].price?sk:null;renderMenu();previewSkin=sk;showSkinLabel();($('[data-sbuy]')||$(`#ssel [data-skin="${sk}"]`)).focus();return}buyPick=null;save.skin=sk;focus=`[data-skin="${b.dataset.skin}"]`}
  else if(b.dataset.buy){const it=SHOP.find(s=>s.id===b.dataset.buy);if(U(it.id)<it.max&&save.coins>=cost(it)){save.coins-=cost(it);save.up[it.id]=U(it.id)+1;focus=`[data-buy="${it.id}"]`}}
  store();renderMenu();const f=focus&&$(focus);(f&&!f.disabled?f:ov.querySelector('.back')||$('#bStart')).focus()};
 for(const id of['#menu','#upg','#skins','#wpick'])$(id).addEventListener('click',menuClick);
