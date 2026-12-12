@@ -218,6 +218,8 @@ button.quiet{font-size:15px;min-height:42px;padding:6px 18px;opacity:.85}
 .vol{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#c9bca8}.vol input{width:130px;accent-color:#d9a441;cursor:pointer}
 .pvol{justify-content:center;gap:28px;margin:4px 0 6px}
 .pori{justify-content:center;align-items:center;gap:10px;margin:8px 0 4px}.pori span{font-size:14px;color:#c9bca8}.pori button{min-height:40px;padding:6px 18px;font-size:15px}.pori button[aria-pressed=true]{border-color:#d9a441;box-shadow:0 0 0 2px #d9a441 inset;color:#ffe2a6}
+.pbg{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px auto 8px;font-size:14px;color:#c9bca8;cursor:pointer;min-height:40px}
+.pbg input{width:20px;height:20px;margin:0;accent-color:#d9a441;cursor:pointer}
 .onote{margin:2px auto 6px;max-width:440px;font-size:13px;color:#e8c98a}
 .pact{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
 .pact .quiet{background:none;box-shadow:none;border:0;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
@@ -356,6 +358,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
      <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bGfx"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
      <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
      <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
+     <label class="pbg"><input type="checkbox" id="cBg">Keep playing when the game loses focus</label>
      <div class="pact"><button class="go" id="bResume">Resume</button><button class="quiet" id="bQuit">End run</button></div></div>
   </div></section>
   <section class="ov" id="over"><div class="wrap">
@@ -376,7 +379,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=13;const GAME_LABEL='0.4.2';
+const GAME_VER=14;const GAME_LABEL='0.4.3';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -1114,7 +1117,7 @@ function pause(){if(state!=='play')return;state='pause';
  $('#pStat').innerHTML=[[`${hp} / ${mx}<i><b style="display:block;width:${hp/mx*100}%"></b></i>`,'Health'],[fmt(R.t)+(R.endless?'':' <small>/ 10:00</small>'),R.endless?'Endless':'Time'],[R.lvl,'Level'],[Math.floor(R.coins),'Gold'],[R.kills,'Slain']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#pWl').innerHTML=Object.entries(R.w).map(([k,l])=>bchip(k,WP[k].name,l,WMAX,WP[k].col)).join('');
  $('#pPl').innerHTML=Object.entries(R.p).map(([k,l])=>bchip(k,PS[k].name,l,pmax(k),'#d9a441')).join('')||'<span class="sub">None yet</span>';
- $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;syncProxies();oriNote('');setOri();
+ $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;$('#cBg').checked=!!save.bg;syncProxies();oriNote('');setOri();
  const q=$('#bQuit');q.classList.remove('armed');q.textContent=R.endless?'Claim victory':'End run';
  show('#pause');$('#bResume').focus();musVol()}
 function resume(){state='play';show(null);hold=HOLD;musVol()}
@@ -1167,7 +1170,7 @@ const setDevBtn=()=>{const b=$('#bDev');b.textContent=DEBUG?'Debug: ON (not save
 // turning debug off restores the real progress exactly; only sound, music, DPS and zoom settings changed meanwhile are kept
 function setDev(on){if(on===DEBUG)return;DEBUG=on;
  if(on){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
- else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom,ori:save.ori,gfx:save.gfx};realSave=null}
+ else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom,ori:save.ori,gfx:save.gfx,bg:save.bg};realSave=null}
  setDevBtn();renderMenu()}
 // save export / import: export downloads the real progress as JSON (never the debug unlock-all copy);
 // import checks the file, asks before overwriting, writes it to localStorage and reloads so the normal load and migration code runs on it
@@ -2420,8 +2423,10 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if(e.code==='KeyN'){save.nomus=save.nomus?0:1;store();setMusic();syncProxies()}
  if(e.code==='KeyT'&&(state==='play'||state==='pause')){save.dps=save.dps?0:1;store();setDps()}});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{keys={};pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+// losing focus pauses the run, unless the player ticked "Keep playing when the game loses focus" on the pause screen (save.bg).
+// Held keys are still let go, so none stay stuck. A hidden tab or minimised app is frozen by the browser itself either way.
+addEventListener('blur',()=>{keys={};if(!save.bg)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!save.bg)pause()});
 const mouse={x:0,y:0,on:0};// mouse position over the canvas, for the HUD icon tooltips
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.on=1});cv.addEventListener('pointerleave',()=>mouse.on=0);
 // settings gear: opens the small panel with zoom, fullscreen, DPS and sound; tapping the play area closes it
@@ -2481,6 +2486,7 @@ $('#fImp').onchange=e=>{const f=e.target.files[0];if(f)importSave(f)};
 $('#bDps').onclick=e=>{save.dps=save.dps?0:1;store();setDps();e.currentTarget.blur()};
 $('#bMute').onclick=()=>{save.mute=save.mute?0:1;store();setMute()};
 $('#bMusic').onclick=()=>{save.nomus=save.nomus?0:1;store();setMusic()};
+$('#cBg').onchange=e=>{save.bg=e.target.checked?1:0;store()};// keep playing without focus (save.bg)
 $('#bGfx').onclick=()=>{save.gfx=save.gfx==='low'?'':'low';store();setGfx()};
 // dragging a volume slider changes the level live; letting go saves it, and the sound slider plays a short test sound at the new level
 document.querySelectorAll('[data-vol]').forEach(i=>{i.addEventListener('input',()=>{save[i.dataset.vol]=i.value/100;setVols();musVol()});
