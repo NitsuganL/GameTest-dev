@@ -345,7 +345,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
      <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bGfx"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
      <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
      <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
-     <div class="pact"><button class="go" id="bSetBack">Back</button></div></div>
+     <div class="pact"><button id="bChk" hidden>Check for updates</button><p class="phint" id="chkMsg" role="status"></p><button class="go" id="bSetBack">Back</button></div></div>
   </div></section>
   <section class="ov" id="pause"><div class="wrap">
     <div class="ppanel"><h2>Paused</h2><p class="phint kbhint">Press Esc or P to resume</p>
@@ -375,7 +375,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=8;
+const GAME_VER=9;
 document.getElementById('gVer').textContent='v'+GAME_VER+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -386,12 +386,20 @@ document.getElementById('bUpd').onclick=()=>location.reload();
 // Needs https (or localhost); opened as a local file it simply skips all of this.
 if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
  navigator.serviceWorker.register('sw.js').catch(()=>{});
- addEventListener('load',async()=>{try{
-  const v=(await(await fetch('version.json',{cache:'no-store'})).json()).version;if(!(v>GAME_VER))return;
+ // returns 'new' (newer version downloaded and stored), 'none' (this is the newest), 'bad' (download incomplete) or 'off' (offline / error)
+ window.checkUpd=async()=>{try{
+  const v=(await(await fetch('version.json',{cache:'no-store'})).json()).version;if(!(v>GAME_VER))return'none';
   const r=await fetch('index.html',{cache:'reload'}),t=await r.text(),m=t.match(/const GAME_VER=(\d+);/);
-  if(!r.ok||!m||+m[1]!==v||!t.trimEnd().endsWith('</html>'))return;// partial or mismatched download: keep the current version
+  if(!r.ok||!m||+m[1]!==v||!t.trimEnd().endsWith('</html>'))return'bad';// partial or mismatched download: keep the current version
   const c=await caches.open('dark-lord'),mk=()=>new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}});
-  await c.put('./index.html',mk());await c.put('./',mk());showUpdate(v)}catch(e){}});// offline or any error: carry on with this version
+  await c.put('./index.html',mk());await c.put('./',mk());showUpdate(v);return'new'}catch(e){return'off'}};// offline or any error: carry on with this version
+ addEventListener('load',()=>checkUpd());
+ // "Check for updates" button in Settings: same check on demand. When a newer version is stored it becomes "Restart to update".
+ const b=document.getElementById('bChk'),msg=document.getElementById('chkMsg');b.hidden=false;
+ b.onclick=async()=>{if(b.dataset.ready){location.reload();return}
+  b.disabled=true;b.textContent='Checkingâ€¦';msg.textContent='';const r=await checkUpd();b.disabled=false;
+  if(r==='new'){b.dataset.ready=1;b.classList.add('go');b.textContent='Restart to update';msg.textContent='A new version has been downloaded.'}
+  else{b.textContent='Check for updates';msg.textContent=r==='none'?'You have the newest version (v'+GAME_VER+').':r==='bad'?'The download was incomplete. Try again.':'Could not reach the update server. Check your internet connection.'}};
 }
 // "Install app" link in the menu footer, shown only when the browser offers installing (Chrome/Edge on Android and desktop)
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;document.getElementById('bInstall').hidden=false});
