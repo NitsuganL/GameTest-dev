@@ -249,7 +249,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
  h2{font-size:clamp(22px,4.5vh,30px);margin-bottom:4px}
  h3{font-size:16px;margin:12px 0 6px}
  .sub{font-size:14px;margin-bottom:8px}
- .cards{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0}
+ .cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
  .card{min-height:112px;padding:10px 12px;gap:3px}
  .card svg{width:28px;height:28px}
  .card .t{font-size:15px}
@@ -258,7 +258,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
  .item{padding:9px;gap:4px}
  .item button{min-height:38px;padding:4px 14px;font-size:15px}
- .stats{margin:8px 0 12px;gap:8px}
+ .stats{margin:8px 0 12px;gap:8px;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
  .stats div{padding:6px 10px}
  .stats b{font-size:22px}
  .chest{padding:8px 12px;margin-bottom:10px;gap:12px}
@@ -267,11 +267,42 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
  #hudbtn button{min-height:38px;padding:4px 12px;font-size:14px}
  #hudbtn .zb{min-width:40px;padding:6px 0;font-size:20px}
 }
+/* touch screens: hide keyboard-only hints (number keys, Esc / P) */
+@media (hover:none) and (pointer:coarse){.kbhint,.card .key{display:none}}
+/* PHONES HELD UPRIGHT (portrait): compact main menu so it fits one screen (footer links included), and upgrade/weapon
+   cards as short rows (icon left, text right) so all level-up choices are visible without scrolling */
+@media (orientation:portrait) and (max-width:600px){
+ .ov{padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .mm{gap:clamp(8px,2vh,22px)}
+ .banner{padding:8px 12px 10px}
+ .banner h2{font-size:clamp(32px,10.5vw,54px)}
+ .banner p{font-size:13px}
+ .mstat{margin:0;font-size:15px;padding:4px 16px}
+ .mmid{flex-direction:column;gap:clamp(10px,2vh,20px)}
+ .mbtns{gap:clamp(8px,1.6vh,14px)}
+ .mbtn{min-width:min(250px,72vw);min-height:clamp(46px,7vh,58px);font-size:clamp(18px,5.4vw,22px)}
+ .skinbox{width:min(200px,56vw);height:clamp(120px,22vh,240px);font-size:13px;padding-bottom:5px}
+ .mfoot{font-size:12px;line-height:1.25}
+ .mfoot .linkbtn{font-size:13px;padding:4px 6px;min-height:36px}
+ h2{font-size:clamp(24px,7vw,34px)}
+ .sub{font-size:14px;margin-bottom:8px}
+ .cards{grid-template-columns:1fr;gap:8px;margin:10px 0}
+ .card{display:grid;grid-template-columns:34px 1fr;column-gap:12px;row-gap:1px;align-content:center;min-height:0;padding:10px 40px 10px 12px}
+ .card>*{grid-column:2}
+ .card>span:not([class]){grid-column:1;grid-row:1/span 6;align-self:center}
+ .card svg{width:32px;height:32px}
+ .card .t{font-size:16px}.card .lv{font-size:13px}.card .d{font-size:14px;line-height:1.3}.card .delta{font-size:13px}
+ .card .last{top:6px;left:auto;right:8px;transform:none}
+ .stats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:10px 0 14px}
+ .stats div{padding:7px 10px}.stats b{font-size:clamp(17px,5.4vw,24px)}
+ .ppanel{padding:12px}
+}/* phones: keep Resume / End run in reach at the bottom of the long pause screen */
+@media (max-height:520px),(max-width:600px){#pause .pact{position:sticky;bottom:0;z-index:2;margin:0 -12px -12px;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:rgba(14,20,40,.97);border-top:1px solid var(--line)}}
 </style></head><body>
 <div class="cab">
   <canvas id="cv" aria-label="Game area"></canvas>
   <div id="hudbtn" class="row"><button id="bPause">Pause</button><button id="bGear" aria-label="Settings" aria-expanded="false" aria-controls="hudmenu">⚙</button>
-   <div id="hudmenu" hidden><div class="row"><button class="zb" id="bZoomOut" aria-label="Zoom out">−</button><button class="zb" id="bZoomIn" aria-label="Zoom in">+</button></div><button id="bFs" aria-pressed="false">Fullscreen</button><button id="bDps" aria-pressed="false">DPS off</button><button id="bMute" aria-pressed="false">Sound on</button><button id="bMusic" aria-pressed="false">Music on</button><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div></div>
+   <div id="hudmenu" hidden><div class="row"><button class="zb" id="bZoomOut" aria-label="Zoom out">−</button><button class="zb" id="bZoomIn" aria-label="Zoom in">+</button></div><button id="bFs" aria-pressed="false">Fullscreen</button><button id="bDps" aria-pressed="false">DPS off</button><button id="bMute" aria-pressed="false">Sound on</button><button id="bMusic" aria-pressed="false">Music on</button><button id="bGfx" aria-pressed="false">Graphics high</button><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div></div>
   <section class="ov on" id="menu"><div class="mm">
     <div class="banner"><h2>Dark Lord</h2><p>Hold the graveyard against the hordes for ten minutes.</p></div>
     <p class="mstat" role="status"><span class="coins" id="mCoins"></span><span id="mBest"></span></p>
@@ -302,27 +333,27 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
   </div></section>
   <section class="ov" id="wpick"><div class="wrap">
     <div class="uhead"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Choose your weapon</h2><button class="back">Back</button></div>
-     <p class="sub" style="margin:6px 0 10px">The run starts with this weapon. Number keys pick one.</p></div>
+     <p class="sub" style="margin:6px 0 10px">The run starts with this weapon.<span class="kbhint"> Number keys pick one.</span></p></div>
     <div class="cards" id="wpk"></div>
   </div></section>
   <section class="ov" id="lvl"><div class="wrap">
-    <h2 id="lvH"></h2><p class="sub">Pick one upgrade. Keys 1 to 4 also work.</p>
+    <h2 id="lvH"></h2><p class="sub">Pick one upgrade.<span class="kbhint"> Keys 1 to 4 also work.</span></p>
     <div class="cards" id="cards"></div><div class="row"><button id="bReroll"></button></div>
   </div></section>
   <section class="ov" id="sets"><div class="wrap">
     <div class="ppanel"><h2>Settings</h2>
-     <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
+     <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bGfx"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
      <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
      <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
      <div class="pact"><button class="go" id="bSetBack">Back</button></div></div>
   </div></section>
   <section class="ov" id="pause"><div class="wrap">
-    <div class="ppanel"><h2>Paused</h2><p class="phint">Press Esc or P to resume</p>
+    <div class="ppanel"><h2>Paused</h2><p class="phint kbhint">Press Esc or P to resume</p>
      <p class="dbgnote" id="pDbg" hidden>Debug run: progress and gold are not saved</p>
      <div class="stats" id="pStat"></div>
      <div class="pcols"><div><h3>Weapons</h3><div class="bgrid" id="pWl"></div></div><div><h3>Upgrades</h3><div class="bgrid" id="pPl"></div></div></div>
      <details class="pfold"><summary><h3>Weapon upgrades</h3></summary><div class="wups" id="pWup"></div></details>
-     <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
+     <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bGfx"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
      <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
      <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
      <div class="pact"><button class="go" id="bResume">Resume</button><button class="quiet" id="bQuit">End run</button></div></div>
@@ -344,7 +375,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=4;
+const GAME_VER=5;
 document.getElementById('gVer').textContent='v'+GAME_VER+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -381,14 +412,14 @@ if(location.protocol!=='file:'){const b=document.getElementById('bDl');b.hidden=
 const $=s=>document.querySelector(s);
 const cv=$('#cv');let g=cv.getContext('2d');// let: drawPlayer points g at an offscreen canvas for a moment to outline the hero
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W=0,H=0,DPR=1,Z=1,zoomT=0;// Z = camera zoom (0.6 to 1.8), kept in the save
+let W=0,H=0,DPR=1,Z=1,zoomT=0,GFX_LOW=0,FXMAX=400;// GFX_LOW: Graphics: Low (setGfx); FXMAX: cap on effect particles// Z = camera zoom (0.6 to 1.8), kept in the save
 const setZoom=z=>{Z=Math.min(1.8,Math.max(.6,Math.round(z*100)/100));save.zoom=Z;zoomT=1.3;store()};
 let SA={t:0,r:0,b:0,l:0};// safe-area insets in CSS px for notches/home bars in landscape
 const readSA=()=>{const cs=getComputedStyle(document.documentElement),p=v=>parseFloat(cs.getPropertyValue(v))||0;SA={t:p('--sat'),r:p('--sar'),b:p('--sab'),l:p('--sal')}};
 const resize=()=>{readSA();const vv=window.visualViewport,cab=$('.cab');
  if(vv&&cab&&!document.fullscreenElement){cab.style.width=vv.width+'px';cab.style.height=vv.height+'px';cab.style.left=vv.offsetLeft+'px';cab.style.top=vv.offsetTop+'px'}
  else if(cab){cab.style.width='';cab.style.height='';cab.style.left='';cab.style.top=''}
- const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);MS=null};
+ const r=cv.getBoundingClientRect();DPR=Math.min(GFX_LOW?1:2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);MS=null};
 const ro=new ResizeObserver(resize);ro.observe(cv);
 addEventListener('orientationchange',()=>setTimeout(resize,120));
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
@@ -700,7 +731,13 @@ function nearest(x,y,skip,maxd=1e9){let b=null,bd=maxd;for(const e of R.en){if(e
 // how many fire swords (or lightning bolts) may go for one enemy per volley: bosses take all, ogres (elite) 2, the rest 1; stackFull = enemies already at that limit
 const stackCap=e=>EN[e.type].boss?1e9:EN[e.type].elite?2:1;
 const stackFull=tgs=>{const c=new Map(),full=new Set();for(const e of tgs){c.set(e,(c.get(e)||0)+1);if(c.get(e)>=stackCap(e))full.add(e)}return full};
-function drop(k,x,y,v){if(k==='xp'&&R.pick.length>500){const p=R.pick[Math.random()*R.pick.length|0];if(p.k==='xp'){p.v+=v;return}}R.pick.push({k,x,y,v,mag:0})}
+// soul gems: once GEM_SOFT gems lie on the ground, a new one merges into the nearest gem within GEM_MERGE units (same XP,
+// fewer gems). Hundreds of gems late in a run were the costliest thing to draw on phones.
+const GEM_SOFT=120,GEM_MERGE=90;
+function drop(k,x,y,v){if(k==='xp'){let n=0,best=null,bd=GEM_MERGE*GEM_MERGE;for(const p of R.pick)if(p.k==='xp'&&!p.mag){n++;const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=p}}
+  if(n>=GEM_SOFT&&best){best.v+=v;return}
+  if(R.pick.length>500){const p=R.pick[Math.random()*R.pick.length|0];if(p.k==='xp'){p.v+=v;return}}}
+ R.pick.push({k,x,y,v,mag:0})}
 // DPS readout: damage actually dealt (no overkill), summed per weapon (SRC, set by whichever weapon is dealing damage) in quarter-second buckets; the last 3 s are shown
 let SRC='';
 function logDmg(v){const i=Math.floor(R.t*4);let b=R.db[R.db.length-1];if(!b||b.i!==i){R.db.push(b={i,s:{}});if(R.db.length>13)R.db.shift()}b.s[SRC]=(b.s[SRC]||0)+v;R.dsum[SRC]=(R.dsum[SRC]||0)+v}// dsum: run total per weapon
@@ -709,11 +746,11 @@ function beamLine(ox,oy,a,len,hw,d,main){// holy beam: damage every enemy on a s
  const cx=Math.cos(a),cy=Math.sin(a);
  for(const e of R.en){if(e.dead)continue;const rx=e.x-ox,ry=e.y-oy,al=rx*cx+ry*cy;if(al<-e.r||al>len+e.r)continue;if(Math.abs(rx*cy-ry*cx)<hw*Math.min(1,Math.max(0,al)/beamF(len))+e.r)dmg(e,d)}
  R.beams.push({x:ox,y:oy,a,len,w:hw,main,life:.35,L:.35});
- for(let i=0;i<(main?6:2)&&R.fx.length<400;i++){const t=Math.random()*len,s=20+Math.random()*40,q=Math.random()<.5?1:-1;// light motes drifting off the beam
+ for(let i=0;i<(main?6:2)&&R.fx.length<FXMAX;i++){const t=Math.random()*len,s=20+Math.random()*40,q=Math.random()<.5?1:-1;// light motes drifting off the beam
   R.fx.push({k:'sp',x:ox+cx*t,y:oy+cy*t,vx:-cy*s*q,vy:cx*s*q,life:.45,L:.45,col:'#fff1a8'})}}
 const kfmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(Math.round(n));
 function dmg(e,amt,dot){if(e.dead)return;const v=amt*S.dmg;logDmg(Math.min(v,Math.max(0,e.hp)));e.hp-=v;e.flash=.08;// dot: damage-over-time tick, never knocks back
- if(R.nn<60&&R.fx.length<400){R.nn++;R.fx.push({k:'num',x:e.x+(Math.random()-.5)*10,y:e.y-e.r-4,v:Math.round(v),life:.6,L:.6})}if(e.hp<=0){kill(e);return}// at most 60 damage numbers at once: text is the costliest thing to draw
+ if(R.nn<60&&R.fx.length<FXMAX){R.nn++;R.fx.push({k:'num',x:e.x+(Math.random()-.5)*10,y:e.y-e.r-4,v:Math.round(v),life:.6,L:.6})}if(e.hp<=0){kill(e);return}// at most 60 damage numbers at once: text is the costliest thing to draw
  const d=EN[e.type];
  if(d.boss)return;// bosses: no slow, no knockback
  if(d.elite)e.slow=Math.max(e.slow,.6);// elites: slowed on hit
@@ -728,7 +765,7 @@ function kill(e){e.dead=1;R.kills++;const d=EN[e.type];drop('xp',e.x,e.y,d.xp);
  if(d.boss){for(let i=0;i<10;i++)drop('coin',e.x+(Math.random()-.5)*90,e.y+(Math.random()-.5)*90,e.type==='jug'?6:3);drop('hp',e.x,e.y+30,1);drop('chest',e.x,e.y-30,1);R.shake=.5;toast(d.boss+' destroyed');
   if(e.type==='jug'&&!R.endless&&R.t<600){R.endless=1;R.eb=Math.max(600,R.t+90);toast('Beast King slain! Endless mode: the run goes on past 10:00')}}
  else{if(R.cb>=1&&Math.random()<(e.type==='tank'?.25:.07)){R.cb--;drop('coin',e.x+8,e.y,1)}const r=Math.random();if(r<.002)drop('hp',e.x,e.y,1);else if(r<.005)drop('magnet',e.x,e.y,1)}
- for(let i=0;i<(d.boss?30:5)&&R.fx.length<400;i++){const a=Math.random()*7,s=60+Math.random()*160;R.fx.push({k:'sp',x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35,L:.35,col:COL[e.type]})}
+ for(let i=0;i<(d.boss?30:5)&&R.fx.length<FXMAX;i++){const a=Math.random()*7,s=60+Math.random()*160;R.fx.push({k:'sp',x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35,L:.35,col:COL[e.type]})}
  sfx('boom');
 }
 function hurt(d){R.hp-=Math.max(1,d*S.dr-S.armor);R.shake=.2;sfx('hurt');// % reduction (wards) first, then flat armor
@@ -772,9 +809,9 @@ function weapons(dt){
    for(const a of dirs)for(const e of R.en){if(e.dead||got.has(e))continue;const dx=e.x-R.x,dy=e.y-R.y,d=Math.hypot(dx,dy);if(d>RR+e.r)continue;
     let da=Math.abs(Math.atan2(dy,dx)-a)%(Math.PI*2);if(da>Math.PI)da=Math.PI*2-da;if(!full&&da>half+Math.asin(Math.min(1,e.r/Math.max(d,1))))continue;
     got.add(e);dmg(e,w.dmg[l]*dm);if(l===WMAX-1)e.bleed={t:3,k:.5,d:w.dmg[l]*.15}}
-   const h=Math.min(got.size,w.heal[l]);if(h>0&&R.hp<S.maxhp){const b0=R.hp;R.hp=Math.min(S.maxhp,R.hp+h);if(R.fx.length<400)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:Math.round(R.hp-b0)||1,life:.85,L:.85})}
-   let n=0;for(const e of got){if(n++>=6||R.fx.length>=400)break;R.fx.push({k:'sp',x:e.x,y:e.y,vx:(R.x-e.x)*2.4,vy:(R.y-e.y)*2.4,life:.35,L:.35,col:'#ff3352'})}// blood drawn back to you
-   const drops=[];for(let i=0;i<(full?18:10)*dirs.length;i++)drops.push({j:i%dirs.length,u:Math.random(),rr:.75+Math.random()*.25,v:90+Math.random()*160,o:(Math.random()-.5)*.6,s:1.2+Math.random()*1.8});// blood flung off the blade, drawn only
+   const h=Math.min(got.size,w.heal[l]);if(h>0&&R.hp<S.maxhp){const b0=R.hp;R.hp=Math.min(S.maxhp,R.hp+h);if(R.fx.length<FXMAX)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:Math.round(R.hp-b0)||1,life:.85,L:.85})}
+   let n=0;for(const e of got){if(n++>=6||R.fx.length>=FXMAX)break;R.fx.push({k:'sp',x:e.x,y:e.y,vx:(R.x-e.x)*2.4,vy:(R.y-e.y)*2.4,life:.35,L:.35,col:'#ff3352'})}// blood drawn back to you
+   const drops=[];for(let i=0;i<(full?18:10)*(GFX_LOW?.5:1)*dirs.length;i++)drops.push({j:i%dirs.length,u:Math.random(),rr:.75+Math.random()*.25,v:90+Math.random()*160,o:(Math.random()-.5)*.6,s:1.2+Math.random()*1.8});// blood flung off the blade, drawn only
    R.reaps.push({dirs,half,r:RR,t:0,full,drops});sfx('reap')}
   else{R.cds[k]=(R.cds[k]||0)-dt;if(R.cds[k]>0)continue;
    const t=nearest(R.x,R.y,null,k==='lightning'?130*S.area*(w.rng||1):520);if(!t)continue;R.cds[k]=w.cd[l]*S.cdm;// lightning: short 130 px trigger range, scaled by area
@@ -827,7 +864,7 @@ function update(dt){
  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
  R.x+=mx*S.spd*dt;R.y+=my*S.spd*dt;collide(R,12);if(mx)R.face=mx>0?1:-1;R.moving=m>.1;
  R.regenAcc=(R.regenAcc||0)+S.regen*dt;
- if(R.regenAcc>=1){const rh=Math.floor(R.regenAcc);R.regenAcc-=rh;const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+rh);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<400)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.75,L:.75})}
+ if(R.regenAcc>=1){const rh=Math.floor(R.regenAcc);R.regenAcc-=rh;const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+rh);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<FXMAX)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.75,L:.75})}
  R.acc+=dt*(1.1+R.t/32+Math.max(0,R.t-150)/16)*(1+.1*U('horde'));
  while(R.acc>1){R.acc--;if(R.en.length<300)spawn(pickType())}
  shamanBatch(dt);
@@ -880,12 +917,12 @@ function update(dt){
   const hs=c.out?c.hitO:c.hitB;
   for(const e of R.en)if(!e.dead&&!hs.has(e)&&Math.hypot(e.x-c.x,e.y-c.y)<e.r+c.r){hs.add(e);dmg(e,c.dmg);
    if(c.rend&&R.rends.length<60)R.rends.push({e,x:e.x,y:e.y,t:.45,d:c.dmg*.4,r:40*S.area});// a rune follows the cut enemy (or stays where it fell) and bursts
-   if(R.fx.length<400)R.fx.push({k:'ring',x:e.x,y:e.y,max:e.r+8,life:.2,L:.2,col:'#3ff0ff'})}
-  if(R.fx.length<400&&Math.random()<.45)R.fx.push({k:'sp',x:c.x+(Math.random()-.5)*c.r,y:c.y+(Math.random()-.5)*c.r,vx:(Math.random()-.5)*30,vy:-25-Math.random()*35,life:.55,L:.55,col:'#ffe2aa'})}// pale-gold runes shed in flight
+   if(R.fx.length<FXMAX)R.fx.push({k:'ring',x:e.x,y:e.y,max:e.r+8,life:.2,L:.2,col:'#3ff0ff'})}
+  if(R.fx.length<FXMAX&&Math.random()<.45)R.fx.push({k:'sp',x:c.x+(Math.random()-.5)*c.r,y:c.y+(Math.random()-.5)*c.r,vx:(Math.random()-.5)*30,vy:-25-Math.random()*35,life:.55,L:.55,col:'#ffe2aa'})}// pale-gold runes shed in flight
  R.cleaves=R.cleaves.filter(c=>c.life>0);
  for(const rd of R.rends){if(!rd.e.dead){rd.x=rd.e.x;rd.y=rd.e.y}if((rd.t-=dt)>0)continue;// Soul rend: the rune bursts, hurting everything near it
   for(const o of R.en)if(!o.dead&&Math.hypot(o.x-rd.x,o.y-rd.y)<rd.r+o.r)dmg(o,rd.d,.5);
-  if(R.fx.length<400)R.fx.push({k:'ring',x:rd.x,y:rd.y,max:rd.r,life:.3,L:.3,col:'#ffe2aa'})}
+  if(R.fx.length<FXMAX)R.fx.push({k:'ring',x:rd.x,y:rd.y,max:rd.r,life:.3,L:.3,col:'#ffe2aa'})}
  R.rends=R.rends.filter(rd=>rd.t>0);
  for(const b of R.beams)b.life-=dt;R.beams=R.beams.filter(b=>b.life>0);for(const s of R.smites)s.life-=dt;R.smites=R.smites.filter(s=>s.life>0);// holy beams: damage is instant, this is only the fading visual
  // skeleton heads (Devourer of souls): home in on an enemy and apply Mark of Death on hit
@@ -932,7 +969,7 @@ function update(dt){
   if(d<S.magnet||p.mag){p.mag=1;const s=Math.min(d,(300+d*2)*dt);p.x+=dx/d*s;p.y+=dy/d*s}
   if(d<18){p.got=1;if(p.k==='xp')R.xp+=p.v*S.xpm;else if(p.k==='coin')R.coins+=p.v*S.coinm;
     else if(p.k==='magnet'){for(const q of R.pick)if(q.k==='xp'||q.k==='coin'){q.mag=1;if(q.k==='xp')q.vac=1}R.vacT=2.5;toast('Soul magnet')}
-    else if(p.k==='chest')R.chest=(R.chest||0)+1;else{const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+30);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<400)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.85,L:.85})}sfx('pick')}}
+    else if(p.k==='chest')R.chest=(R.chest||0)+1;else{const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+30);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<FXMAX)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.85,L:.85})}sfx('pick')}}
  R.pick=R.pick.filter(p=>!p.got);
  while(R.xp>=need(R.lvl)){R.xp-=need(R.lvl);R.lvl++;R.queue++;calc();R.hp+=2}// every level: +2 max HP, and those 2 HP are healed
  R.en=R.en.filter(e=>!e.dead);
@@ -984,7 +1021,7 @@ function delta(o){
 function choose(i){
  const o=R.opts[i];if(!o)return;
  if(o.type==='w')R.w[o.k]=(R.w[o.k]||0)+1;
- else if(o.type==='p'){R.p[o.k]=(R.p[o.k]||0)+1;calc();if(o.k==='health'){const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+20);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<400)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.85,L:.85})}}
+ else if(o.type==='p'){R.p[o.k]=(R.p[o.k]||0)+1;calc();if(o.k==='health'){const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+20);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<FXMAX)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.85,L:.85})}}
  else{const w=R.wp[o.k],mul=(a,f)=>a&&a.forEach((v,i)=>a[i]=v*f),bk=(R.bon||(R.bon={}))[o.k]||(R.bon[o.k]={});bk[o.b]=(bk[o.b]||0)+1;// bonus picks are counted per weapon for the pause screen
   if(o.b==='dmg'){mul(w.dmg,1.1);mul(w.dot,1.1);mul(w.boom,1.1)}
   else if(o.b==='area'){mul(w.R,1.1);mul(w.r,1.1);if(o.k==='lightning')w.rng=(w.rng||1)*1.1}
@@ -1121,7 +1158,7 @@ const setDevBtn=()=>{const b=$('#bDev');b.textContent=DEBUG?'Debug: ON (not save
 // turning debug off restores the real progress exactly; only sound, music, DPS and zoom settings changed meanwhile are kept
 function setDev(on){if(on===DEBUG)return;DEBUG=on;
  if(on){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
- else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom,ori:save.ori};realSave=null}
+ else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom,ori:save.ori,gfx:save.gfx};realSave=null}
  setDevBtn();renderMenu()}
 // save export / import: export downloads the real progress as JSON (never the debug unlock-all copy);
 // import checks the file, asks before overwriting, writes it to localStorage and reloads so the normal load and migration code runs on it
@@ -1141,7 +1178,12 @@ function importSave(file){const rd=new FileReader();rd.onload=()=>{let s;try{con
  rd.onerror=()=>alert('Could not read that file.');rd.readAsText(file)}
 const setMute=()=>{const b=$('#bMute');b.textContent=save.mute?'Sound off':'Sound on';b.setAttribute('aria-pressed',String(!!save.mute));musVol()};
 // music switch (save.nomus): silences only the stage music; sound effects keep playing. "Sound off" still silences everything
-const setMusic=()=>{const b=$('#bMusic');b.textContent=save.nomus?'Music off':'Music on';b.setAttribute('aria-pressed',String(!!save.nomus));musVol()};
+// GRAPHICS: High / Low (save.gfx 'low'). Low turns off every blur glow (by switching off canvas shadowBlur), gem halos, and the
+// 2x resolution; fewer particles. Redraws the cached sprites and floor tiles in the new mode.
+const SB0=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');
+const setGfx=()=>{GFX_LOW=save.gfx==='low'?1:0;FXMAX=GFX_LOW?150:400;
+ Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',GFX_LOW?{configurable:true,get(){return 0},set(){}}:SB0);
+ for(const k in SPR)delete SPR[k];FLOOR.clear();resize();const b=$('#bGfx');b.textContent=GFX_LOW?'Graphics low':'Graphics high';b.setAttribute('aria-pressed',String(!!GFX_LOW))};const setMusic=()=>{const b=$('#bMusic');b.textContent=save.nomus?'Music off':'Music on';b.setAttribute('aria-pressed',String(!!save.nomus));musVol()};
 // both copies of each volume slider (gear menu + pause screen) show the same saved value
 const setVols=()=>document.querySelectorAll('[data-vol]').forEach(i=>{const p=Math.round(vset(i.dataset.vol)*100);i.value=p;i.setAttribute('aria-valuetext',p+'%')});
 
@@ -1918,16 +1960,23 @@ const OUT='#140a0c';// dark outline so drops read against the ground
 const XPT=[['#b89cff','#efe8ff','rgba(70,40,170,.45)'],['#ff4d66','#ffd0d8','rgba(140,10,35,.45)'],['#ffd45e','#fff6c8','rgba(150,95,10,.45)']],XPG={};
 function xpGlow(col){if(!XPG[col]){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gd=x.createRadialGradient(32,32,0,32,32,32);
  gd.addColorStop(0,col+'88');gd.addColorStop(.35,col+'3a');gd.addColorStop(1,col+'00');x.fillStyle=gd;x.fillRect(0,0,64,64);XPG[col]=c}return XPG[col]}
+// soul gem bodies are drawn once per tier and size, then stamped (each gem used to be 4 paths and an outline every frame)
+const GEMS={};
+function gemSprite(ti,z){const key=ti+'|'+z;let s=GEMS[key];if(s)return s;const T=XPT[ti],w=Math.ceil(z*1.4+4),h=Math.ceil(z*2+4),c=document.createElement('canvas');c.width=w*2;c.height=h*2;
+ const x=c.getContext('2d');x.scale(2,2);x.translate(w/2,h/2);
+ x.fillStyle=T[0];x.beginPath();x.moveTo(0,-z);x.lineTo(z*.7,0);x.lineTo(0,z);x.lineTo(-z*.7,0);x.closePath();x.fill();x.lineWidth=1.5;x.strokeStyle=OUT;x.stroke();
+ x.fillStyle=T[2];x.beginPath();x.moveTo(0,-z);x.lineTo(z*.7,0);x.lineTo(0,z);x.closePath();x.fill();// shaded right face
+ x.fillStyle=T[1];x.beginPath();x.moveTo(0,-z);x.lineTo(-z*.7,0);x.lineTo(0,z*.15);x.closePath();x.fill();// lit upper-left face
+ x.fillStyle='#fff';x.beginPath();x.arc(-z*.22,-z*.35,Math.max(1.1,z*.13),0,7);x.fill();return GEMS[key]={c,w,h}}
 function world(px,py){
  const vis=(x,y,m)=>Math.abs(x-px)<W/(2*Z)+m&&Math.abs(y-py)<H/(2*Z)+m;
+ // soul gems: all halos first in one additive pass (skipped on Graphics: Low), then the pre-drawn gem bodies (gemSprite)
+ for(const p of R.pick){if(GFX_LOW)break;if(p.k!=='xp'||!vis(p.x,p.y,40))continue;
+  const T=p.v>=10?XPT[2]:p.v>=3?XPT[1]:XPT[0],z=8+Math.min(p.v,12)*.5,pu=.8+.2*Math.sin(R.t*5+p.x*.13+p.y*.07),gr=z*1.9*pu;
+  g.globalCompositeOperation='lighter';g.drawImage(xpGlow(T[0]),p.x-gr,p.y-gr,gr*2,gr*2)}
+ g.globalCompositeOperation='source-over';
  for(const p of R.pick){if(!vis(p.x,p.y,40))continue;
-  if(p.k==='xp'){// glowing soul gem: soft pulsing halo, lit left face, shaded right face, white glint
-    const z=8+Math.min(p.v,12)*.5,T=p.v>=10?XPT[2]:p.v>=3?XPT[1]:XPT[0],pu=.8+.2*Math.sin(R.t*5+p.x*.13+p.y*.07),gr=z*1.9*pu;
-    g.globalCompositeOperation='lighter';g.drawImage(xpGlow(T[0]),p.x-gr,p.y-gr,gr*2,gr*2);g.globalCompositeOperation='source-over';
-    g.fillStyle=T[0];g.beginPath();g.moveTo(p.x,p.y-z);g.lineTo(p.x+z*.7,p.y);g.lineTo(p.x,p.y+z);g.lineTo(p.x-z*.7,p.y);g.closePath();g.fill();g.lineWidth=1.5;g.strokeStyle=OUT;g.stroke();
-    g.fillStyle=T[2];g.beginPath();g.moveTo(p.x,p.y-z);g.lineTo(p.x+z*.7,p.y);g.lineTo(p.x,p.y+z);g.closePath();g.fill();// shaded right face
-    g.fillStyle=T[1];g.beginPath();g.moveTo(p.x,p.y-z);g.lineTo(p.x-z*.7,p.y);g.lineTo(p.x,p.y+z*.15);g.closePath();g.fill();// lit upper-left face
-    g.fillStyle='#fff';g.beginPath();g.arc(p.x-z*.22,p.y-z*.35,Math.max(1.1,z*.13),0,7);g.fill()}
+  if(p.k==='xp'){const sp=gemSprite(p.v>=10?2:p.v>=3?1:0,8+Math.min(p.v,12)*.5);g.drawImage(sp.c,p.x-sp.w/2,p.y-sp.h/2,sp.w,sp.h)}
   else if(p.k==='coin'){// spinning gold coin: dark outline, rim, inner ring, skull stamp, glint
     const sx=Math.max(.15,Math.abs(Math.cos(R.t*3+p.x*.05))),r=7;g.save();g.translate(p.x,p.y);g.scale(sx,1);
     g.fillStyle='#8a5a12';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.lineWidth=2/Math.max(sx,.5);g.strokeStyle=OUT;g.stroke();
@@ -2054,7 +2103,7 @@ function world(px,py){
    g.strokeStyle='#1a0408';g.lineWidth=4;g.beginPath();g.moveTo(Q*.12,0);g.lineTo(Q,0);g.stroke();// dark shaft
    g.strokeStyle='#8a1022';g.lineWidth=1.5;g.beginPath();g.moveTo(Q*.12,-1);g.lineTo(Q,-1);g.stroke();// red rim on the shaft
    const bg=g.createLinearGradient(Q,0,Q*.62,Q*.5);bg.addColorStop(0,'#ffd0d8');bg.addColorStop(.35,'#ff3352');bg.addColorStop(1,'#5a0614');
-   g.fillStyle=bg;g.shadowColor='#ff2244';g.shadowBlur=14;g.beginPath();g.moveTo(Q*1.02,-2);g.quadraticCurveTo(Q*1.1,Q*.32,Q*.6,Q*.52);g.quadraticCurveTo(Q*.9,Q*.26,Q*.86,-1);g.closePath();g.fill();g.shadowBlur=0;
+   g.beginPath();g.moveTo(Q*1.02,-2);g.quadraticCurveTo(Q*1.1,Q*.32,Q*.6,Q*.52);g.quadraticCurveTo(Q*.9,Q*.26,Q*.86,-1);g.closePath();if(!GFX_LOW){g.strokeStyle='rgba(255,34,68,.32)';g.lineWidth=8;g.stroke()}g.fillStyle=bg;g.fill();// soft glow = a wide faint stroke (a blur glow here made every swing stutter on phones)
    g.strokeStyle='rgba(255,235,240,.9)';g.lineWidth=1.2;g.beginPath();g.moveTo(Q*1.02,-1);g.quadraticCurveTo(Q*1.1,Q*.32,Q*.6,Q*.52);g.stroke();// honed edge glint
    g.restore()};
   if(s.full){const pu=.5+.5*Math.sin(s.t*40);g.globalCompositeOperation='lighter';g.globalAlpha=f*.55;const hg=g.createRadialGradient(0,0,s.r*.55,0,0,s.r*1.1);
@@ -2063,10 +2112,10 @@ function world(px,py){
    g.globalAlpha=.16*f;g.fillStyle='#7a0016';g.beginPath();g.moveTo(0,0);g.arc(0,0,ro,aT,a1);g.closePath();g.fill();// faint shadow on the ground
    if(a1-aT>.01){const N=Math.max(8,Math.ceil((a1-aT)*14));g.globalAlpha=f;g.globalCompositeOperation='lighter';
     const cg=g.createRadialGradient(0,0,ro-th,0,0,ro);cg.addColorStop(0,'rgba(120,0,24,0)');cg.addColorStop(.55,'rgba(224,30,60,.55)');cg.addColorStop(.9,'rgba(255,70,95,.9)');cg.addColorStop(1,'rgba(255,200,210,.95)');
-    g.fillStyle=cg;g.shadowColor='#ff1e3c';g.shadowBlur=18;g.beginPath();
+    g.fillStyle=cg;g.beginPath();
     for(let i=0;i<=N;i++){const an=aT+(a1-aT)*i/N;g.lineTo(Math.cos(an)*ro,Math.sin(an)*ro)}
     for(let i=N;i>=0;i--){const u=i/N,an=aT+(a1-aT)*u,ri=ro-th*Math.pow(u,1.6)*(.4+.6*f);g.lineTo(Math.cos(an)*ri,Math.sin(an)*ri)}
-    g.closePath();g.fill();g.shadowBlur=0;
+    g.closePath();if(!GFX_LOW){g.strokeStyle='rgba(255,30,60,.2)';g.lineWidth=14;g.stroke();g.lineWidth=6;g.stroke()}g.fill();// glow strokes instead of blur
     g.strokeStyle='rgba(255,240,244,.95)';g.lineWidth=2.2;g.beginPath();g.arc(0,0,ro,Math.max(aT,a1-.7),a1);g.stroke();// white-hot leading edge
     g.globalCompositeOperation='source-over'}
    if(p<1)for(let k=3;k>=1;k--){const ga=a1-k*.2;if(ga>a0)blade(ga,.22/k)}// ghost blades smeared behind the swing
@@ -2221,14 +2270,10 @@ function menuScene(now){
   gl=g.createRadialGradient(bx,by,0,bx,by,r.width*.6);gl.addColorStop(0,'rgba(140,100,230,.35)');gl.addColorStop(1,'rgba(140,100,230,0)');g.fillStyle=gl;g.fillRect(bx-r.width,by-r.width,r.width*2,r.width*2);
  g.save();g.translate(bx,by);g.scale(z,z);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,18,14,4,0,0,7);g.fill();g.translate(0,RM?0:Math.sin(now*2)*.8);drawSkin(0,previewSkin||save.skin);g.restore();
 }
-function draw(){
- g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#0c1430';g.fillRect(0,0,W,H);
- const now=performance.now()/1000,px=R?R.x:(RM?0:now*40),py=R?R.y:(RM?0:now*25);
- if(!R){menuScene(now);return}
- let sx=0,sy=0;if(R&&R.shake>0&&!RM){sx=(Math.random()-.5)*8;sy=(Math.random()-.5)*8}
- g.save();g.translate(Math.round(W/2+sx-px*Z),Math.round(H/2+sy-py*Z));g.scale(Z,Z);
- const B=320,L=px-W/(2*Z)-160,Rt=px+W/(2*Z)+160,T=py-H/(2*Z)-160,Bt=py+H/(2*Z)+160,bt=RM?0:now,
-  cells=f=>{for(let i=Math.floor(L/B);i<=Math.floor(Rt/B);i++)for(let j=Math.floor(T/B);j<=Math.floor(Bt/B);j++)f(i,j,hash(i,j),hash(i+71,j-13),hash(i-29,j+57))};
+// CAVE FLOOR CACHE: the still floor art (ground, haze, pool beds, rocks, light) is drawn once per 320-unit cell into a tile
+// and stamped each frame (it used to be rebuilt from gradients every frame). Tiles overlap by 1 unit so no seams show.
+// Only the pool bubbles are drawn live. Many missing tiles (run start, zoom change): drawn live that frame, tiles built a few per frame.
+function floorStatic(L,T,Rt,Bt){const B=320,cells=f=>{for(let i=Math.floor(L/B);i<=Math.floor(Rt/B);i++)for(let j=Math.floor(T/B);j<=Math.floor(Bt/B);j++)f(i,j,hash(i,j),hash(i+71,j-13),hash(i-29,j+57))};
  if(!GT)GT=g.createPattern(groundTex(),'repeat');g.fillStyle=GT;g.fillRect(L,T,Rt-L,Bt-T);
  // toxic cave floor: acid pools, then rocks with green rim light, then soft light from above
  cells((i,j,h1,h2,h3)=>{if(h3>.45)return;const cx=i*B+h2*B,cy=j*B+h1*B,fg=g.createRadialGradient(cx,cy,0,cx,cy,220);
@@ -2236,9 +2281,7 @@ function draw(){
  cells((i,j)=>{for(const P of obs(i,j)){if(!P.pool)continue;const cx=P.x,cy=P.y,rx=P.rx,ry=P.ry,h2=P.h2;
   g.fillStyle='rgba(4,8,22,.7)';g.beginPath();g.ellipse(cx,cy+4,rx+10,ry+8,0,0,7);g.fill();
   const gr=g.createRadialGradient(cx,cy,0,cx,cy,rx);gr.addColorStop(0,'rgba(170,255,90,.8)');gr.addColorStop(.55,'rgba(50,200,80,.5)');gr.addColorStop(1,'rgba(20,90,70,.15)');
-  g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill();
-  g.lineWidth=1.5;for(let k=0;k<4;k++){const p=(bt*.5+k*.27+h2)%1,bx=cx+(hash(i+k,j)-.5)*rx*1.2,by=cy+(hash(i,j+k)-.5)*ry-p*14;
-   g.strokeStyle=`rgba(210,255,180,${.6*(1-p)})`;g.beginPath();g.arc(bx,by,2+k%2*2,0,7);g.stroke()}}});
+  g.fillStyle=gr;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill();}});
  cells((i,j)=>{for(const P of obs(i,j)){if(P.pool)continue;const cx=P.x,cy=P.y,r=P.r,m=P.m;
   // boulder outline stays within ~8% of its collision ellipse (rx .95r, ry .8r)
   const pt=k=>{const a=k/10*Math.PI*2,q=r*(.88+.16*hash(i*13+k%10+m*5,j*7-k%10));return[cx+Math.cos(a)*q*.95,cy+Math.sin(a)*q*.8]};
@@ -2251,15 +2294,47 @@ function draw(){
   g.fillStyle='rgba(150,210,220,.16)';g.beginPath();g.moveTo(ax,ay);for(const k of[6,7,8])g.lineTo(...pt(k));g.closePath();g.fill();
   g.fillStyle='rgba(70,150,100,.35)';for(let k=0;k<3;k++){const[x,y]=pt(1+k);g.beginPath();g.ellipse(x,y-2,4+hash(i+k,j+m)*5,2.5,0,0,7);g.fill()}}});
  cells((i,j,h1,h2,h3)=>{if(h3<.82)return;const cx=i*B+h1*B,cy=j*B+h2*B,lg=g.createRadialGradient(cx,cy,0,cx,cy,170);
-  lg.addColorStop(0,'rgba(120,200,255,.18)');lg.addColorStop(1,'rgba(120,200,255,0)');g.fillStyle=lg;g.fillRect(cx-170,cy-170,340,340)});
+  lg.addColorStop(0,'rgba(120,200,255,.18)');lg.addColorStop(1,'rgba(120,200,255,0)');g.fillStyle=lg;g.fillRect(cx-170,cy-170,340,340)});}
+const FLOOR=new Map();
+function floorTile(i,j,q,cap){const B=320,P=Math.ceil((B+2)*q),c=document.createElement('canvas');c.width=c.height=P;const x=c.getContext('2d'),g0=g;
+ g=x;x.scale(P/(B+2),P/(B+2));x.translate(1-i*B,1-j*B);try{floorStatic(i*B-241,j*B-241,i*B+B+241,j*B+B+241)}finally{g=g0}
+ const t={c,q},k=i+','+j;FLOOR.delete(k);FLOOR.set(k,t);while(FLOOR.size>cap)FLOOR.delete(FLOOR.keys().next().value);return t}
+function floorDraw(L,T,Rt,Bt,px,py){const B=320,q=Math.max(.5,Math.round(Z*(GFX_LOW?1:Math.min(DPR,1.5))*4)/4),
+  sx0=px-W/(2*Z),sx1=px+W/(2*Z),sy0=py-H/(2*Z),sy1=py+H/(2*Z),i0=Math.floor(L/B),i1=Math.floor(Rt/B),j0=Math.floor(T/B),j1=Math.floor(Bt/B),cap=(i1-i0+1)*(j1-j0+1)+16;
+ let miss=0,budget=2;const todo=[];
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const t=FLOOR.get(i+','+j),on=i*B<sx1&&i*B+B>sx0&&j*B<sy1&&j*B+B>sy0;if(!t){if(on)miss++;todo.push([i,j,on])}else if(t.q!==q)todo.push([i,j,0])}
+ const live=miss>4;if(live){floorStatic(L,T,Rt,Bt);budget=3}
+ for(const[i,j,on]of todo)if((on&&!live)||budget-->0)floorTile(i,j,q,cap);
+ if(live)return;
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const t=FLOOR.get(i+','+j);if(t)g.drawImage(t.c,i*B-1,j*B-1,B+2,B+2)}}
+// screen-edge darkening: one gradient drawn once per screen size (half resolution), then stamped
+let VGN=null;
+function vignette(){const w=Math.max(1,Math.round(W/2)),h=Math.max(1,Math.round(H/2));if(VGN&&VGN.width===w&&VGN.height===h)return VGN;
+ VGN=document.createElement('canvas');VGN.width=w;VGN.height=h;const x=VGN.getContext('2d'),vg=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.75);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(3,6,18,.65)');x.fillStyle=vg;x.fillRect(0,0,w,h);return VGN}function draw(){
+ g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#0c1430';g.fillRect(0,0,W,H);
+ const now=performance.now()/1000,px=R?R.x:(RM?0:now*40),py=R?R.y:(RM?0:now*25);
+ if(!R){menuScene(now);return}
+ let sx=0,sy=0;if(R&&R.shake>0&&!RM){sx=(Math.random()-.5)*8;sy=(Math.random()-.5)*8}
+ g.save();g.translate(Math.round(W/2+sx-px*Z),Math.round(H/2+sy-py*Z));g.scale(Z,Z);
+ const B=320,L=px-W/(2*Z)-160,Rt=px+W/(2*Z)+160,T=py-H/(2*Z)-160,Bt=py+H/(2*Z)+160,bt=RM?0:now,
+  cells=f=>{for(let i=Math.floor(L/B);i<=Math.floor(Rt/B);i++)for(let j=Math.floor(T/B);j<=Math.floor(Bt/B);j++)f(i,j,hash(i,j),hash(i+71,j-13),hash(i-29,j+57))};
+ floorDraw(L,T,Rt,Bt,px,py);// still floor art from cached tiles (floorTile)
+ // acid pool bubbles: the only moving part of the floor, drawn live
+ cells((i,j)=>{for(const P of obs(i,j)){if(!P.pool)continue;const cx=P.x,cy=P.y,rx=P.rx,ry=P.ry,h2=P.h2;
+  g.lineWidth=1.5;for(let k=0;k<4;k++){const p=(bt*.5+k*.27+h2)%1,bx=cx+(hash(i+k,j)-.5)*rx*1.2,by=cy+(hash(i,j+k)-.5)*ry-p*14;
+   g.strokeStyle=`rgba(210,255,180,${.6*(1-p)})`;g.beginPath();g.arc(bx,by,2+k%2*2,0,7);g.stroke()}}});
  if(R)world(px,py);
  g.restore();
- const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(3,6,18,.65)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ g.drawImage(vignette(),0,0,W,H);
  if(R)hud();
 }
 // after a level-up pick or the pause menu, everything (player and enemies) holds still HOLD seconds so touch players can get their thumb back on the screen; the joystick already works during it
 const HOLD=.3;let hold=0;
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;zoomT=Math.max(0,zoomT-dt);if(state==='play'){if(hold>0)hold-=dt;else update(dt)}draw();requestAnimationFrame(loop)}
+// slow-device hint: if a run averages under 25 fps for 6 s on Graphics: High, suggest Graphics: Low (once per session)
+let slowT=0,slowN=0,slowTold=0;
+function slowCheck(raw){if(state!=='play'||GFX_LOW||slowTold||raw>.25||!R)return;slowT+=raw;slowN++;if(slowT>=6){if(slowN/slowT<25){slowTold=1;toast('Running slowly? Pause and set Graphics: Low')}slowT=0;slowN=0}}
+function loop(ts){const raw=(ts-last)/1000||0,dt=Math.min(.05,raw);last=ts;slowCheck(raw);zoomT=Math.max(0,zoomT-dt);if(state==='play'){if(hold>0)hold-=dt;else update(dt)}draw();requestAnimationFrame(loop)}
 
 // ---------- input ----------
 addEventListener('keydown',e=>{keys[e.code]=true;
@@ -2334,6 +2409,7 @@ $('#fImp').onchange=e=>{const f=e.target.files[0];if(f)importSave(f)};
 $('#bDps').onclick=e=>{save.dps=save.dps?0:1;store();setDps();e.currentTarget.blur()};
 $('#bMute').onclick=()=>{save.mute=save.mute?0:1;store();setMute()};
 $('#bMusic').onclick=()=>{save.nomus=save.nomus?0:1;store();setMusic()};
+$('#bGfx').onclick=()=>{save.gfx=save.gfx==='low'?'':'low';store();setGfx()};
 // dragging a volume slider changes the level live; letting go saves it, and the sound slider plays a short test sound at the new level
 document.querySelectorAll('[data-vol]').forEach(i=>{i.addEventListener('input',()=>{save[i.dataset.vol]=i.value/100;setVols();musVol()});
  i.addEventListener('change',()=>{store();if(i.dataset.vol==='sfxv')sfx('pick',0)});i.addEventListener('keydown',e=>{if(/^Arrow|^Home$|^End$|^Page/.test(e.code))e.stopPropagation()})});// arrow keys move the slider, not the player; Esc/P/M still work
@@ -2342,7 +2418,7 @@ document.querySelectorAll('[data-proxy]').forEach(b=>b.onclick=()=>{$('#'+b.data
 $('#bAgain').onclick=()=>{sfx('lvl');start()};// same starting weapon as this run
 $('#bChest').onclick=spinChest;
 $('#bMenu').onclick=menu;// Finish / Return to menu
-setMute();setMusic();setVols();setOri();renderMenu();requestAnimationFrame(loop);
+setMute();setMusic();setGfx();setVols();setOri();renderMenu();requestAnimationFrame(loop);
 }
 </script>
 </body></html>
