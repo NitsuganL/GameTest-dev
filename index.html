@@ -375,7 +375,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=6;
+const GAME_VER=7;
 document.getElementById('gVer').textContent='v'+GAME_VER+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2183,30 +2183,28 @@ function hud(){
  if(hpf<.3&&R.hp>0){const a=RM?.32:.22+.18*Math.max(0,Math.sin(R.t*7)),lg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);lg.addColorStop(0,'rgba(200,20,40,0)');lg.addColorStop(1,`rgba(200,20,40,${a})`);g.fillStyle=lg;g.fillRect(0,0,W,H);if(state==='play')sfx('heart',850)}
  // timer with the 10:00 goal; the bar under it marks 5:00, where the treasure chest is earned
  F(700,24,'"Cinzel"');g.textAlign='center';g.fillStyle='#efe6d8';g.fillText(fmt(R.t),W/2-28,46);F(600,14);g.fillStyle=R.endless?'#ff8a8a':'#b3a493';g.fillText(R.endless?'ENDLESS':'/ 10:00',W/2+46,46);
- if(DEBUG){F(700,12);const tx='DEBUG · NOT SAVED',tw=g.measureText(tx).width+16,x=W-rx-tw;g.fillStyle='rgba(58,14,20,.9)';rr(x,26,tw,20,10);g.fill();g.strokeStyle='#c83848';g.lineWidth=1;g.stroke();g.fillStyle='#ffb0b8';g.fillText(tx,x+tw/2,40)}// debug runs are flagged the whole time
  {const tw=150,tx=W/2-tw/2,ty=53,cx=tx+tw/2,got=R.t>=300;g.fillStyle='#24181c';g.fillRect(tx,ty,tw,4);g.fillStyle='#b08a48';g.fillRect(tx,ty,tw*Math.min(1,R.t/600),4);
   g.fillStyle=got?'#ffd27a':'#6a5a4a';g.fillRect(cx-1.5,ty-3,3,10);if(got&&!R.chestT){R.chestT=1;toast('Treasure chest earned')}}
- // HUD LAYOUT (v6, owner's request): health, gold and slain at the bottom-left; weapon and boost icons at the top-left.
- // health bar, then gold and kills, stacked up from the bottom edge
- const hy=by0-57;
- {const bw=Math.min(170,W*.3),y=hy;g.fillStyle='rgba(12,6,8,.85)';rr(lx,y,bw,16,4);g.fill();g.fillStyle=hpf<.3?'#ff3040':'#c8303f';rr(lx+2,y+2,(bw-4)*hpf,12,3);g.fill();
-  g.textAlign='center';F(700,12);g.lineWidth=3;g.strokeStyle='#120a0e';const ht=`${Math.ceil(Math.max(0,R.hp))} / ${Math.round(S.maxhp)}`;g.strokeText(ht,lx+bw/2,y+12.5);g.fillStyle='#fff';g.fillText(ht,lx+bw/2,y+12.5)}
- g.textAlign='left';F(700,15);g.lineWidth=3;g.strokeStyle='#120a0e';
- g.strokeText(`${Math.floor(R.coins)} gold`,lx,by0-22);g.fillStyle='#d9a441';g.fillText(`${Math.floor(R.coins)} gold`,lx,by0-22);
- g.strokeText(`${R.kills} slain`,lx,by0-4);g.fillStyle='#b3a493';g.fillText(`${R.kills} slain`,lx,by0-4);
- if(save.dps){// run damage total with DPS over the last 3 s in parentheses, above the health bar: overall, then each held weapon (highest total first) in its colour
+ // HUD LAYOUT (v7, owner's request): health, gold and slain at the top-right; weapon and boost icons at the top-left.
+ // On narrow portrait screens there is no room beside the timer, so both groups sit just under it.
+ const TS=H<460||W<480?38:46,GP=5,IS=TS-10,hbw=Math.min(170,W*.3),side=W/2-95-lx,besideT=side>=3*(TS+GP),
+  ty0=besideT?26:64,sx=W-rx,per=Math.max(3,Math.floor((besideT?side:W-lx-rx-hbw-12)/(TS+GP)));
+ // health bar with numbers, then gold and kills (right-aligned)
+ {const bw=hbw,y=ty0,x=sx-bw;g.fillStyle='rgba(12,6,8,.85)';rr(x,y,bw,16,4);g.fill();g.fillStyle=hpf<.3?'#ff3040':'#c8303f';rr(x+2,y+2,(bw-4)*hpf,12,3);g.fill();
+  g.textAlign='center';F(700,12);g.lineWidth=3;g.strokeStyle='#120a0e';const ht=`${Math.ceil(Math.max(0,R.hp))} / ${Math.round(S.maxhp)}`;g.strokeText(ht,x+bw/2,y+12.5);g.fillStyle='#fff';g.fillText(ht,x+bw/2,y+12.5)}
+ g.textAlign='right';F(700,15);g.fillStyle='#d9a441';g.fillText(`${Math.floor(R.coins)} gold`,sx,ty0+34);g.fillStyle='#b3a493';g.fillText(`${R.kills} slain`,sx,ty0+52);
+ let sy=ty0+58;// bottom of the right-hand group so far
+ if(DEBUG){F(700,12);g.textAlign='left';const tx='DEBUG · NOT SAVED',tw=g.measureText(tx).width+16,x=sx-tw;g.fillStyle='rgba(58,14,20,.9)';rr(x,sy+2,tw,20,10);g.fill();g.strokeStyle='#c83848';g.lineWidth=1;g.stroke();g.fillStyle='#ffb0b8';g.textAlign='center';g.fillText(tx,x+tw/2,sy+16);sy+=24}// debug runs are flagged the whole time
+ if(save.dps){// run damage total with DPS over the last 3 s in parentheses, under gold/slain: overall, then each held weapon (highest total first) in its colour
   const now=Math.floor(R.t*4),per={},sec=Math.min(3,Math.max(.5,R.t));let tot=0;
   for(const b of R.db)if(b.i>now-12)for(const k in b.s){per[k]=(per[k]||0)+b.s[k];tot+=b.s[k]}
   const ds=R.dsum,all=Object.values(ds).reduce((a,b)=>a+b,0);
-  g.fillStyle='#ffd27a';let y=hy-10-Object.keys(R.w).length*16;g.fillText(`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,lx,y);F(600,13);y+=17;
-  Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).forEach((k,i)=>{g.fillStyle=WP[k].col;g.fillText(`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} · ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`,lx,y);y+=16})}
+  g.textAlign='right';F(700,15);g.fillStyle='#ffd27a';let y=sy+16;g.fillText(`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,sx,y);F(600,13);y+=17;
+  Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).forEach((k,i)=>{g.fillStyle=WP[k].col;g.fillText(`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} · ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`,sx,y);y+=16})}
 
- // icon bar, top-left: weapons row first, level-up boosts below. Beside the timer when there is room for 3+ icons, otherwise under it (narrow portrait screens)
- const TS=H<460||W<480?38:46,GP=5,IS=TS-10,side=W/2-95-lx,besideT=side>=3*(TS+GP),
-  per=Math.max(3,Math.floor((besideT?side:W-lx-rx)/(TS+GP)));
+ // icon bar, top-left: weapons row first, level-up boosts below
  const groups=[Object.keys(R.w).map(k=>[k,R.w[k],WMAX,WP[k].col,WP[k].name]),Object.keys(R.p).map(k=>[k,R.p[k],pmax(k),'#d9a441',PS[k].name])];
-
- let by=besideT?26:64,tip=null;
+ let by=ty0,tip=null;
  for(const grp of groups){if(!grp.length)continue;const rows=Math.ceil(grp.length/per);
   grp.forEach(([k,l,mx,col,nm],i)=>{const x=lx+(i%per)*(TS+GP),y=by+Math.floor(i/per)*(TS+GP),full=l>=mx;
    if(mouse.on&&mouse.x>=x&&mouse.x<x+TS&&mouse.y>=y&&mouse.y<y+TS)tip={x,y,text:`${nm} · ${full?'Max level':'Level '+l+' of '+mx}`};
@@ -2216,9 +2214,9 @@ function hud(){
    g.fillStyle=full?'#d9a441':'rgba(12,6,8,.95)';rr(bx,byy,bw,13,6.5);g.fill();g.strokeStyle=full?'#5a3a10':col+'aa';g.lineWidth=1;g.stroke();
    g.fillStyle=full?'#1a0f04':'#efe6d8';g.fillText(lt,bx+bw/2,byy+10)});
   by+=rows*(TS+GP)+4}
- // boss bar: under the timer, pushed below the icons when they sit under the timer too
+ // boss bar: under the timer, pushed below the icons / the health group if it would overlap them
  const boss=R.en.find(e=>EN[e.type].boss);
- if(boss){const bw2=Math.min(420,W-lx-rx),y=besideT?Math.max(W<600?76:62,by+6):by+6,x=(W-bw2)/2;g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
+ if(boss){const bw2=Math.min(420,W-lx-rx),x=(W-bw2)/2,y=Math.max(W<600?76:62,x<lx+per*(TS+GP)?by+6:0,x+bw2>sx-hbw-8?sy+6:0);g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
   g.textAlign='center';F(700,14);g.fillStyle='#f0c8c8';g.fillText(EN[boss.type].boss,W/2,y+26)}
  if(tip){F(700,13);g.textAlign='left';const tw=g.measureText(tip.text).width+16,tx=Math.min(tip.x,W-tw-8),ty=tip.y+TS+6;g.fillStyle='rgba(12,6,8,.94)';rr(tx,ty,tw,24,5);g.fill();g.strokeStyle='#b08a48';g.lineWidth=1;g.stroke();g.fillStyle='#efe6d8';g.fillText(tip.text,tx+8,ty+16.5)}
  if(R.toast&&R.toast.t>0){g.globalAlpha=Math.min(1,R.toast.t);g.textAlign='center';F(700,21,'"Cinzel"');g.fillStyle='#d9a441';g.fillText(R.toast.text,W/2,H*.3);g.globalAlpha=1}
