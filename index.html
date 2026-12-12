@@ -375,7 +375,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=7;
+const GAME_VER=8;
 document.getElementById('gVer').textContent='v'+GAME_VER+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2187,8 +2187,12 @@ function hud(){
   g.fillStyle=got?'#ffd27a':'#6a5a4a';g.fillRect(cx-1.5,ty-3,3,10);if(got&&!R.chestT){R.chestT=1;toast('Treasure chest earned')}}
  // HUD LAYOUT (v7, owner's request): health, gold and slain at the top-right; weapon and boost icons at the top-left.
  // On narrow portrait screens there is no room beside the timer, so both groups sit just under it.
- const TS=H<460||W<480?38:46,GP=5,IS=TS-10,hbw=Math.min(170,W*.3),side=W/2-95-lx,besideT=side>=3*(TS+GP),
-  ty0=besideT?26:64,sx=W-rx,per=Math.max(3,Math.floor((besideT?side:W-lx-rx-hbw-12)/(TS+GP)));
+ // icon tiles: 32 px on phones, 40 px on bigger screens, shrinking (down to 26 px) when the icons would need more than 3 rows
+ const nW=Object.keys(R.w).length,nP=Object.keys(R.p).length,GP=4,hbw=Math.min(170,W*.3),side=W/2-95-lx,besideT=side>=3*(32+GP),
+  ty0=besideT?26:64,sx=W-rx,room=besideT?side:W-lx-rx-hbw-12;
+ let TS=H<460||W<480?32:40,per=0;
+ for(;;){per=Math.max(3,Math.floor(room/(TS+GP)));if(TS<=26||Math.ceil(nW/per)+Math.ceil(nP/per)<=3)break;TS-=2}
+ const IS=TS-8;
  // health bar with numbers, then gold and kills (right-aligned)
  {const bw=hbw,y=ty0,x=sx-bw;g.fillStyle='rgba(12,6,8,.85)';rr(x,y,bw,16,4);g.fill();g.fillStyle=hpf<.3?'#ff3040':'#c8303f';rr(x+2,y+2,(bw-4)*hpf,12,3);g.fill();
   g.textAlign='center';F(700,12);g.lineWidth=3;g.strokeStyle='#120a0e';const ht=`${Math.ceil(Math.max(0,R.hp))} / ${Math.round(S.maxhp)}`;g.strokeText(ht,x+bw/2,y+12.5);g.fillStyle='#fff';g.fillText(ht,x+bw/2,y+12.5)}
@@ -2210,7 +2214,7 @@ function hud(){
    if(mouse.on&&mouse.x>=x&&mouse.x<x+TS&&mouse.y>=y&&mouse.y<y+TS)tip={x,y,text:`${nm} · ${full?'Max level':'Level '+l+' of '+mx}`};
    g.fillStyle='rgba(12,6,8,.8)';rr(x,y,TS,TS,6);g.fill();g.strokeStyle=full?'#d9a441':col+'88';g.lineWidth=full?2:1.5;g.stroke();
    const im=icon(k,col);if(im.complete&&im.naturalWidth)g.drawImage(im,x+(TS-IS)/2,y+(TS-IS)/2-2,IS,IS);// icon fills most of the tile
-   F(700,10);g.textAlign='center';const lt=full?'MAX':String(l),bw=Math.max(13,g.measureText(lt).width+7),bx=x+TS-bw+2,byy=y+TS-11;// level badge on the corner, with its own backing so it never paints over the icon strokes
+   F(700,TS<32?9:10);g.textAlign='center';const lt=full?'MAX':String(l),bw=Math.max(13,g.measureText(lt).width+7),bx=x+TS-bw+2,byy=y+TS-11;// level badge on the corner, with its own backing so it never paints over the icon strokes
    g.fillStyle=full?'#d9a441':'rgba(12,6,8,.95)';rr(bx,byy,bw,13,6.5);g.fill();g.strokeStyle=full?'#5a3a10':col+'aa';g.lineWidth=1;g.stroke();
    g.fillStyle=full?'#1a0f04':'#efe6d8';g.fillText(lt,bx+bw/2,byy+10)});
   by+=rows*(TS+GP)+4}
