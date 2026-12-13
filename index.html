@@ -396,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=30;const GAME_LABEL='0.5.12';
+const GAME_VER=31;const GAME_LABEL='0.5.13';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -792,12 +792,12 @@ const ICE_T=2.5,ICE_S=.55,ICE_H=82;// Ice explosion: chill time, then spike rise
 const HOLE_T=.8;// Black hole: pull time before it explodes (short: the pull is a hard freeze)
 const ICE_XT=[[0,13,1,0],[-17,8,.62,.12],[17,8,.68,.08],[-29,6,.38,.28],[29,6,.42,.22]];// crystals: x offset, half width, height share, rise delay
 const COIN_RATE=1;// max gold per second from normal kills (bosses exempt): kill rate explodes late, so without this gold snowballs
-// POWER-UP DROPS (dev 0.5.2, owner's name for rare one-time drops like the Soul magnet). Each has a 0.15% chance per ordinary kill (0.3% before dev 0.5.11).
+// POWER-UP DROPS (dev 0.5.2, owner's name for rare one-time drops like the Soul magnet). Each has a 0.075% chance per ordinary kill (0.3% before dev 0.5.11, 0.15% before 0.5.13).
 // t: seconds a timed one lasts (R.pu[k] counts down; calc() applies frenzy/haste/gold, hurt() checks shield); no t: instant effect
 const PU={frenzy:{name:'Frenzy',col:'#ff7a2a',t:8,txt:'weapons fire twice as fast'},freeze:{name:'Freeze',col:'#8fe6ff',txt:'monsters frozen'},
  bomb:{name:'Soul bomb',col:'#b45cff',txt:'every monster on screen is hit'},shield:{name:'Shield',col:'#e6e0d8',t:5,txt:'no damage taken'},
  gold:{name:'Gold rush',col:'#f0c050',t:15,txt:'double gold'},haste:{name:'Haste',col:'#7be37b',t:10,txt:'+40% move speed'}};
-const PUK=Object.keys(PU),PU_P=.0015,MAG_P=.0015;// halved in dev 0.5.11 (owner: fewer power-up drops); was .003 each
+const PUK=Object.keys(PU),PU_P=.00075,MAG_P=.00075;// owner nerfed these twice: .003 each until dev 0.5.11, .0015 until 0.5.13
 // owner's request (dev 0.5.6): a Soul magnet or power-up is rarer while the same kind already lies on the ground: each uncollected copy cuts the chance to 1/4
 function puDrop(k,x,y){const n=R.pick.reduce((a,p)=>a+(p.k===k),0);if(!n||Math.random()<.25**n)drop(k,x,y,1)}
 function puGet(k){const u=PU[k],rr=Math.hypot(W,H)*.6/Z;toast(u.name+': '+u.txt);sfx('lvl',200);
