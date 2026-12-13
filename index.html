@@ -190,7 +190,8 @@ button.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}button.locked 
 #wpick .card.locked{opacity:.55;filter:grayscale(.5);cursor:default}
 #wpick .card .last{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:0 7px;border-radius:999px;background:#d9a441;color:#1a0f04;font:700 10px/1.6 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:none;white-space:nowrap}/* same as the Skins "Equipped" tag */
 #wpick .card .linkbtn{align-self:flex-start;margin-top:auto;padding:2px 0}
-#lvl .wrap,#pause .wrap,#over .wrap,#wpick .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+#lvl .wrap,.vcp{max-width:560px}.vcp p{margin:10px 0}.vca{justify-content:center;gap:12px;margin-top:16px}.vca button{min-height:52px;font-size:18px;padding:8px 24px}
+#pause .wrap,#over .wrap,#wpick .wrap,#vchoice .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center}
 #lvl h2,#lvl>.wrap>.sub{text-align:center;max-width:none}
 #lvl,#pause,#over{background:rgba(6,9,22,.93)}
 .card{position:relative}
@@ -371,6 +372,12 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
      <label class="pbg"><input type="checkbox" id="cBg">Keep playing when the game loses focus</label>
      <div class="pact"><button class="go" id="bResume">Resume</button><button class="quiet" id="bQuit">End run</button></div></div>
   </div></section>
+  <section class="ov" id="vchoice" role="dialog" aria-modal="true" aria-labelledby="vcT"><div class="wrap">
+    <div class="ppanel vcp"><h2 id="vcT">Ten minutes survived</h2>
+     <p class="sub">You slew the Beast King and held the dead lands for the full ten minutes.</p>
+     <p>Claim your victory now and spin the treasure chest, or keep fighting in Endless mode, where a boss comes every 90 seconds. You can still claim victory later from the pause menu.</p>
+     <div class="row vca"><button class="go" id="bClaim">Claim victory · spin the chest</button><button id="bEndless">Keep fighting</button></div></div>
+  </div></section>
   <section class="ov" id="over"><div class="wrap">
     <h2 id="oT"></h2><p class="sub" id="oS"></p><div class="stats" id="oStats"></div><p id="oBuild"></p>
     <div class="chest" id="chest" hidden>
@@ -389,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=20;const GAME_LABEL='0.5.2';
+const GAME_VER=21;const GAME_LABEL='0.5.3';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -709,7 +716,7 @@ const MUS_SRC='data:audio/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQ
 let musBuf=null,musOff=0,musWait=null,musSrc=null,musG=null;
 // volume sliders (gear menu and pause screen): save.sfxv / save.musv from 0 to 1, default 1 = the levels the sounds were balanced at
 const vset=k=>save[k]==null?1:save[k];
-function musVol(){if(musG)musG.gain.setTargetAtTime(save.mute||save.nomus?0:MUS_VOL*vset('musv')*(state==='pause'?.35:1),ac.currentTime,.12)}
+function musVol(){if(musG)musG.gain.setTargetAtTime(save.mute||save.nomus?0:MUS_VOL*vset('musv')*(state==='pause'||state==='ask'?.35:1),ac.currentTime,.12)}
 async function musStart(){if(musSrc||!MUS_SRC.startsWith('data:'))return;
  try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();
   if(!musBuf){musWait=musWait||ac.decodeAudioData(Uint8Array.from(atob(MUS_SRC.split(',')[1]),c=>c.charCodeAt(0)).buffer).then(b=>{
@@ -927,6 +934,7 @@ function update(dt){
  if(R.bossAt.length&&R.t>=R.bossAt[0]){R.bossAt.shift();spawn('apc');toast('A troll warlord approaches');sfx('boss')}
  if(!R.jug&&R.t>=540){R.jug=1;spawn('jug');sfx('boss');toast('The Beast King approaches. Slay it before 10:00 to play on endlessly')}
  if(R.t>=600&&!R.endless){end(true);return}
+ if(R.t>=600&&R.endless&&!R.asked){R.asked=1;state='ask';show('#vchoice');musVol();$('#bClaim').focus();return}// owner's request (dev 0.5.3): claim victory or keep going
  if(R.endless&&R.t>=R.eb){const n=R.en2=(R.en2||0)+1,k=n%3===0?'jug':'apc';R.eb=R.t+90;spawn(k);sfx('boss');toast(k==='jug'?'Another Beast King rises':'A troll warlord approaches')}// endless: a boss every 90 s, every third one a Beast King
  const far=Math.hypot(W,H)/Z*.75+100;
  for(const e of R.en){
@@ -1180,8 +1188,8 @@ function end(win){
  musStop(1.2);sfx(win?'win':'over');
  const t=R.endless?R.t:Math.min(600,R.t),earned=Math.floor(R.coins)+(win?100:0),chest=t>=300?openChest(win||t>=600):null;// reward is rolled and saved now, so skipping the reveal loses nothing
  const best=save.best>0&&t>save.best;save.coins+=earned;save.best=Math.max(save.best,t);store();
- $('#oT').textContent=R.endless?'Endless run over':win?'The dominion stands':'Your bones scatter';
- $('#oS').textContent=R.endless?`You slew the Beast King and held on for ${fmt(t)}. +100 gold bonus.`+(chest?'':' Survive 5:00 to earn a treasure chest.'):(win?'You held the dead lands for the full ten minutes. +100 gold bonus.':'The horde overran you. Your gold is kept.')+(chest?'':' Survive 5:00 to earn a treasure chest.');
+ $('#oT').textContent=R.claimed?'The dominion stands':R.endless?'Endless run over':win?'The dominion stands':'Your bones scatter';
+ $('#oS').textContent=R.claimed?'You slew the Beast King and held the dead lands for the full ten minutes. +100 gold bonus.':R.endless?`You slew the Beast King and held on for ${fmt(t)}. +100 gold bonus.`+(chest?'':' Survive 5:00 to earn a treasure chest.'):(win?'You held the dead lands for the full ten minutes. +100 gold bonus.':'The horde overran you. Your gold is kept.')+(chest?'':' Survive 5:00 to earn a treasure chest.');
  const ch=$('#chest');ch.hidden=!chest;ch.className='chest';delete ch.dataset.k;spinning=false;
  chestRes=chest?{k:chest.k,full:chest.full,id:chest.id,html:`<small>${chest.tier}</small><b>${chest.t}</b><span>${chest.d}</span>`}:null;$('#chR').innerHTML='';
  $('#bMenu').textContent=win?'Finish':'Return to menu';$('#bMenu').disabled=$('#bAgain').disabled=!!chest;// the chest has to be spun before leaving
@@ -2549,6 +2557,8 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)
 $('#bReroll').onclick=()=>{if(R.rerolls>0){R.rerolls--;state='play';openLvl()}};
 $('#bZoomIn').onclick=e=>{setZoom(Z+.1);e.currentTarget.blur()};$('#bZoomOut').onclick=e=>{setZoom(Z-.1);e.currentTarget.blur()};
 $('#bPause').onclick=pause;$('#bResume').onclick=resume;
+$('#bClaim').onclick=()=>{if(state==='ask'){R.claimed=1;end(true)}};// win at 10:00: full chest odds
+$('#bEndless').onclick=()=>{if(state==='ask'){toast('Endless mode: a boss every 90 seconds');resume()}};
 $('#bFs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else reqFs();setTimeout(syncFs,100)};
 $('#bDev').onclick=e=>{setDev(!DEBUG);e.currentTarget.blur()};
 $('#bExp').onclick=e=>{exportSave();e.currentTarget.blur()};
