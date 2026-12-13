@@ -396,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=25;const GAME_LABEL='0.5.7';
+const GAME_VER=26;const GAME_LABEL='0.5.8';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2117,8 +2117,14 @@ function world(px,py){
     if(sx>.5){g.fillStyle='#8a5a12';g.beginPath();g.arc(0,-.6,2.1,0,7);g.fill();g.fillRect(-1.3,.6,2.6,1.8);g.fillStyle='#f0c050';g.fillRect(-1.2,-1.2,.9,.9);g.fillRect(.3,-1.2,.9,.9)}
     g.fillStyle='rgba(255,250,220,.9)';g.beginPath();g.ellipse(-2.6,-3,1.4,.8,-.6,0,7);g.fill();g.restore()}
   else if(PU[p.k]||p.k==='magnet')drawPU(p.k,p.x,p.y-(RM?0:Math.sin(R.t*3+p.x)*1.5));// Soul magnet drawn like the power-up drops (dev 0.5.7)
-  else if(p.k==='chest'){g.shadowColor='#d9a441';g.shadowBlur=12+Math.sin(R.t*4)*4;g.fillStyle='#5a3418';g.fillRect(p.x-12,p.y-8,24,16);g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=OUT;g.strokeRect(p.x-12,p.y-8,24,16);g.fillStyle='#7a4a24';g.fillRect(p.x-12,p.y-8,24,6);
-   g.fillStyle='#d9a441';g.fillRect(p.x-12,p.y-3,24,2);g.fillRect(p.x-2,p.y-8,4,16);g.fillRect(p.x-3,p.y-2,6,5)}
+  else if(p.k==='chest'){// more visible (dev 0.5.8): golden light beam, pulsing ground glow, 1.5x size; hud() adds an edge arrow when it is off screen
+   const pl=RM?.5:Math.sin(R.t*4)*.5+.5,bm=g.createLinearGradient(0,p.y-170,0,p.y);bm.addColorStop(0,'rgba(255,210,110,0)');bm.addColorStop(1,`rgba(255,210,110,${.28+pl*.17})`);
+   g.fillStyle=bm;g.beginPath();g.moveTo(p.x-10,p.y);g.lineTo(p.x-20,p.y-170);g.lineTo(p.x+20,p.y-170);g.lineTo(p.x+10,p.y);g.closePath();g.fill();
+   const gl=g.createRadialGradient(p.x,p.y+4,2,p.x,p.y+4,34+pl*8);gl.addColorStop(0,'rgba(255,200,90,.55)');gl.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=gl;g.beginPath();g.ellipse(p.x,p.y+4,42+pl*8,18+pl*4,0,0,7);g.fill();
+   g.save();g.translate(p.x,p.y-(RM?0:Math.abs(Math.sin(R.t*3))*3));g.scale(1.5,1.5);
+   g.shadowColor='#ffd27a';g.shadowBlur=GFX_LOW?0:14+pl*8;g.fillStyle='#5a3418';g.fillRect(-12,-8,24,16);g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=OUT;g.strokeRect(-12,-8,24,16);g.fillStyle='#7a4a24';g.fillRect(-12,-8,24,6);
+   g.fillStyle='#d9a441';g.fillRect(-12,-3,24,2);g.fillRect(-2,-8,4,16);g.fillRect(-3,-2,6,5);g.restore();
+   if(!RM)for(let i=0;i<3;i++){const t=(R.t*.8+i/3)%1;g.globalAlpha=1-t;g.fillStyle='#fff2b0';g.fillRect(p.x+Math.sin(i*2.1+R.t)*12-1,p.y-14-t*60,2,2)}g.globalAlpha=1}
   else{g.fillStyle=OUT;g.fillRect(p.x-3,p.y-12,6,7);g.fillStyle='#b3a493';g.fillRect(p.x-2,p.y-11,4,5);g.fillStyle='#d8344a';g.beginPath();g.arc(p.x,p.y,7,0,7);g.fill();g.lineWidth=1.5;g.strokeStyle=OUT;g.stroke();g.fillStyle='#ffd0d6';g.beginPath();g.arc(p.x-2,p.y-2,2,0,7);g.fill()}}
  if(R.w.aura){const RR=R.wp.aura.R[R.w.aura-1]*S.area;const ag=g.createRadialGradient(R.x,R.y,RR*.2,R.x,R.y,RR);ag.addColorStop(0,'rgba(0,0,0,.15)');ag.addColorStop(.8,'rgba(0,0,0,.42)');ag.addColorStop(1,'rgba(120,0,10,.35)');
   g.fillStyle=ag;g.beginPath();g.arc(R.x,R.y,RR,0,7);g.fill();
@@ -2337,6 +2343,11 @@ function hud(){
  {const act=PUK.filter(k=>R.pu[k]>0);if(act.length){const pw=60,gap=6,tot=act.length*pw+(act.length-1)*gap;let x=W/2-tot/2;const y=by0-24;
   for(const k of act){g.fillStyle='rgba(12,6,8,.85)';rr(x,y,pw,24,12);g.fill();g.strokeStyle=PU[k].col;g.lineWidth=1.5;g.stroke();drawPU(k,x+12,y+12,.85);
    F(700,13);g.textAlign='left';g.fillStyle='#efe6d8';g.fillText(Math.ceil(R.pu[k])+'s',x+27,y+16.5);x+=pw+gap}}}// active power-up drops
+ for(const p of R.pick)if(p.k==='chest'){// treasure chest off screen: a gold arrow on the screen edge points at it
+  const dx=(p.x-R.x)*Z,dy=(p.y-R.y)*Z,m=36;if(Math.abs(dx)<W/2-m/2&&Math.abs(dy)<H/2-m/2)continue;
+  const k=Math.min((W/2-m)/Math.abs(dx||1e-6),(H/2-m)/Math.abs(dy||1e-6)),ax=W/2+dx*k,ay=H/2+dy*k,a=Math.atan2(dy,dx),pl=RM?0:Math.sin(R.t*5)*3;
+  g.save();g.translate(ax,ay);g.rotate(a);g.fillStyle='rgba(12,6,8,.85)';g.beginPath();g.arc(-4,0,15,0,7);g.fill();g.strokeStyle='#d9a441';g.lineWidth=2;g.stroke();
+  g.fillStyle='#ffd27a';g.beginPath();g.moveTo(8+pl,0);g.lineTo(-4+pl,-8);g.lineTo(-1+pl,0);g.lineTo(-4+pl,8);g.closePath();g.fill();g.restore()}
  // icon bar, top-left: weapons row first, level-up boosts below
  const groups=[Object.keys(R.w).map(k=>[k,R.w[k],WMAX,WP[k].col,WP[k].name]),Object.keys(R.p).map(k=>[k,R.p[k],pmax(k),'#d9a441',PS[k].name])];
  let by=ty0,tip=null;
