@@ -396,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=35;const GAME_LABEL='0.7.0';
+const GAME_VER=36;const GAME_LABEL='0.7.1';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -1610,56 +1610,100 @@ function drawWraith(s){
  g.fillStyle='#8ff6ff';g.shadowColor='#5fe0ff';g.shadowBlur=9;g.beginPath();g.arc(-1.8,-15.5,.75,0,7);g.arc(1.8,-15.5,.75,0,7);g.fill();g.shadowBlur=0;
  g.strokeStyle='rgba(120,170,210,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(-3.6,-17.5);g.lineTo(-2.6,-18.6);g.lineTo(-1.8,-17.9);g.moveTo(2.8,-18.8);g.lineTo(3.4,-17.2);g.stroke();// cracks in the skull
 }
-// Astral Herald skin, redrawn in the game's style from the user's reference sketch: a tall, slender celestial queen. A fan crown of seven long
-// faceted blades rises behind a serene, narrow face with closed eyes; sharp blade pauldrons jut out sideways; a sculpted armoured bodice with a
-// glowing star emblem pinches to a narrow waist; long thin arms hang at her sides and end in long clawed fingers; a floor-length gown flares into a
-// wide train, and inside it is a starfield with drifting stars and rows of twinkling cross-star motifs; clawed feet peek out under the hem
+// Astral Herald skin, remodel "Cosmic void" (dev 0.7.1): the user's tall celestial queen redrawn as a living night sky. Her body is deep
+// space outlined in glowing cyan, her face a smooth dark mask with two glowing eyes and a few stars, constellations cross her gown.
+// Pose "Cradle the cosmos": head bowed, she presses a small golden galaxy between her palms; it squashes and pulses under the
+// pressure, light and sparks squeeze out of its top and bottom, and energy crackles from her fingertips; the warm gold sets it apart
 let ASTRAL=null;
 function astralStar(x,y,r){g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.25,y-r*.25);g.lineTo(x+r,y);g.lineTo(x+r*.25,y+r*.25);g.lineTo(x,y+r);g.lineTo(x-r*.25,y+r*.25);g.lineTo(x-r,y);g.lineTo(x-r*.25,y-r*.25);g.closePath();g.fill()}
 function drawAstral(s){
  const t=RM?0:ct(),bob=Math.sin(t*3),poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
-  pale='#ddd5f6',mid='#a99fdc',dark='#4b3f86',glow='#bfa8ff';
- if(!ASTRAL)ASTRAL=Array.from({length:40},(_,i)=>({x:hash(i,1)*32-16,y:hash(i,2)*19-1,r:.4+hash(i,3)*.7,p:hash(i,4)*7}));
- g.save();g.translate(0,1.6+bob*.6);g.scale(1.1,1.1);g.translate(0,-4);// drawn 10% larger than the other skins (grown about the waist) so her slim frame reads at the same size; remodel: was 25%, which made her the tallest by far
- // fan crown: blades drawn outermost first so the tall centre blades sit on top; each blade has a lit and a shaded facet, and its tip twinkles
+  body='#1c1648',deep='#0e0b2c',cy='#8fe6ff',
+  dot=(x,y,r,a,c=cy)=>{g.globalAlpha=a*.35;g.fillStyle=c;g.beginPath();g.arc(x,y,r*2.4,0,7);g.fill();g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1},
+  edge=(w=.3)=>{g.strokeStyle=cy;g.lineWidth=w;g.stroke()};
+ if(!ASTRAL)ASTRAL=Array.from({length:40},(_,i)=>({x:hash(i,1)*32-16,y:hash(i,2)*19-1,r:.35+hash(i,3)*.5,p:hash(i,4)*7}));
+ g.save();g.translate(0,1.6+bob*.6);g.scale(1.1,1.1);g.translate(0,-4);// 10% larger than the other skins so her slim frame reads at the same size
+ // gown: flares from the narrow waist to a wide pooled hem, with nebulae, drifting stars and constellations inside
+ const gw=new Path2D();gw.moveTo(-2.4,-1);gw.quadraticCurveTo(-4.5+s*.3,9,-17+s,18.5);for(let x=-15;x<=17;x+=2)gw.lineTo(x+s,18.6-(x%4?0:.8));gw.quadraticCurveTo(4.5+s*.3,9,2.4,-1);gw.closePath();
+ const bg=g.createLinearGradient(0,-1,0,19);bg.addColorStop(0,'#120c34');bg.addColorStop(1,'#030210');g.fillStyle=bg;g.fill(gw);
+ g.save();g.clip(gw);
+ for(const[x,y,r,c]of[[-5,7,10,'110,60,255'],[4,13,9,'40,210,255'],[-9,17,7,'255,80,200']]){const ng=g.createRadialGradient(x,y,0,x,y,r);ng.addColorStop(0,`rgba(${c},.55)`);ng.addColorStop(1,`rgba(${c},0)`);g.fillStyle=ng;g.fillRect(x-r,y-r,r*2,r*2)}
+ for(const st of ASTRAL)dot(st.x,st.y,st.r*.5,.35+.6*Math.abs(Math.sin(t*2+st.p)));
+ g.strokeStyle='rgba(190,240,255,.6)';g.lineWidth=.25;
+ for(const L of[[[-6,7],[-4,10],[-6,13],[-3,16]],[[4,8],[6,11],[4.5,14],[8,16],[11,17.5]],[[-14,16.5],[-11,17.6],[-8,16.8]]]){g.beginPath();L.forEach(([x,y],i)=>i?g.lineTo(x+s*y/18,y):g.moveTo(x+s*y/18,y));g.stroke();for(const[x,y]of L)dot(x+s*y/18,y,.3,.9)}
+ g.restore();g.strokeStyle=cy;g.lineWidth=.6;g.stroke(gw);
+ for(let i=0;i<14;i++){const x=hash(i,5)*34-17,k=(hash(i,6)+t*.25)%1;dot(x+s,18.8+k*3.4,.15+hash(i,4)*.18,.9-k*.85)}// the hem frays into stardust
+ // bodice with constellation seams and a glowing star core
+ poly(body,-5.2,-9.5,5.2,-9.5,3.6,-5,2.4,-1,-2.4,-1,-3.6,-5);g.beginPath();g.moveTo(-5.2,-9.5);g.lineTo(5.2,-9.5);g.lineTo(3.6,-5);g.lineTo(2.4,-1);g.lineTo(-2.4,-1);g.lineTo(-3.6,-5);g.closePath();edge();
+ g.strokeStyle='rgba(143,230,255,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(-4.4,-8.4);g.quadraticCurveTo(-2,-5.6,-.4,-7.8);g.moveTo(4.4,-8.4);g.quadraticCurveTo(2,-5.6,.4,-7.8);g.moveTo(-2.8,-4.2);g.lineTo(0,-1.4);g.lineTo(2.8,-4.2);g.stroke();
+ g.fillStyle=cy;g.shadowColor=cy;g.shadowBlur=9;g.beginPath();g.arc(0,-6.4,1.2+Math.sin(t*4)*.15,0,7);g.fill();g.fillStyle='#fff';astralStar(0,-6.4,.9);g.shadowBlur=0;
+ // arms: one smooth curve each from the shoulder, out past the hip and in to the sides of the galaxy; a cyan glow under a dark limb
+ const sq=.72+.07*Math.sin(t*5),gx=0,gy=-.2+Math.sin(t*2)*.3,hw=2.3+sq*1.4;// squeeze amount (pulses), galaxy centre, hand distance from it
+ g.lineCap='round';
+ for(const d of[-1,1]){const sx=d*5.4,sy=-8.9,wx=d*(hw+.35)*.75,wy=gy+(hw+.35)*.66,ex=d*8,ey=-3,cx=2*ex-(sx+wx)/2,cyy=2*ey-(sy+wy)/2;
+  g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo(cx,cyy,wx,wy);g.strokeStyle=cy;g.lineWidth=2.1;g.globalAlpha=.3;g.stroke();g.globalAlpha=1;
+  g.strokeStyle=body;g.lineWidth=1.6;g.stroke();
+  g.beginPath();g.moveTo((sx+cx)/2,(sy+cyy)/2);g.quadraticCurveTo(cx,cyy,wx,wy);g.strokeStyle=cy;g.lineWidth=.22;g.globalAlpha=.6;g.stroke();g.globalAlpha=1;
+  dot(ex*.95,ey,.2,.85);dot(d*6.8,-6.2,.15,.7);}
+ g.lineCap='butt';
+ // the galaxy, squeezed between her palms: squashed from the sides, hotter at the core, a warm gold-and-rose spiral
+ const sp=t*1.8,og=g.createRadialGradient(gx,gy,0,gx,gy,4);og.addColorStop(0,'rgba(255,250,228,1)');og.addColorStop(.3,'rgba(255,196,90,.75)');og.addColorStop(.65,'rgba(255,90,150,.32)');og.addColorStop(1,'rgba(255,90,150,0)');
+ g.save();g.translate(gx,gy);g.scale(sq,1.12);g.fillStyle=og;g.beginPath();g.arc(0,0,4,0,7);g.fill();
+ g.scale(1,.6);g.rotate(sp);g.lineWidth=.42;g.strokeStyle='rgba(255,226,150,.95)';
+ for(const k of[0,Math.PI]){g.beginPath();for(let i=0;i<=15;i++){const a=k+i*.32,r=.35+i*.19;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}g.stroke()}
+ g.restore();
+ g.save();g.fillStyle='#fffbe8';g.shadowColor='#ffcf6a';g.shadowBlur=10;g.beginPath();g.ellipse(gx,gy,.75*sq,.95,0,0,7);g.fill();g.restore();
+ // light squeezed out of the top and bottom: thin rays and sparks shooting away from the pressure
+ for(const v of[-1,1]){const rg=g.createLinearGradient(gx,gy,gx,gy+v*5.5);rg.addColorStop(0,'rgba(255,220,130,.55)');rg.addColorStop(1,'rgba(255,220,130,0)');g.fillStyle=rg;
+  g.beginPath();g.moveTo(gx-1.1*sq,gy+v*1.8);g.lineTo(gx+1.1*sq,gy+v*1.8);g.lineTo(gx+.25,gy+v*5.5);g.lineTo(gx-.25,gy+v*5.5);g.closePath();g.fill();
+  for(let i=0;i<3;i++){const k=(t*1.3+i/3+(v>0?.17:0))%1;dot(gx+Math.sin(i*2.7+v)*1.1*k,gy+v*(2+k*4),.17,1-k,'#ffcf6a')}}
+ // crackling energy between her fingertips and the galaxy (re-rolls 12 times a second)
+ const fr=Math.floor(t*12);g.strokeStyle='rgba(190,245,255,.9)';g.lineWidth=.2;g.beginPath();
+ for(const d of[-1,1])for(let j=0;j<2;j++){const y0=gy-1.6+j*2.4+hash(fr,j+d*3)*.6;let x=d*(hw-.1),y=y0;g.moveTo(x,y);for(let k=1;k<=3;k++){x=d*(hw-.1)-d*k*(hw-1.3)/3;y=y0+(hash(fr+k,j*7+d)-.5)*1.1+(gy-y0)*k/3;g.lineTo(x,y)}}
+ g.stroke();
+ // hands: relaxed human hands curved around the galaxy, palms pressing in from each side. The palm follows the galaxy's round edge;
+ // the four fingers are drawn one by one, each a different length, curling up and over the top along the curve with the tips bending
+ // in (little finger at the back, index at the front); the thumb wraps forward around the lower front. Positions are taken on circles
+ // around the galaxy centre, so the hand keeps hugging it as the squeeze pulses
+ const skin='#30277a',rim='rgba(143,230,255,.9)',R=hw-.45;
+ for(const d of[-1,1]){const at=(a,r)=>[gx+d*r*Math.cos(a),gy+r*Math.sin(a)];
+  const curve=(a0,a1,r0,r1,w,n=9)=>{g.beginPath();for(let i=0;i<=n;i++){const s=i/n,[x,y]=at(a0+(a1-a0)*s,r0+(r1-r0)*s*s);i?g.lineTo(x,y):g.moveTo(x,y)}
+   g.strokeStyle=rim;g.lineWidth=w+.16;g.stroke();g.strokeStyle=skin;g.lineWidth=w;g.stroke()};
+  g.lineCap='round';g.lineJoin='round';
+  // palm: a curved pad from below the middle of the galaxy up to the knuckles, hugging its edge; the wrist runs down and out to the arm
+  g.beginPath();for(let i=0;i<=10;i++){const[x,y]=at(.72-1.12*i/10,R);i?g.lineTo(x,y):g.moveTo(x,y)}
+  for(let i=0;i<=10;i++){const[x,y]=at(-.4+1.12*i/10,R+.85+.12*Math.sin(i/10*Math.PI));g.lineTo(x,y)}g.closePath();
+  g.fillStyle=skin;g.fill();g.strokeStyle=rim;g.lineWidth=.16;g.stroke();
+  // fingers, back to front: little, ring, middle, index; start at the knuckle line and curl over the top
+  for(const[a0,a1,r0,r1,w]of[[-.34,-.78,R+.78,R+.55,.27],[-.37,-.95,R+.56,R+.3,.3],[-.4,-1.08,R+.34,R+.05,.31],[-.42,-1,R+.12,R-.12,.3]]){
+   curve(a0,a1,r0,r1,w);const am=a0+(a1-a0)*.45,rm=r0+(r1-r0)*.2,[kx,ky]=at(am,rm),[tx,ty]=at(a1,r1);
+   g.strokeStyle='rgba(143,230,255,.45)';g.lineWidth=.08;g.beginPath();g.arc(kx,ky,w*.4,0,7);g.stroke();// middle joint
+   g.fillStyle='rgba(210,240,255,.6)';g.beginPath();g.arc(tx,ty,.1,0,7);g.fill()}// nail glint at the tip
+  // thumb: from the heel of the palm it wraps forward round the lower front of the galaxy, tip curling in
+  curve(.8,.32,R+.55,R-.2,.32,7);{const[tx,ty]=at(.32,R-.2);g.fillStyle='rgba(210,240,255,.6)';g.beginPath();g.arc(tx,ty,.1,0,7);g.fill()}
+  g.lineCap='butt';g.lineJoin='miter';
+  {const[x,y]=at(.25,R+.7);dot(x,y,.1,.7)}// a star on the back of the hand
+  g.globalAlpha=.55;g.strokeStyle='#ffcf6a';g.lineWidth=.35;g.beginPath();for(let i=0;i<=8;i++){const[x,y]=at(.6-1.1*i/8,R-.1);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.globalAlpha=1}// gold glow where the palm meets the light
+
+ // blade pauldrons, dark with cyan edges
+ for(const d of[-1,1]){poly(body,d*3.4,-10.2,d*13,-10.6,d*7,-7.6,d*4,-7.4);poly(deep,d*7,-7.6,d*13,-10.6,d*9,-8);poly(body,d*6,-10.3,d*7.6,-13.4,d*8.6,-10.4);
+  g.beginPath();g.moveTo(d*3.4,-10.2);g.lineTo(d*13,-10.6);g.lineTo(d*7,-7.6);g.moveTo(d*6,-10.3);g.lineTo(d*7.6,-13.4);g.lineTo(d*8.6,-10.4);edge();dot(d*13,-10.6,.25,.9)}
+ // head, bowed a little toward the galaxy
+ g.save();g.translate(0,.4);
+ g.fillStyle=body;g.fillRect(-.9,-12.5,1.8,3.2);for(const d of[-1,1])poly(body,d*1,-11.2,d*3.6,-12.6,d*1.4,-10.2);
  for(const[a,L,w]of[[-1.2,6,.9],[1.2,6,.9],[-.72,8.3,1],[.72,8.3,1],[-.33,10.5,1.1],[.33,10.5,1.1],[0,12,1.2]]){
   const ca=Math.sin(a),sa=-Math.cos(a),bx=ca*2.2,by=-17.5+Math.abs(a)*1.2,nx=-sa,ny=ca,tx=bx+ca*L,ty=by+sa*L,mx=bx+ca*L*.3,my=by+sa*L*.3;
-  poly(pale,bx+nx*w,by+ny*w,mx+nx*w*1.5,my+ny*w*1.5,tx,ty,mx,my);poly(mid,bx-nx*w,by-ny*w,mx-nx*w*1.5,my-ny*w*1.5,tx,ty,mx,my);
-  g.fillStyle='#fff';g.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+a*3));g.beginPath();g.arc(tx,ty,.55,0,7);g.fill();g.globalAlpha=1}
- // gown: from the narrow waist it flares out to a wide train; a starfield inside
- const gw=new Path2D();gw.moveTo(-2.4,-1);gw.quadraticCurveTo(-4+s*.3,9,-16+s,18.5);
- for(let x=-14;x<=16;x+=2)gw.lineTo(x+s,18.5-(x%4?0:.7));gw.quadraticCurveTo(4+s*.3,9,2.4,-1);gw.closePath();
- const bg=g.createLinearGradient(0,-1,0,19);bg.addColorStop(0,'#3a2a86');bg.addColorStop(1,'#150d3c');g.fillStyle=bg;g.fill(gw);
- g.save();g.clip(gw);
- for(const[x,y,r,c]of[[-3,8,9,'154,92,255'],[4,14,8,'63,200,255']]){const ng=g.createRadialGradient(x,y,0,x,y,r);ng.addColorStop(0,`rgba(${c},.5)`);ng.addColorStop(1,`rgba(${c},0)`);g.fillStyle=ng;g.fillRect(x-r,y-r,r*2,r*2)}// nebula
- g.fillStyle='#fff';for(const st of ASTRAL){g.globalAlpha=.3+.6*Math.abs(Math.sin(t*2+st.p));g.fillRect((st.x+16+t)%32-16-st.r/2,st.y-st.r/2,st.r,st.r)}g.globalAlpha=1;// drifting stars
- g.strokeStyle='rgba(205,195,250,.55)';g.lineWidth=.6;g.beginPath();// front panel and flare seams, bending with the sway
- for(const[x0,x1]of[[-1,-2.2],[1,2.2],[-1.8,-8],[1.8,8]]){g.moveTo(x0,0);g.quadraticCurveTo(x0*1.3+s*.4,9,x1+s,18.5)}g.stroke();
- g.fillStyle='#eef0ff';let n=0;for(const[x,y]of[[-3.5,4],[-4.6,8],[-6,12],[-7.6,16],[3.5,4],[4.6,8],[6,12],[7.6,16],[0,7],[0,13]])astralStar(x+s*y/18,y,.7+Math.sin(t*3+n++)*.3);// star motifs
+  poly(body,bx+nx*w,by+ny*w,mx+nx*w*1.5,my+ny*w*1.5,tx,ty,mx,my);poly(deep,bx-nx*w,by-ny*w,mx-nx*w*1.5,my-ny*w*1.5,tx,ty,mx,my);
+  g.globalAlpha=.8;g.beginPath();g.moveTo(bx+nx*w,by+ny*w);g.lineTo(mx+nx*w*1.5,my+ny*w*1.5);g.lineTo(tx,ty);g.lineTo(mx-nx*w*1.5,my-ny*w*1.5);g.lineTo(bx-nx*w,by-ny*w);edge();g.globalAlpha=1;
+  dot(tx,ty,.4,.5+.5*Math.abs(Math.sin(t*2+a*3)))}
+ const fg=g.createLinearGradient(-3,-15,3.3,-15);fg.addColorStop(0,'#2a2268');fg.addColorStop(1,'#0e0b2c');g.fillStyle=fg;
+ g.beginPath();g.ellipse(0,-15.3,3.3,4,0,0,7);g.fill();poly(fg,-2.5,-14,2.5,-14,0,-10.9);
+ g.strokeStyle='rgba(143,230,255,.55)';g.lineWidth=.25;g.beginPath();g.ellipse(0,-15.3,3.3,4,0,0,7);g.stroke();
+ for(let i=0;i<6;i++)dot(hash(i,11)*4.4-2.2,-17.5+hash(i,12)*5,.12,.5+.4*Math.abs(Math.sin(t*2.5+i)));
+ const ey=-15.3;g.save();g.shadowColor=cy;g.shadowBlur=5;g.fillStyle='#eaffff';g.globalAlpha=.75+.25*Math.sin(t*2.2);// eyes lowered to the galaxy
+ for(const d of[-1,1]){g.beginPath();g.moveTo(d*.45,ey);g.quadraticCurveTo(d*1.25,ey-.6,d*2.05,ey-.15);g.quadraticCurveTo(d*1.3,ey+.35,d*.45,ey);g.closePath();g.fill()}g.restore();
+ g.fillStyle=cy;g.shadowColor=cy;g.shadowBlur=7;astralStar(0,-18.4,.85);g.shadowBlur=0;
  g.restore();
- g.strokeStyle='rgba(225,218,255,.75)';g.lineWidth=.7;g.stroke(gw);// silver edge of the gown
- g.fillStyle=pale;for(const d of[-1,1])for(let k=0;k<3;k++){const x=d*(1.4+k*.9)+s;g.beginPath();g.moveTo(x-.45,18.3);g.lineTo(x+d*.8,20.2);g.lineTo(x+.45,18.3);g.fill()}// clawed toes under the hem
- // long thin arms at her sides, wrist cuffs, long clawed fingers that slowly curl
- const curl=Math.sin(t*1.8)*.4;g.lineCap='round';
- for(const d of[-1,1]){g.strokeStyle=mid;g.lineWidth=1.7;g.beginPath();g.moveTo(d*6,-8.5);g.lineTo(d*6.8,-1.5);g.stroke();
-  g.strokeStyle=pale;g.lineWidth=1.4;g.beginPath();g.moveTo(d*6.8,-1.5);g.lineTo(d*7.4,4.6);g.stroke();
-  g.fillStyle=dark;g.fillRect(d*7.3-1,3,2,1.5);// wrist cuff
-  g.fillStyle=pale;g.beginPath();g.ellipse(d*7.5,5.9,1.1,1.4,0,0,7);g.fill();
-  g.strokeStyle=pale;g.lineWidth=.55;g.beginPath();for(const f of[-1,0,1]){const fx=d*7.5+f*.8;g.moveTo(fx,6.6);g.quadraticCurveTo(fx+f*.4,8.6,fx+f*.3-d*curl,10.6-Math.abs(f)*.8)}g.stroke()}
- g.lineCap='butt';
- // sculpted bodice: plates pinching to the waist, chest plates, a chevron down the middle, and a glowing star emblem
- poly(pale,-5.2,-9.5,5.2,-9.5,3.6,-5,2.4,-1,-2.4,-1,-3.6,-5);
- g.strokeStyle=dark;g.lineWidth=.6;g.beginPath();g.moveTo(-4.4,-8.4);g.quadraticCurveTo(-2,-5.6,-.4,-7.8);g.moveTo(4.4,-8.4);g.quadraticCurveTo(2,-5.6,.4,-7.8);
- g.moveTo(-2.8,-4.2);g.lineTo(0,-1.4);g.lineTo(2.8,-4.2);g.moveTo(-3.3,-3);g.lineTo(-2.2,-1);g.moveTo(3.3,-3);g.lineTo(2.2,-1);g.stroke();
- g.fillStyle=glow;g.shadowColor=glow;g.shadowBlur=8;g.beginPath();g.arc(0,-6.4,1.2+Math.sin(t*4)*.15,0,7);g.fill();g.fillStyle='#fff';astralStar(0,-6.4,.9);g.shadowBlur=0;
- // blade pauldrons jutting out sideways, with a small upward spike
- for(const d of[-1,1]){poly(pale,d*3.4,-10.2,d*13,-10.6,d*7,-7.6,d*4,-7.4);poly(mid,d*7,-7.6,d*13,-10.6,d*9,-8);poly(pale,d*6,-10.3,d*7.6,-13.4,d*8.6,-10.4)}
- // long neck with a spiky collar, then a narrow face with a pointed chin, closed eyes, small lips and a star on the brow
- g.fillStyle=pale;g.fillRect(-.9,-12.5,1.8,3.2);for(const d of[-1,1]){g.beginPath();g.moveTo(d*1,-11.2);g.lineTo(d*3.6,-12.6);g.lineTo(d*1.4,-10.2);g.fill()}
- g.fillStyle='#e9e2fa';g.beginPath();g.ellipse(0,-15.3,3.3,4,0,0,7);g.fill();poly('#e9e2fa',-2.5,-14,2.5,-14,0,-10.9);
- g.strokeStyle='#4a3f7a';g.lineWidth=.45;g.beginPath();g.arc(-1.25,-15.7,.8,.2,Math.PI-.2);g.moveTo(2.05,-15.5);g.arc(1.25,-15.7,.8,.2,Math.PI-.2);g.stroke();
- g.strokeStyle='#9a6a9a';g.beginPath();g.moveTo(-.55,-12.6);g.lineTo(.55,-12.6);g.stroke();
- g.fillStyle=glow;g.shadowColor=glow;g.shadowBlur=6;astralStar(0,-18.2,.8);g.shadowBlur=0;
  g.restore();
 }
 // Lich Overlord skin: navy robe, violet lining, gold trim, hood, bone spikes, ringed staff
