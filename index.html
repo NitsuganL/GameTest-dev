@@ -389,7 +389,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=19;const GAME_LABEL='0.5.1';
+const GAME_VER=20;const GAME_LABEL='0.5.2';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -729,10 +729,11 @@ const joy={on:0,x0:0,y0:0,dx:0,dy:0,id:null};
 function calc(){const p=k=>R.p[k]||0;
  S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.93,p('haste'))*Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen'),
   dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed')};
- const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3]}
+ const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3];
+ const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
 function newRun(){
  R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost==='wpn'?2:1},p:{},boost:save.boost,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
-  x:0,y:0,hp:0,inv:0,face:1,moving:0,en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smt:[],db:[],shots:[],nn:0,
+  x:0,y:0,hp:0,inv:0,face:1,moving:0,pu:{},en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smt:[],db:[],shots:[],nn:0,
   acc:0,bossAt:[120,240,360,480],jug:0,rerolls:U('luck'),revived:0,blade:0,auraT:0,cds:{},queue:0,shake:0,toast:null};
  calc();R.hp=S.maxhp;
  if(R.boost){delete save.boost;store();toast('Boost: '+BOOSTS[R.boost][0])}// a boost is spent by the run it starts
@@ -784,16 +785,44 @@ const ICE_T=2.5,ICE_S=.55,ICE_H=82;// Ice explosion: chill time, then spike rise
 const HOLE_T=.8;// Black hole: pull time before it explodes (short: the pull is a hard freeze)
 const ICE_XT=[[0,13,1,0],[-17,8,.62,.12],[17,8,.68,.08],[-29,6,.38,.28],[29,6,.42,.22]];// crystals: x offset, half width, height share, rise delay
 const COIN_RATE=1;// max gold per second from normal kills (bosses exempt): kill rate explodes late, so without this gold snowballs
+// POWER-UP DROPS (dev 0.5.2, owner's name for rare one-time drops like the Soul magnet). Each has a 0.3% chance per ordinary kill.
+// t: seconds a timed one lasts (R.pu[k] counts down; calc() applies frenzy/haste/gold, hurt() checks shield); no t: instant effect
+const PU={frenzy:{name:'Frenzy',col:'#ff7a2a',t:8,txt:'weapons fire twice as fast'},freeze:{name:'Freeze',col:'#8fe6ff',txt:'monsters frozen'},
+ bomb:{name:'Soul bomb',col:'#b45cff',txt:'every monster on screen is hit'},shield:{name:'Shield',col:'#e6e0d8',t:5,txt:'no damage taken'},
+ gold:{name:'Gold rush',col:'#f0c050',t:15,txt:'double gold'},haste:{name:'Haste',col:'#7be37b',t:10,txt:'+40% move speed'}};
+const PUK=Object.keys(PU),PU_P=.003;
+function puGet(k){const u=PU[k],rr=Math.hypot(W,H)*.6/Z;toast(u.name+': '+u.txt);sfx('lvl',200);
+ if(k==='freeze'){for(const e of R.en)if(!e.dead&&Math.hypot(e.x-R.x,e.y-R.y)<rr)e.stun=Math.max(e.stun||0,EN[e.type].boss?2:4);// bosses: 2 s
+  R.fx.push({k:'ring',x:R.x,y:R.y,max:rr*.7,life:.5,L:.5,col:u.col})}
+ else if(k==='bomb'){const s0=SRC;SRC='bomb';// normal monsters take 60% of their max health + 100, bosses 8%; upgrades don't change it
+  for(const e of R.en)if(!e.dead&&Math.hypot(e.x-R.x,e.y-R.y)<rr)dmg(e,(EN[e.type].boss?e.max*.08:e.max*.6+100)/S.dmg,1);SRC=s0;
+  R.shake=Math.max(R.shake,.4);R.fx.push({k:'ring',x:R.x,y:R.y,max:rr*.8,life:.5,L:.5,col:u.col})}
+ else{R.pu[k]=u.t;calc()}}
+// power-up picture, used on the ground and in the timer pills: a dark disc with a coloured rim and the power-up's sign (s: scale)
+function drawPU(k,x,y,s=1){const c=PU[k].col,pl=RM?0:Math.sin(R.t*5)*.5+.5;g.save();g.translate(x,y);g.scale(s,s);
+ if(!GFX_LOW&&s>=1){g.shadowColor=c;g.shadowBlur=8+pl*6}g.fillStyle='#120a0e';g.beginPath();g.arc(0,0,10,0,7);g.fill();g.shadowBlur=0;
+ g.lineWidth=2;g.strokeStyle=c;g.stroke();g.fillStyle=c;g.strokeStyle=c;g.lineCap='round';g.lineJoin='round';
+ if(k==='frenzy'){g.beginPath();g.moveTo(1.5,-7);g.lineTo(-4.5,1);g.lineTo(-.5,1);g.lineTo(-2,7);g.lineTo(4.5,-1.5);g.lineTo(.5,-1.5);g.closePath();g.fill()}
+ else if(k==='freeze'){g.lineWidth=1.6;g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);g.moveTo(0,0);g.lineTo(ca*7,sa*7);// six arms, each with a small V near its tip
+   for(const d of[-.7,.7]){const b=a+d;g.moveTo(ca*4,sa*4);g.lineTo(ca*4+Math.cos(b)*2.6,sa*4+Math.sin(b)*2.6)}}g.stroke()}
+ else if(k==='bomb'){g.beginPath();g.arc(-.5,1.5,5,0,7);g.fill();g.lineWidth=1.4;g.strokeStyle='#e6d0ff';g.beginPath();g.moveTo(2.5,-2.5);g.quadraticCurveTo(4.5,-6,2.5,-7.5);g.stroke();
+   g.fillStyle='#fff2b0';g.beginPath();g.arc(2.5,-7.5,1.1+pl*.6,0,7);g.fill();g.fillStyle='#120a0e';g.fillRect(-2.6,.6,1.4,1.4);g.fillRect(.2,.6,1.4,1.4)}
+ else if(k==='shield'){g.beginPath();g.moveTo(0,-7);g.lineTo(5.5,-4.5);g.quadraticCurveTo(5.5,3,0,7.5);g.quadraticCurveTo(-5.5,3,-5.5,-4.5);g.closePath();g.fill();
+   g.lineWidth=1.3;g.strokeStyle='#d9a441';g.stroke();g.fillStyle='#9aa6b8';g.beginPath();g.moveTo(0,-4.6);g.lineTo(3.6,-2.9);g.quadraticCurveTo(3.6,2,0,5);g.closePath();g.fill()}// plain shield, shaded right half
+ else if(k==='gold'){for(const[ox,oy]of[[-2.2,2.2],[2.2,-1.6]]){g.fillStyle='#8a5a12';g.beginPath();g.arc(ox,oy,4.4,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(ox,oy,3.3,0,7);g.fill()}
+   g.fillStyle='#120a0e';g.font='700 5px sans-serif';g.textAlign='center';g.fillText('2x',2.2,0)}
+ else if(k==='haste'){g.lineWidth=2.2;g.beginPath();g.moveTo(-5,-5);g.lineTo(0,0);g.lineTo(-5,5);g.moveTo(.5,-5);g.lineTo(5.5,0);g.lineTo(.5,5);g.stroke()}
+ g.restore()}
 function kill(e){e.dead=1;R.kills++;const d=EN[e.type];drop('xp',e.x,e.y,d.xp);
  if(e.mark){const m=e.mark;e.mark=null;R.fx.push({k:'ring',x:e.x,y:e.y,max:m.r,life:.35,L:.35,col:'#8fe36b'});// death mark explosion
   const s0=SRC;SRC='mark';for(const o of R.en)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<m.r+o.r)dmg(o,m.boom);SRC=s0}
  if(d.boss){for(let i=0;i<10;i++)drop('coin',e.x+(Math.random()-.5)*90,e.y+(Math.random()-.5)*90,e.type==='jug'?6:3);drop('hp',e.x,e.y+30,1);drop('chest',e.x,e.y-30,1);R.shake=.5;toast(d.boss+' destroyed');
   if(e.type==='jug'&&!R.endless&&R.t<600){R.endless=1;R.eb=Math.max(600,R.t+90);toast('Beast King slain! Endless mode: the run goes on past 10:00')}}
- else{if(R.cb>=1&&Math.random()<(e.type==='tank'?.25:.07)){R.cb--;drop('coin',e.x+8,e.y,1)}const r=Math.random();if(r<.002)drop('hp',e.x,e.y,1);else if(r<.005)drop('magnet',e.x,e.y,1)}
+ else{if(R.cb>=1&&Math.random()<(e.type==='tank'?.25:.07)){R.cb--;drop('coin',e.x+8,e.y,1)}const r=Math.random();if(r<.002)drop('hp',e.x,e.y,1);else if(r<.005)drop('magnet',e.x,e.y,1);else if(r<.005+PU_P*PUK.length)drop(PUK[(r-.005)/PU_P|0],e.x,e.y,1)}
  for(let i=0;i<(d.boss?30:5)&&R.fx.length<FXMAX;i++){const a=Math.random()*7,s=60+Math.random()*160;R.fx.push({k:'sp',x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35,L:.35,col:COL[e.type]})}
  sfx('boom');
 }
-function hurt(d){R.hp-=Math.max(1,d*S.dr-S.armor);R.shake=.2;sfx('hurt');// % reduction (wards) first, then flat armor
+function hurt(d){if(R.pu.shield>0)return;R.hp-=Math.max(1,d*S.dr-S.armor);R.shake=.2;sfx('hurt');// % reduction (wards) first, then flat armor
  if(R.hp>0)return;
  if(U('revive')&&!R.revived){R.revived=1;R.hp=S.maxhp*.5;R.inv=2;
   for(const e of R.en)if(!EN[e.type].boss&&Math.hypot(e.x-R.x,e.y-R.y)<280)kill(e);
@@ -996,6 +1025,7 @@ function update(dt){
   if(d<S.magnet||p.mag){p.mag=1;const s=Math.min(d,(300+d*2)*dt);p.x+=dx/d*s;p.y+=dy/d*s}
   if(d<18){p.got=1;if(p.k==='xp')R.xp+=p.v*S.xpm;else if(p.k==='coin')R.coins+=p.v*S.coinm;
     else if(p.k==='magnet'){for(const q of R.pick)if(q.k==='xp'||q.k==='coin'){q.mag=1;if(q.k==='xp')q.vac=1}R.vacT=2.5;toast('Soul magnet')}
+    else if(PU[p.k])puGet(p.k);
     else if(p.k==='chest')R.chest=(R.chest||0)+1;else{const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+30);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<FXMAX)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.85,L:.85})}sfx('pick')}}
  R.pick=R.pick.filter(p=>!p.got);
  while(R.xp>=need(R.lvl)){R.xp-=need(R.lvl);R.lvl++;R.queue++;calc();R.hp+=2}// every level: +2 max HP, and those 2 HP are healed
@@ -1005,6 +1035,7 @@ function update(dt){
  for(const b of R.bolts)b.life-=dt;R.bolts=R.bolts.filter(b=>b.life>0);
  // a soul magnet's gems all land first (2.5 s at most), then the queued level-ups open one after another
  if(R.vacT>0)R.vacT=R.pick.some(p=>p.vac)?R.vacT-dt:0;
+ {let ch=0;for(const k in R.pu)if(R.pu[k]>0&&(R.pu[k]-=dt)<=0){R.pu[k]=0;ch=1}if(ch)calc()}// power-up timers
  if((R.queue>0||R.chest>0)&&state==='play'&&!(R.vacT>0))openLvl();
 }
 
@@ -2073,6 +2104,7 @@ function world(px,py){
     g.fillStyle='rgba(255,250,220,.9)';g.beginPath();g.ellipse(-2.6,-3,1.4,.8,-.6,0,7);g.fill();g.restore()}
   else if(p.k==='magnet'){g.lineWidth=8;g.strokeStyle=OUT;g.beginPath();g.arc(p.x,p.y-1,6,Math.PI,0);g.stroke();g.fillStyle=OUT;g.fillRect(p.x-10,p.y-2.5,8,8);g.fillRect(p.x+2,p.y-2.5,8,8);
     g.lineWidth=5;g.strokeStyle='#c22a3a';g.beginPath();g.arc(p.x,p.y-1,6,Math.PI,0);g.stroke();g.fillStyle='#e6e0d8';g.fillRect(p.x-8.5,p.y-1,5,5);g.fillRect(p.x+3.5,p.y-1,5,5)}
+  else if(PU[p.k])drawPU(p.k,p.x,p.y-(RM?0:Math.sin(R.t*3+p.x)*1.5));
   else if(p.k==='chest'){g.shadowColor='#d9a441';g.shadowBlur=12+Math.sin(R.t*4)*4;g.fillStyle='#5a3418';g.fillRect(p.x-12,p.y-8,24,16);g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=OUT;g.strokeRect(p.x-12,p.y-8,24,16);g.fillStyle='#7a4a24';g.fillRect(p.x-12,p.y-8,24,6);
    g.fillStyle='#d9a441';g.fillRect(p.x-12,p.y-3,24,2);g.fillRect(p.x-2,p.y-8,4,16);g.fillRect(p.x-3,p.y-2,6,5)}
   else{g.fillStyle=OUT;g.fillRect(p.x-3,p.y-12,6,7);g.fillStyle='#b3a493';g.fillRect(p.x-2,p.y-11,4,5);g.fillStyle='#d8344a';g.beginPath();g.arc(p.x,p.y,7,0,7);g.fill();g.lineWidth=1.5;g.strokeStyle=OUT;g.stroke();g.fillStyle='#ffd0d6';g.beginPath();g.arc(p.x-2,p.y-2,2,0,7);g.fill()}}
@@ -2125,6 +2157,8 @@ function world(px,py){
  for(const e of R.en)if(e.hp<e.max&&!EN[e.type].boss&&vis(e.x,e.y,e.r*3)){const bw=Math.max(18,e.r*2),y=e.y-e.r-8; // bosses use the top HUD bar
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(e.x-bw/2-1,y-1,bw+2,5);g.fillStyle='#d8344a';g.fillRect(e.x-bw/2,y,bw*Math.max(0,e.hp/e.max),3)}
  drawPlayer();
+ if(R.pu.shield>0){const a=R.pu.shield<1.2&&!RM?(Math.sin(R.t*20)>0?.25:.6):.55;g.globalAlpha=a;g.strokeStyle='#e6e0d8';g.lineWidth=2;g.beginPath();g.arc(R.x,R.y-14,30,0,7);g.stroke();
+  g.globalAlpha=a*.25;g.fillStyle='#bfd8ff';g.fill();g.globalAlpha=1}// shield power-up bubble; flickers in its last second
  {const hbw=36,hby=R.y+38;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(R.x-hbw/2-1,hby-1,hbw+2,6);g.fillStyle=R.hp/S.maxhp<.3?'#ff3040':'#d8344a';g.fillRect(R.x-hbw/2,hby,hbw*Math.max(0,R.hp)/S.maxhp,4)}
  for(const mi of R.mis){g.save();g.translate(mi.x,mi.y);g.rotate(mi.a);g.fillStyle='rgba(169,139,255,.3)';g.beginPath();g.arc(-6,0,mi.hit?10:6,0,7);g.fill();
   g.fillStyle='#a98bff';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.fillStyle='#efe6ff';g.beginPath();g.arc(1,0,2,0,7);g.fill();g.restore()}
@@ -2294,6 +2328,9 @@ function hud(){
   g.textAlign='right';F(700,15);g.fillStyle='#ffd27a';let y=sy+16;g.fillText(`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,sx,y);F(600,13);y+=17;
   Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).forEach((k,i)=>{g.fillStyle=WP[k].col;g.fillText(`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} · ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`,sx,y);y+=16})}
 
+ {const act=PUK.filter(k=>R.pu[k]>0);if(act.length){const pw=60,gap=6,tot=act.length*pw+(act.length-1)*gap;let x=W/2-tot/2;const y=by0-24;
+  for(const k of act){g.fillStyle='rgba(12,6,8,.85)';rr(x,y,pw,24,12);g.fill();g.strokeStyle=PU[k].col;g.lineWidth=1.5;g.stroke();drawPU(k,x+12,y+12,.85);
+   F(700,13);g.textAlign='left';g.fillStyle='#efe6d8';g.fillText(Math.ceil(R.pu[k])+'s',x+27,y+16.5);x+=pw+gap}}}// active power-up drops
  // icon bar, top-left: weapons row first, level-up boosts below
  const groups=[Object.keys(R.w).map(k=>[k,R.w[k],WMAX,WP[k].col,WP[k].name]),Object.keys(R.p).map(k=>[k,R.p[k],pmax(k),'#d9a441',PS[k].name])];
  let by=ty0,tip=null;
