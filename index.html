@@ -396,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=22;const GAME_LABEL='0.5.4';
+const GAME_VER=23;const GAME_LABEL='0.5.5';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2331,12 +2331,6 @@ function hud(){
  g.textAlign='right';F(700,15);g.fillStyle='#d9a441';g.fillText(`${Math.floor(R.coins)} gold`,sx,ty0+34);g.fillStyle='#b3a493';g.fillText(`${R.kills} slain`,sx,ty0+52);
  let sy=ty0+58;// bottom of the right-hand group so far
  if(DEBUG){F(700,12);g.textAlign='left';const tx='DEBUG · NOT SAVED',tw=g.measureText(tx).width+16,x=sx-tw;g.fillStyle='rgba(58,14,20,.9)';rr(x,sy+2,tw,20,10);g.fill();g.strokeStyle='#c83848';g.lineWidth=1;g.stroke();g.fillStyle='#ffb0b8';g.textAlign='center';g.fillText(tx,x+tw/2,sy+16);sy+=24}// debug runs are flagged the whole time
- if(save.dps){// run damage total with DPS over the last 3 s in parentheses, under gold/slain: overall, then each held weapon (highest total first) in its colour
-  const now=Math.floor(R.t*4),per={},sec=Math.min(3,Math.max(.5,R.t));let tot=0;
-  for(const b of R.db)if(b.i>now-12)for(const k in b.s){per[k]=(per[k]||0)+b.s[k];tot+=b.s[k]}
-  const ds=R.dsum,all=Object.values(ds).reduce((a,b)=>a+b,0);
-  g.textAlign='right';F(700,15);g.fillStyle='#ffd27a';let y=sy+16;g.fillText(`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,sx,y);F(600,13);y+=17;
-  Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).forEach((k,i)=>{g.fillStyle=WP[k].col;g.fillText(`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} · ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`,sx,y);y+=16})}
 
  {const act=PUK.filter(k=>R.pu[k]>0);if(act.length){const pw=60,gap=6,tot=act.length*pw+(act.length-1)*gap;let x=W/2-tot/2;const y=by0-24;
   for(const k of act){g.fillStyle='rgba(12,6,8,.85)';rr(x,y,pw,24,12);g.fill();g.strokeStyle=PU[k].col;g.lineWidth=1.5;g.stroke();drawPU(k,x+12,y+12,.85);
@@ -2353,9 +2347,22 @@ function hud(){
    g.fillStyle=full?'#d9a441':'rgba(12,6,8,.95)';rr(bx,byy,bw,13,6.5);g.fill();g.strokeStyle=full?'#5a3a10':col+'aa';g.lineWidth=1;g.stroke();
    g.fillStyle=full?'#1a0f04':'#efe6d8';g.fillText(lt,bx+bw/2,byy+10)});
   by+=rows*(TS+GP)+4}
+ let dpw=0;// DPS panel width, so the boss bar can step around it
+ if(save.dps){// owner's request (dev 0.5.5): under the weapon/boost icons, on its own dark panel. Run damage total with DPS over the
+  // last 3 s in parentheses: overall, then each held weapon (highest total first) in its colour
+  const now=Math.floor(R.t*4),per={},sec=Math.min(3,Math.max(.5,R.t));let tot=0;
+  for(const b of R.db)if(b.i>now-12)for(const k in b.s){per[k]=(per[k]||0)+b.s[k];tot+=b.s[k]}
+  const ds=R.dsum,all=Object.values(ds).reduce((a,b)=>a+b,0);
+  const head=`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,lines=Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).map((k,i)=>[WP[k].col,`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} · ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`]);
+  F(700,15);let mw=g.measureText(head).width;F(600,13);for(const[,t]of lines)mw=Math.max(mw,g.measureText(t).width);
+  dpw=Math.min(mw+20,W-lx-8);const ph=14+17+lines.length*16,y0=by+2;
+  g.fillStyle='rgba(8,4,6,.78)';rr(lx,y0,dpw,ph,8);g.fill();g.strokeStyle='rgba(217,164,65,.35)';g.lineWidth=1;g.stroke();
+  g.textAlign='left';F(700,15);g.fillStyle='#ffd27a';let y=y0+19;g.fillText(head,lx+10,y);F(600,13);y+=17;
+  for(const[c,t]of lines){g.fillStyle=c;g.fillText(t,lx+10,y);y+=16}
+  by=y0+ph+4}
  // boss bar: under the timer, pushed below the icons / the health group if it would overlap them
  const boss=R.en.find(e=>EN[e.type].boss);
- if(boss){const bw2=Math.min(420,W-lx-rx),x=(W-bw2)/2,y=Math.max(W<600?76:62,x<lx+per*(TS+GP)?by+6:0,x+bw2>sx-hbw-8?sy+6:0);g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
+ if(boss){const bw2=Math.min(420,W-lx-rx),x=(W-bw2)/2,y=Math.max(W<600?76:62,x<lx+Math.max(per*(TS+GP),dpw)?by+6:0,x+bw2>sx-hbw-8?sy+6:0);g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
   g.textAlign='center';F(700,14);g.fillStyle='#f0c8c8';g.fillText(EN[boss.type].boss,W/2,y+26)}
  if(tip){F(700,13);g.textAlign='left';const tw=g.measureText(tip.text).width+16,tx=Math.min(tip.x,W-tw-8),ty=tip.y+TS+6;g.fillStyle='rgba(12,6,8,.94)';rr(tx,ty,tw,24,5);g.fill();g.strokeStyle='#b08a48';g.lineWidth=1;g.stroke();g.fillStyle='#efe6d8';g.fillText(tip.text,tx+8,ty+16.5)}
  if(R.toast&&R.toast.t>0){g.globalAlpha=Math.min(1,R.toast.t);g.textAlign='center';F(700,21,'"Cinzel"');g.fillStyle='#d9a441';g.fillText(R.toast.text,W/2,H*.3);g.globalAlpha=1}
