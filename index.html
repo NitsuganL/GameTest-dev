@@ -396,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=33;const GAME_LABEL='0.6.0';
+const GAME_VER=34;const GAME_LABEL='0.6.1';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2355,7 +2355,8 @@ function hud(){
  const hpf=Math.max(0,R.hp)/S.maxhp;
  if(hpf<.3&&R.hp>0){const a=RM?.32:.22+.18*Math.max(0,Math.sin(R.t*7)),lg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);lg.addColorStop(0,'rgba(200,20,40,0)');lg.addColorStop(1,`rgba(200,20,40,${a})`);g.fillStyle=lg;g.fillRect(0,0,W,H);if(state==='play')sfx('heart',850)}
  // timer with the 10:00 goal; the bar under it marks 5:00, where the treasure chest is earned
- F(700,24,'"Cinzel"');g.textAlign='center';g.fillStyle='#efe6d8';g.fillText(fmt(R.t),W/2-28,46);F(600,14);g.fillStyle=R.endless?'#ff8a8a':'#b3a493';g.fillText(R.endless?'ENDLESS':'/ 10:00',W/2+46,46);
+ {const tt=fmt(R.t),gl=R.endless?'ENDLESS':'/ 10:00';F(700,24,'"Cinzel"');const w1=g.measureText(tt).width;F(600,14);const w2=g.measureText(gl).width,x0=W/2-(w1+8+w2)/2;// time and goal centred as one group
+  g.textAlign='left';F(700,24,'"Cinzel"');g.fillStyle='#efe6d8';g.fillText(tt,x0,46);F(600,14);g.fillStyle=R.endless?'#ff8a8a':'#b3a493';g.fillText(gl,x0+w1+8,46);g.textAlign='center'}
  {const tw=150,tx=W/2-tw/2,ty=53,cx=tx+tw/2,got=R.t>=300;g.fillStyle='#24181c';g.fillRect(tx,ty,tw,4);g.fillStyle='#b08a48';g.fillRect(tx,ty,tw*Math.min(1,R.t/600),4);
   g.fillStyle=got?'#ffd27a':'#6a5a4a';g.fillRect(cx-1.5,ty-3,3,10);if(got&&!R.chestT){R.chestT=1;toast('Treasure chest earned')}}
  // HUD LAYOUT (v7, owner's request): health, gold and slain at the top-right; weapon and boost icons at the top-left.
@@ -2408,7 +2409,7 @@ function hud(){
   by=y0+ph+4}
  // boss bar: under the timer, pushed below the icons / the health group if it would overlap them
  const boss=R.en.find(e=>EN[e.type].boss);
- if(boss){const bw2=Math.min(420,W-lx-rx),x=(W-bw2)/2,y=Math.max(W<600?76:62,x<lx+Math.max(per*(TS+GP),dpw)?by+6:0,x+bw2>sx-hbw-8?sy+6:0);g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
+ if(boss){const bw2=Math.min(420,W-lx-rx),x=(W-bw2)/2,y=Math.max(W<600?76:62,x<lx+Math.max(Math.max(0,...groups.map(q=>Math.min(q.length,per)))*(TS+GP),dpw)?by+6:0,x+bw2>sx-hbw-8?sy+6:0);g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
   g.textAlign='center';F(700,14);g.fillStyle='#f0c8c8';g.fillText(EN[boss.type].boss,W/2,y+26)}
  if(tip){F(700,13);g.textAlign='left';const tw=g.measureText(tip.text).width+16,tx=Math.min(tip.x,W-tw-8),ty=tip.y+TS+6;g.fillStyle='rgba(12,6,8,.94)';rr(tx,ty,tw,24,5);g.fill();g.strokeStyle='#b08a48';g.lineWidth=1;g.stroke();g.fillStyle='#efe6d8';g.fillText(tip.text,tx+8,ty+16.5)}
  if(R.toast&&R.toast.t>0){g.globalAlpha=Math.min(1,R.toast.t);g.textAlign='center';F(700,21,'"Cinzel"');g.fillStyle='#d9a441';g.fillText(R.toast.text,W/2,H*.3);g.globalAlpha=1}
