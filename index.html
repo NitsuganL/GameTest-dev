@@ -396,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=21;const GAME_LABEL='0.5.3';
+const GAME_VER=22;const GAME_LABEL='0.5.4';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -481,7 +481,7 @@ const WP={
   d:['Fires one holy beam at the nearest enemy that burns through every enemy in a straight line','+30% damage, wider beam','Much wider beam','Wider beam, fired faster','+30% damage, much wider beam','+35% damage, a huge beam that reaches much farther'],
   dmg:[14,18,18,18,24,32],R:[8,10,14,17,22,28],len:[520,520,520,520,560,820],cd:[2,2,2,1.6,1.6,1.5]},
  smite:{name:'Smite',col:'#fff1a8',price:250,
-  d:['A pillar of holy light smites the toughest nearby enemy; every strike keeps its own cooldown','+1 smite','+35% damage','+1 smite, faster','+25% damage','+1 smite, +30% damage, faster'],
+  d:['A pillar of holy light smites the toughest nearby enemy; strikes land one after another in a steady sequence','+1 smite','+35% damage','+1 smite, faster','+25% damage','+1 smite, +30% damage, faster'],
   n:[1,2,2,3,3,4],dmg:[26,26,35,35,44,57],cd:[2.2,2.2,2.2,1.9,1.9,1.6]},// single target: no R, so no area bonus either
  ice:{name:'Ice explosion',col:'#8fd8ff',price:250,
   d:['Summons a frost circle under enemies that slows and chills them; then an ice spike erupts from its centre and explodes','+30% damage','+1 frost circle','Wider circle, faster cooldown','+35% damage, faster cooldown','+1 frost circle, +25% damage, wider circle'],
@@ -740,7 +740,7 @@ function calc(){const p=k=>R.p[k]||0;
  const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
 function newRun(){
  R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost==='wpn'?2:1},p:{},boost:save.boost,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
-  x:0,y:0,hp:0,inv:0,face:1,moving:0,pu:{},en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smt:[],db:[],shots:[],nn:0,
+  x:0,y:0,hp:0,inv:0,face:1,moving:0,pu:{},en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smq:0,db:[],shots:[],nn:0,
   acc:0,bossAt:[120,240,360,480],jug:0,rerolls:U('luck'),revived:0,blade:0,auraT:0,cds:{},queue:0,shake:0,toast:null};
  calc();R.hp=S.maxhp;
  if(R.boost){delete save.boost;store();toast('Boost: '+BOOSTS[R.boost][0])}// a boost is spent by the run it starts
@@ -854,13 +854,15 @@ function weapons(dt){
    // build-up (dev 0.5.1, owner's request): every aura tick on the same enemy adds +15% of the base damage, capped at 4x base;
    // the count (e.auraN) stays on the enemy until it dies, even if it leaves the aura and comes back
    let hit=0;for(const e of R.en)if(Math.hypot(e.x-R.x,e.y-R.y)<RR+e.r){e.slow=.2;if(tick){const n=e.auraN||0;dmg(e,w.dmg[l]*(1+Math.min(n*.15,3)));e.auraN=n+1;hit=1}}if(hit)sfx('atk',250)}
-  else if(k==='smite'){// every strike keeps its own cooldown (R.smt), so strikes land one after another instead of in volleys
-   const sn=w.n[l]+S.extra,cd=w.cd[l]*S.cdm;
-   while(R.smt.length<sn)R.smt.push(cd*R.smt.length/sn);// a newly added strike starts offset from the others
-   for(let i=0;i<sn;i++){if((R.smt[i]-=dt)>0)continue;
+  else if(k==='smite'){// strikes fire one at a time in a steady sequence (owner's request, dev 0.5.4): one shared timer (R.smq) lets a strike
+   // land every cooldown / strikes seconds, so the count per cooldown is unchanged. With nobody in range it waits and then picks the
+   // sequence up again (before, every strike's own timer ran out while waiting and they all fired together)
+   const sn=w.n[l]+S.extra,cd=w.cd[l]*S.cdm;R.smq=(R.smq||0)-dt;
+   for(let f=0;R.smq<=0&&f<sn;f++){
     let tg=null;for(const e of R.en)if(!e.dead&&(!tg||e.hp>tg.hp)&&Math.hypot(e.x-R.x,e.y-R.y)<420)tg=e;// toughest enemy in range, so big hits aren't wasted on near-dead trash
-    if(!tg){R.smt[i]=.1;continue}// nobody in range: check again shortly
-    R.smt[i]=cd;dmg(tg,w.dmg[l]);R.smites.push({x:tg.x,y:tg.y,r:Math.max(14,tg.r*1.4),life:.25,L:.25});sfx('smite')}}
+    if(!tg){R.smq=.1;break}// nobody in range: check again shortly
+    R.smq+=cd/sn;dmg(tg,w.dmg[l]);R.smites.push({x:tg.x,y:tg.y,r:Math.max(14,tg.r*1.4),life:.25,L:.25});sfx('smite')}
+   if(R.smq<=0)R.smq=.01}// after a long frame, don't bank more strikes
   else if(k==='reap'){// scythe sweep toward the nearest enemy; heals 1 HP per enemy cut, capped per swing; level 6 spins fully and makes cuts bleed
    for(const s of R.reaps)s.t+=dt;R.reaps=R.reaps.filter(s=>s.t<.42);// visual only: damage lands on the swing's first frame
    for(const e of R.en)if(e.bleed&&!e.dead){const b=e.bleed;b.t-=dt;if((b.k-=dt)<=0){b.k=.5;dmg(e,b.d,1)}if(b.t<=0)e.bleed=null}
