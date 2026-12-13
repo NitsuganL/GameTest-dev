@@ -396,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=24;const GAME_LABEL='0.5.6';
+const GAME_VER=25;const GAME_LABEL='0.5.7';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -808,7 +808,7 @@ function puGet(k){const u=PU[k],rr=Math.hypot(W,H)*.6/Z;toast(u.name+': '+u.txt)
   R.shake=Math.max(R.shake,.4);R.fx.push({k:'ring',x:R.x,y:R.y,max:rr*.8,life:.5,L:.5,col:u.col})}
  else{R.pu[k]=u.t;calc()}}
 // power-up picture, used on the ground and in the timer pills: a dark disc with a coloured rim and the power-up's sign (s: scale)
-function drawPU(k,x,y,s=1){const c=PU[k].col,pl=RM?0:Math.sin(R.t*5)*.5+.5;g.save();g.translate(x,y);g.scale(s,s);
+function drawPU(k,x,y,s=1){const c=k==='magnet'?'#e0404e':PU[k].col,pl=RM?0:Math.sin(R.t*5)*.5+.5;g.save();g.translate(x,y);g.scale(s,s);
  if(!GFX_LOW&&s>=1){g.shadowColor=c;g.shadowBlur=8+pl*6}g.fillStyle='#120a0e';g.beginPath();g.arc(0,0,10,0,7);g.fill();g.shadowBlur=0;
  g.lineWidth=2;g.strokeStyle=c;g.stroke();g.fillStyle=c;g.strokeStyle=c;g.lineCap='round';g.lineJoin='round';
  if(k==='frenzy'){g.beginPath();g.moveTo(1.5,-7);g.lineTo(-4.5,1);g.lineTo(-.5,1);g.lineTo(-2,7);g.lineTo(4.5,-1.5);g.lineTo(.5,-1.5);g.closePath();g.fill()}
@@ -820,6 +820,8 @@ function drawPU(k,x,y,s=1){const c=PU[k].col,pl=RM?0:Math.sin(R.t*5)*.5+.5;g.sav
    g.lineWidth=1.3;g.strokeStyle='#d9a441';g.stroke();g.fillStyle='#9aa6b8';g.beginPath();g.moveTo(0,-4.6);g.lineTo(3.6,-2.9);g.quadraticCurveTo(3.6,2,0,5);g.closePath();g.fill()}// plain shield, shaded right half
  else if(k==='gold'){for(const[ox,oy]of[[-2.2,2.2],[2.2,-1.6]]){g.fillStyle='#8a5a12';g.beginPath();g.arc(ox,oy,4.4,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(ox,oy,3.3,0,7);g.fill()}
    g.fillStyle='#120a0e';g.font='700 5px sans-serif';g.textAlign='center';g.fillText('2x',2.2,0)}
+ else if(k==='magnet'){g.lineWidth=3.6;g.lineCap='butt';g.beginPath();g.arc(0,-.5,4.2,Math.PI,0);g.lineTo(4.2,3);g.moveTo(-4.2,-.5);g.lineTo(-4.2,3);g.stroke();// red horseshoe, silver tips
+   g.fillStyle='#e6e0d8';g.fillRect(-6,3,3.6,3);g.fillRect(2.4,3,3.6,3)}
  else if(k==='haste'){g.lineWidth=2.2;g.beginPath();g.moveTo(-5,-5);g.lineTo(0,0);g.lineTo(-5,5);g.moveTo(.5,-5);g.lineTo(5.5,0);g.lineTo(.5,5);g.stroke()}
  g.restore()}
 function kill(e){e.dead=1;R.kills++;const d=EN[e.type];drop('xp',e.x,e.y,d.xp);
@@ -2114,9 +2116,7 @@ function world(px,py){
     g.fillStyle='#f0c050';g.beginPath();g.arc(0,0,r-1.6,0,7);g.fill();g.lineWidth=1;g.strokeStyle='#a8741c';g.beginPath();g.arc(0,0,r-3,0,7);g.stroke();
     if(sx>.5){g.fillStyle='#8a5a12';g.beginPath();g.arc(0,-.6,2.1,0,7);g.fill();g.fillRect(-1.3,.6,2.6,1.8);g.fillStyle='#f0c050';g.fillRect(-1.2,-1.2,.9,.9);g.fillRect(.3,-1.2,.9,.9)}
     g.fillStyle='rgba(255,250,220,.9)';g.beginPath();g.ellipse(-2.6,-3,1.4,.8,-.6,0,7);g.fill();g.restore()}
-  else if(p.k==='magnet'){g.lineWidth=8;g.strokeStyle=OUT;g.beginPath();g.arc(p.x,p.y-1,6,Math.PI,0);g.stroke();g.fillStyle=OUT;g.fillRect(p.x-10,p.y-2.5,8,8);g.fillRect(p.x+2,p.y-2.5,8,8);
-    g.lineWidth=5;g.strokeStyle='#c22a3a';g.beginPath();g.arc(p.x,p.y-1,6,Math.PI,0);g.stroke();g.fillStyle='#e6e0d8';g.fillRect(p.x-8.5,p.y-1,5,5);g.fillRect(p.x+3.5,p.y-1,5,5)}
-  else if(PU[p.k])drawPU(p.k,p.x,p.y-(RM?0:Math.sin(R.t*3+p.x)*1.5));
+  else if(PU[p.k]||p.k==='magnet')drawPU(p.k,p.x,p.y-(RM?0:Math.sin(R.t*3+p.x)*1.5));// Soul magnet drawn like the power-up drops (dev 0.5.7)
   else if(p.k==='chest'){g.shadowColor='#d9a441';g.shadowBlur=12+Math.sin(R.t*4)*4;g.fillStyle='#5a3418';g.fillRect(p.x-12,p.y-8,24,16);g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=OUT;g.strokeRect(p.x-12,p.y-8,24,16);g.fillStyle='#7a4a24';g.fillRect(p.x-12,p.y-8,24,6);
    g.fillStyle='#d9a441';g.fillRect(p.x-12,p.y-3,24,2);g.fillRect(p.x-2,p.y-8,4,16);g.fillRect(p.x-3,p.y-2,6,5)}
   else{g.fillStyle=OUT;g.fillRect(p.x-3,p.y-12,6,7);g.fillStyle='#b3a493';g.fillRect(p.x-2,p.y-11,4,5);g.fillStyle='#d8344a';g.beginPath();g.arc(p.x,p.y,7,0,7);g.fill();g.lineWidth=1.5;g.strokeStyle=OUT;g.stroke();g.fillStyle='#ffd0d6';g.beginPath();g.arc(p.x-2,p.y-2,2,0,7);g.fill()}}
