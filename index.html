@@ -112,6 +112,7 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 /* 4 columns: "Free" and "Buy with gold" share one row (Dark Lord + the three priced skins); 3 columns: each group on its own rows */
 @media (min-width:561px){.sgh.g0{grid-column:1;grid-row:1}.sgh.g1{grid-column:2/5;grid-row:1}.sgh.g0+.stile{grid-column:1;grid-row:2}}
 .stile .sprice{position:absolute;top:5px;right:5px;padding:0 6px;border-radius:999px;background:#0b1020cc;border:1px solid #d9a441;color:#ffd98a;font:700 11px/1.5 "Alegreya Sans",sans-serif}
+.stile .sbf{display:block;font:600 10px/1.2 "Alegreya Sans",sans-serif;color:#ffd98a}.stile.lk .sbf{color:#c9b88a}
 .stile .spin{display:block;margin-top:1px;font:600 9px/1.2 "Alegreya Sans",sans-serif;color:#a99fc0;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .sbuy{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;min-height:44px;margin:6px 0;color:#e6dac4;font-size:15px;text-align:center}
 .sbuy:empty{visibility:hidden}
@@ -336,7 +337,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
   <div id="case" role="dialog" aria-modal="true" aria-label="Opening skin case"><div class="cwin"><div class="cstrip" id="cstrip"></div><div class="cmark"></div></div><p id="caseRes" aria-live="polite"></p><button id="caseClose" hidden>Collect</button></div></section>
   <section class="ov" id="skins"><div class="mm">
     <div class="banner"><h2 style="font-size:clamp(32px,6vw,54px)">Skins</h2><p id="sCount"></p></div>
-    <p class="snote">Pick a skin to wear it. Skins with a price can be bought with gold; the rest are won from end-of-run chests or the mystery skin case.</p>
+    <p class="snote">Pick a skin to wear it. Each skin gives its own buff while worn. Every skin can be bought with gold; the "Spin or buy" ones can also be won from end-of-run chests or the mystery skin case.</p>
     <div class="mmid">
       <div class="sgrid" id="ssel"></div>
       <div class="skinbox" aria-hidden="true"></div>
@@ -396,7 +397,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=38;const GAME_LABEL='0.7.3';
+const GAME_VER=39;const GAME_LABEL='0.7.4';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -615,7 +616,12 @@ console.assert(need(1)===7&&need(10)===54,'xp curve');
 const KEY=DEV_CH?'overclock-v1-dev':'overclock-v1';// the dev copy has its own save
 let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins:{},skin:'default'};
 // Dark Lord (key 'default', formerly Bone Sovereign) is free; the others only come from end-of-run treasure chests (or the dev code)
-const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1},pyro:{name:'Pyromancer',price:1500},fallen:{name:'The Fallen Sorcerer',chest:1},archangel:{name:'Archangel',chest:1},wraith:{name:'Frost Wraith',price:2000},astral:{name:'Astral Herald',chest:1},countess:{name:'Blood Countess',chest:1},revenant:{name:'Dread Revenant',chest:1},wanderer:{name:'Azure Wanderer',price:2500}};
+const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1,price:3000},pyro:{name:'Pyromancer',price:1500},fallen:{name:'The Fallen Sorcerer',chest:1,price:3000},archangel:{name:'Archangel',chest:1,price:3000},wraith:{name:'Frost Wraith',price:2000},astral:{name:'Astral Herald',chest:1,price:3000},countess:{name:'Blood Countess',chest:1,price:3000},revenant:{name:'Dread Revenant',chest:1,price:3000},wanderer:{name:'Azure Wanderer',price:2500}};
+// skin buffs (owner's request, dev 0.7.4): one general buff per skin while it is equipped, never tied to a weapon; [label, change to the stats in calc()]
+// the Blood Countess's heal is done in kill() (1 HP every 5 kills), so her change here is empty
+const SKIN_BUFF={default:['+5% damage',s=>{s.dmg*=1.05}],lich:['+15% experience',s=>{s.xpm*=1.15}],pyro:['+10% move speed',s=>{s.spd*=1.1}],
+ fallen:['-8% weapon cooldowns',s=>{s.cdm*=.92}],archangel:['Heal 0.5 HP per second',s=>{s.regen+=.5}],wraith:['+35% pickup range',s=>{s.magnet*=1.35}],
+ astral:['+12% weapon area',s=>{s.area*=1.12}],countess:['Heal 1 HP every 5 kills',s=>{}],revenant:['Take 10% less damage',s=>{s.dr*=.9}],wanderer:['+25% gold',s=>{s.coinm*=1.25}]};
 // SKIN SHOP (dev 0.4.5, owner's split): skins with a price are bought with gold in the Skins menu and never come from a spin;
 // skins with chest:1 are spin-only (end-of-run chest and the mystery skin case). Skins won earlier stay owned either way.
 const SPIN=k=>!!SKINS[k].chest;
@@ -737,6 +743,7 @@ function calc(){const p=k=>R.p[k]||0;
  S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen'),
   dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi')+U('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed')};
  const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3];
+ {const sb=SKIN_BUFF[save.skin];if(sb)sb[1](S)}// the equipped skin's buff
  const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
 function newRun(){
  R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost==='wpn'?2:1},p:{},boost:save.boost,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
@@ -839,7 +846,7 @@ function drawPU(k,x,y,s=1){const c=k==='magnet'?'#e0404e':PU[k].col,pl=RM?0:Math
    g.fillStyle='#e6e0d8';g.fillRect(-6,3,3.6,3);g.fillRect(2.4,3,3.6,3)}
  else if(k==='haste'){g.lineWidth=2.2;g.beginPath();g.moveTo(-5,-5);g.lineTo(0,0);g.lineTo(-5,5);g.moveTo(.5,-5);g.lineTo(5.5,0);g.lineTo(.5,5);g.stroke()}
  g.restore()}
-function kill(e){e.dead=1;R.kills++;const d=EN[e.type];drop('xp',e.x,e.y,d.xp);
+function kill(e){e.dead=1;R.kills++;if(save.skin==='countess'&&R.kills%5===0&&R.hp>0)R.hp=Math.min(S.maxhp,R.hp+1);/* Blood Countess buff: 1 HP every 5 kills */const d=EN[e.type];drop('xp',e.x,e.y,d.xp);
  if(e.mark){const m=e.mark;e.mark=null;R.fx.push({k:'ring',x:e.x,y:e.y,max:m.r,life:.35,L:.35,col:'#8fe36b'});// death mark explosion
   const s0=SRC;SRC='mark';for(const o of R.en)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<m.r+o.r)dmg(o,m.boom);SRC=s0}
  if(d.boss){for(let i=0;i<10;i++)drop('coin',e.x+(Math.random()-.5)*90,e.y+(Math.random()-.5)*90,e.type==='jug'?6:3);drop('hp',e.x,e.y+30,1);drop('chest',e.x,e.y-30,1);R.shake=.5;toast(d.boss+' destroyed');
@@ -1162,9 +1169,9 @@ function renderMenu(){
  {const ks=Object.keys(SKINS),lock='<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z"/></svg>';
   $('#sCount').textContent=ks.filter(owned).length+' / '+ks.length+' collected';
   // grouped by how each skin is unlocked (owner's request): the free skin, the three bought with gold together, then the spin-only ones
-  const grp=[['Free',ks.filter(k=>!SKINS[k].price&&!SPIN(k))],['Buy with gold',ks.filter(k=>SKINS[k].price)],['Spin only',ks.filter(SPIN)]];
+  const grp=[['Free',ks.filter(k=>!SKINS[k].price&&!SPIN(k))],['Buy with gold',ks.filter(k=>SKINS[k].price&&!SPIN(k))],['Spin or buy',ks.filter(SPIN)]];
   $('#ssel').innerHTML=grp.filter(([,g])=>g.length).map(([t,g],i)=>`<h3 class="sgh g${i}">${t}</h3>`+g.map(k=>{const o=owned(k),eq=save.skin===k;
-   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}${o?'':SKINS[k].price?', locked, costs '+SKINS[k].price+' gold':', locked, spin only'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':SKINS[k].price?`<span class="sprice">${SKINS[k].price}g</span>`:lock}<span class="sn">${SKINS[k].name}</span>${!o&&SPIN(k)?'<span class="spin">Spin only</span>':''}</button>`}).join('')).join('');
+   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}, ${SKIN_BUFF[k][0]}${o?'':SKINS[k].price?', locked, costs '+SKINS[k].price+' gold':', locked, spin only'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':SKINS[k].price?`<span class="sprice">${SKINS[k].price}g</span>`:lock}<span class="sn">${SKINS[k].name}</span><span class="sbf">${SKIN_BUFF[k][0]}</span>${!o&&SPIN(k)?'<span class="spin">or win in a spin</span>':''}</button>`}).join('')).join('');
   $('#ssel').querySelectorAll('.stile').forEach(t=>{const c=skinPic(t.dataset.skin);c.setAttribute('aria-hidden','true');t.prepend(c)})}
  previewSkin=null;showSkinLabel();
  {const k=buyPick,el=$('#sbuy');// buy bar for the priced skin last clicked
