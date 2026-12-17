@@ -396,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=37;const GAME_LABEL='0.7.2';
+const GAME_VER=38;const GAME_LABEL='0.7.3';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -498,7 +498,6 @@ const WP={
 };
 const PS={
  speed:{name:'Move speed',d:'+8% move speed'},
- haste:{name:'Attack speed',d:'Weapons fire 7% faster'},
  health:{name:'Max HP',d:'+20 max HP and heal 20'},
  regen:{name:'Regeneration',d:'+0.4 HP per second'},
  power:{name:'Damage',d:'+12% damage'},
@@ -516,6 +515,7 @@ const SHOP=[
  {id:'spd',name:'Move speed',d:'+5% move speed',max:5,base:60},
  {id:'armor',name:'Armor',d:'Take 4% less damage and 1 less damage from every hit',max:5,base:110},
  {id:'revive',name:'Extra life',d:'Revive once per run at 50% HP',max:1,base:400},
+ {id:'multi',name:'Extra projectile',d:'Every weapon fires 1 more projectile, like the Add projectile power (stacks with it)',max:2,base:500},
  {id:'luck',name:'Rerolls',d:'+1 reroll per run. Level 3 adds a 4th choice',max:3,base:150},
  {id:'greed',name:'Gold gain',d:'+20% gold from pickups',max:5,base:100},
  {id:'xpg',name:'XP gain',d:'+5% experience',max:5,base:80},
@@ -563,8 +563,8 @@ ICON.reap='<path d="M9 37L27 9"/><path d="M27 9C21 3 11 3 4 9c8-1 15 0 20 5"/><c
 ICON.smite='<path d="M20 2v24 M13 2l3 18 M27 2l-3 18"/><ellipse cx="20" cy="32" rx="13" ry="5"/>';
 ICON.beam='<circle cx="9" cy="31" r="5"/><path d="M13 27L36 4 M9 20V15 M18 31h5 M3 25l-2 2"/>';
 ICON.ward='<path d="M20 4l13 5v10c0 8-6 14-13 17C13 33 7 27 7 19V9z"/><path d="M20 12v13 M14.5 19.5L20 25l5.5-5.5"/>';// Damage reduction: shield with a down arrowICON.dr=ICON.ward;
-// icons for the level-up upgrades split out of the old combined ones: attack speed (stopwatch), regeneration (heart), area, experience (soul gem)
-ICON.haste='<circle cx="20" cy="23" r="13"/><path d="M20 23v-7 M20 23l6 4 M16 4h8 M20 4v6 M31 9l3 3"/>';ICON.regen=ICON.heal;ICON.reach=ICON.area;
+// icons for the level-up upgrades split out of the old combined ones: regeneration (heart), area, experience (soul gem)
+ICON.regen=ICON.heal;ICON.reach=ICON.area;
 ICON.wisdom='<path d="M20 4l11 16-11 16L9 20z M9 20h22 M20 4l-4 16 4 16 4-16z"/>';ICON.xpg='<path d="M15 8l8 12-8 12-8-12z M7 20h16"/><path d="M32 33V9 M26 15l6-6 6 6"/>';// XP gain: gem with an up arrow
 ICON.sword='<path d="M35 5l-3 11-13 13-5-5 13-13z M10 21l9 9 M14 26l-8 8"/><path d="M24 8c2 2 2 4 0 6 M31 15c2 2 2 4 0 6" stroke-width="1.6"/>';
 ICON.cleave='<path d="M30 6l4 4-5 3-12 12-4-4 12-12z M11 19l10 10 M13 27l-6 6"/><path d="M6 16A15 15 0 0116 5 M34 24a15 15 0 01-10 11" stroke-dasharray="3 3"/>';// Soul cleaver: greatsword with a dashed spin path
@@ -734,8 +734,8 @@ function musStop(fade=.6){if(!musSrc)return;const s=musSrc,g=musG;musSrc=musG=nu
 let R=null,S=null,state='menu',last=0,keys={};
 const joy={on:0,x0:0,y0:0,dx:0,dy:0,id:null};
 function calc(){const p=k=>R.p[k]||0;
- S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.93,p('haste'))*Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen'),
-  dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed')};
+ S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen'),
+  dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi')+U('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed')};
  const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3];
  const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
 function newRun(){
@@ -774,9 +774,9 @@ function drop(k,x,y,v){if(k==='xp'){let n=0,best=null,bd=GEM_MERGE*GEM_MERGE;for
 // DPS readout: damage actually dealt (no overkill), summed per weapon (SRC, set by whichever weapon is dealing damage) in quarter-second buckets; the last 3 s are shown
 let SRC='';
 function logDmg(v){const i=Math.floor(R.t*4);let b=R.db[R.db.length-1];if(!b||b.i!==i){R.db.push(b={i,s:{}});if(R.db.length>13)R.db.shift()}b.s[SRC]=(b.s[SRC]||0)+v;R.dsum[SRC]=(R.dsum[SRC]||0)+v}// dsum: run total per weapon
-const beamF=len=>Math.min(len*.1,45);// holy beam flares out in a V from your hand, reaching full width this far along
+const beamF=(len,hw=0)=>Math.min(len*.25,Math.max(45,hw*2.2));// holy beam flares out in a V from your hand, reaching full width this far along (longer for wider beams, dev 0.7.3)
 function beamHit(ox,oy,a,len,hw,d,dot){const cx=Math.cos(a),cy=Math.sin(a);// damage every enemy on the beam's line
- for(const e of R.en){if(e.dead)continue;const rx=e.x-ox,ry=e.y-oy,al=rx*cx+ry*cy;if(al<-e.r||al>len+e.r)continue;if(Math.abs(rx*cy-ry*cx)<hw*Math.min(1,Math.max(0,al)/beamF(len))+e.r)dmg(e,d,dot)}}
+ for(const e of R.en){if(e.dead)continue;const rx=e.x-ox,ry=e.y-oy,al=rx*cx+ry*cy;if(al<-e.r||al>len+e.r)continue;if(Math.abs(rx*cy-ry*cx)<hw*Math.min(1,Math.max(0,al)/beamF(len,hw))+e.r)dmg(e,d,dot)}}
 function beamLine(ox,oy,a,len,hw,d,main,linger){// holy beam: damage every enemy on a straight line, then draw it
  const cx=Math.cos(a),cy=Math.sin(a);beamHit(ox,oy,a,len,hw,d);
  // lingering (Holy beam level 6): the beam stays lit 0.65 s and, 0.45 s after firing, burns everything in it once more (no second push)
@@ -1144,7 +1144,7 @@ let resetArm=0,resetMsg='';const RESET_GOLD=5000;// upgrades-for-skin trade: gol
 const WTAG={missiles:'Projectile',blades:'Orbit',lightning:'Chain · stun',aura:'Aura',meteor:'Area · burn',mark:'Homing · curse',sword:'Summon',beam:'Piercing beam',smite:'Single target',ice:'Area · slow',hole:'Crowd control',reap:'Melee · lifesteal',cleave:'Boomerang · pierce'};
 const wstat=k=>{const w=WP[k],d=(w.dmg||w.boom||[])[0],c=(w.cd||[])[0];return(d?`Damage ${d}`:'')+(d?' · ':'')+(c?`every ${c}s`:'always active')};
 const EFF={hp:l=>`Max HP +${10*l}%`,dmg:l=>`Damage +${6*l}%`,spd:l=>`Speed +${5*l}%`,armor:l=>`-${4*l}% and -${l} per hit`,revive:l=>l?'1 revive':'No revive',
- luck:l=>`${l} reroll${l===1?'':'s'}${l>=3?', 4 choices':''}`,greed:l=>`Gold +${20*l}%`,xpg:l=>`XP +${5*l}%`,cdr:l=>`Cooldowns -${Math.round((1-Math.pow(.96,l))*100)}%`,area:l=>`Area +${6*l}%`,pspd:l=>`Projectiles +${8*l}%`,horde:l=>`Spawns +${10*l}%`};
+ multi:l=>`+${l} projectile${l>1?'s':''}`,luck:l=>`${l} reroll${l===1?'':'s'}${l>=3?', 4 choices':''}`,greed:l=>`Gold +${20*l}%`,xpg:l=>`XP +${5*l}%`,cdr:l=>`Cooldowns -${Math.round((1-Math.pow(.96,l))*100)}%`,area:l=>`Area +${6*l}%`,pspd:l=>`Projectiles +${8*l}%`,horde:l=>`Spawns +${10*l}%`};
 let upTab=null;// shop tab shown ('tU' or 'tW'); kept between visits
 function setTabs(){if(!upTab)upTab='tU';for(const[t,p]of[['tU','#pU'],['tW','#pW']]){$('#'+t).setAttribute('aria-selected',String(upTab===t));$(p).hidden=upTab!==t}}
 function renderMenu(){
@@ -2348,9 +2348,10 @@ function world(px,py){
   g.restore()}
  for(const b of R.beams){const k=b.life/b.L;g.save();g.translate(b.x,b.y);g.rotate(b.a);g.globalCompositeOperation='lighter';g.lineCap='round';// holy beam: golden glow with a white core, fading out
   const gr=g.createLinearGradient(0,0,b.len,0);gr.addColorStop(0,`rgba(255,240,180,${.7*k})`);gr.addColorStop(.7,`rgba(255,210,110,${.45*k})`);gr.addColorStop(1,'rgba(255,190,80,0)');
-  g.shadowColor='#ffe58a';g.shadowBlur=22;g.fillStyle=gr;const hw2=b.w*(1.4+.8*(1-k)),F=beamF(b.len);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(F*.4,-hw2,F,-hw2);g.lineTo(b.len,-hw2);g.lineTo(b.len,hw2);g.lineTo(F,hw2);g.quadraticCurveTo(F*.4,hw2,0,0);g.fill();// soft halo, widening as it fades
-  g.shadowBlur=0;g.fillStyle=`rgba(255,255,240,${.95*k})`;const cw=Math.max(1.5,b.w*.5*k+1)/2;g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(F*.4,-cw,F,-cw);g.lineTo(b.len*.97,-cw);g.lineTo(b.len*.97,cw);g.lineTo(F,cw);g.quadraticCurveTo(F*.4,cw,2,0);g.fill();// white core, tapered to a point at your hand
-  g.strokeStyle=`rgba(255,240,170,${.6*k})`;g.lineWidth=1;g.beginPath();for(let x=10;x<b.len;x+=14){const y=Math.sin(x*.12+R.t*30)*b.w*.7*Math.min(1,x/F);x===10?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();// shimmering filament
+  g.shadowColor='#ffe58a';g.shadowBlur=22;g.fillStyle=gr;const hw2=b.w*(1.12+.3*(1-k))+5,F=beamF(b.len,b.w);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(F*.4,-hw2,F,-hw2);g.lineTo(b.len,-hw2);g.lineTo(b.len,hw2);g.lineTo(F,hw2);g.quadraticCurveTo(F*.4,hw2,0,0);g.fill();// soft halo: a modest margin, widening a little as it fades (dev 0.7.3: was 1.4-2.2x the width, a huge blob at high Area)
+  g.shadowBlur=0;g.fillStyle=`rgba(255,255,240,${.95*k})`;const cw=Math.max(1.5,b.w*.45*k+1)/2;g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(F*.4,-cw,F,-cw);g.lineTo(b.len*.97,-cw);g.lineTo(b.len*.97,cw);g.lineTo(F,cw);g.quadraticCurveTo(F*.4,cw,2,0);g.fill();// white core, tapered to a point at your hand
+  g.strokeStyle=`rgba(255,240,170,${.6*k})`;g.lineWidth=1+Math.min(1.5,b.w/40);const fa=Math.min(b.w*.45,6+b.w*.25),fq=.12*Math.min(1,22/b.w);
+  for(const ph of b.w>30?[0,Math.PI]:[0]){g.beginPath();for(let x=10;x<b.len;x+=10){const y=Math.sin(x*fq+R.t*30+ph)*fa*Math.min(1,x/F);x===10?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}// shimmering filament(s): kept inside the beam, gentler waves when wide
   if(b.main){g.rotate(R.t*4);g.fillStyle=`rgba(255,250,215,${.85*k})`;g.beginPath();for(let i=0;i<8;i++){const rr=i%2?4:14,aa=i*Math.PI/4;g.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}g.fill()}// four-point star flare at the caster
   g.restore()}
  // ice explosion spike: cracks race out, five faceted crystals erupt one after another with a glint, shaking harder until the blast; then they shatter into tumbling shards
