@@ -70,7 +70,7 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 .cel .pt{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;animation:celPt 1.2s cubic-bezier(.2,.7,.3,1) both}
 @keyframes celPt{0%{transform:translate(0,0) rotate(0);opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) rotate(var(--rot));opacity:0}}
 .cel .ring{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:3px solid #ffd27a;animation:celRing .9s ease-out both}
-.chest[data-k=skin] .cel .ring{border-color:#c9a0ff}
+.chest[data-k=skin] .cel .ring,.chest[data-k=jack] .cel .ring{border-color:#c9a0ff}
 @keyframes celRing{from{transform:scale(.2);opacity:1}to{transform:scale(2.6);opacity:0}}
 .cel .rays{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;background:repeating-conic-gradient(rgba(201,160,255,.4) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 15%,transparent 68%);mask:radial-gradient(circle,#000 15%,transparent 68%);animation:celRays 2.6s linear both}
 @keyframes celRays{0%{opacity:0;transform:rotate(0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:rotate(80deg) scale(1.1)}}
@@ -112,6 +112,7 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 /* 4 columns: "Free" and "Buy with gold" share one row (Dark Lord + the three priced skins); 3 columns: each group on its own rows */
 @media (min-width:561px){.sgh.g0{grid-column:1;grid-row:1}.sgh.g1{grid-column:2/5;grid-row:1}.sgh.g0+.stile{grid-column:1;grid-row:2}}
 .stile .sprice{position:absolute;top:5px;right:5px;padding:0 6px;border-radius:999px;background:#0b1020cc;border:1px solid #d9a441;color:#ffd98a;font:700 11px/1.5 "Alegreya Sans",sans-serif}
+.stile .sst{display:block;font:700 12px/1 sans-serif;color:#4fc3ff;letter-spacing:1px;text-shadow:0 0 6px #4fc3ff88}
 .stile .sbf{display:block;font:600 10px/1.2 "Alegreya Sans",sans-serif;color:#ffd98a}.stile.lk .sbf{color:#c9b88a}
 .stile .spin{display:block;margin-top:1px;font:600 9px/1.2 "Alegreya Sans",sans-serif;color:#a99fc0;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .sbuy{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;min-height:44px;margin:6px 0;color:#e6dac4;font-size:15px;text-align:center}
@@ -137,7 +138,7 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 @media(prefers-reduced-motion:reduce){.chest.spin svg{animation:none}}
 #chR small{text-transform:uppercase;letter-spacing:.14em;font-size:13px;font-weight:700}
 #chR b{font:700 22px "Cinzel",Georgia,serif;color:var(--ink)}#chR span{color:var(--dim)}
-.chest[data-k=boost] small{color:#ff9a3a}.chest[data-k=up] small{color:#d9a441}.chest[data-k=skin] small{color:#c9a0ff}
+.chest[data-k=boost] small,.chest[data-k=gold] small{color:#ff9a3a}.chest[data-k=star] small{color:#4fc3ff}.chest[data-k=jack] small{color:#c9a0ff}.chest[data-k=star].open svg{filter:drop-shadow(0 0 16px #4fc3ff)}.chest[data-k=jack].open svg{filter:drop-shadow(0 0 18px #a98bff)}.chest.cel-star .ctile.win{animation:celPop .45s ease-out 2}.chest[data-k=star] .cel .ring{border-color:#4fc3ff}.chest[data-k=up] small{color:#d9a441}.chest[data-k=skin] small{color:#c9a0ff}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}button.locked small{display:block;font-size:13px;font-weight:500;color:var(--dim)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -337,7 +338,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
   <div id="case" role="dialog" aria-modal="true" aria-label="Opening skin case"><div class="cwin"><div class="cstrip" id="cstrip"></div><div class="cmark"></div></div><p id="caseRes" aria-live="polite"></p><button id="caseClose" hidden>Collect</button></div></section>
   <section class="ov" id="skins"><div class="mm">
     <div class="banner"><h2 style="font-size:clamp(32px,6vw,54px)">Skins</h2><p id="sCount"></p></div>
-    <p class="snote">Pick a skin to wear it. Each skin gives its own buff while worn. Every skin can be bought with gold; the "Spin or buy" ones can also be won from end-of-run chests or the mystery skin case.</p>
+    <p class="snote">Pick a skin to wear it. Each skin gives its own buff while worn; mastery stars from treasure chests make it stronger (up to 3). Every skin can be bought with gold; the "Spin or buy" ones can also be won from end-of-run chests or the mystery skin case.</p>
     <div class="mmid">
       <div class="sgrid" id="ssel"></div>
       <div class="skinbox" aria-hidden="true"></div>
@@ -397,7 +398,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=40;const GAME_LABEL='0.7.5';
+const GAME_VER=41;const GAME_LABEL='0.7.6';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -623,9 +624,12 @@ let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins
 const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1,price:3000},pyro:{name:'Pyromancer',price:1500},fallen:{name:'The Fallen Sorcerer',chest:1,price:3000},archangel:{name:'Archangel',chest:1,price:3000},wraith:{name:'Frost Wraith',price:2000},astral:{name:'Astral Herald',chest:1,price:3000},countess:{name:'Blood Countess',chest:1,price:3000},revenant:{name:'Dread Revenant',chest:1,price:3000},wanderer:{name:'Azure Wanderer',price:2500}};
 // skin buffs (owner's request, dev 0.7.4): one general buff per skin while it is equipped, never tied to a weapon; [label, change to the stats in calc()]
 // the Blood Countess's heal is done in kill() (1 HP every 5 kills), so her change here is empty
-const SKIN_BUFF={default:['+5% damage',s=>{s.dmg*=1.05}],lich:['+15% experience',s=>{s.xpm*=1.15}],pyro:['+10% move speed',s=>{s.spd*=1.1}],
- fallen:['-8% weapon cooldowns',s=>{s.cdm*=.92}],archangel:['Heal 0.5 HP per second',s=>{s.regen+=.5}],wraith:['+35% pickup range',s=>{s.magnet*=1.35}],
- astral:['+12% weapon area',s=>{s.area*=1.12}],countess:['Heal 1 HP every 5 kills',s=>{}],revenant:['Take 10% less damage',s=>{s.dr*=.9}],wanderer:['+25% gold',s=>{s.coinm*=1.25}]};
+// [label(m), apply(S,m)]; m = 1 + 0.5 per mastery star (chest 0.7.6), so a 3-star skin's buff is 2.5x the base
+const r2=v=>+v.toFixed(2),MST=k=>(save.mast&&save.mast[k])||0,MSTM=k=>1+.5*MST(k);
+const SKIN_BUFF={default:[m=>`+${r2(5*m)}% damage`,(s,m)=>{s.dmg*=1+.05*m}],lich:[m=>`+${r2(15*m)}% experience`,(s,m)=>{s.xpm*=1+.15*m}],pyro:[m=>`+${r2(10*m)}% move speed`,(s,m)=>{s.spd*=1+.1*m}],
+ fallen:[m=>`-${r2(8*m)}% weapon cooldowns`,(s,m)=>{s.cdm*=1-.08*m}],archangel:[m=>`Heal ${r2(.5*m)} HP per second`,(s,m)=>{s.regen+=.5*m}],wraith:[m=>`+${r2(35*m)}% pickup range`,(s,m)=>{s.magnet*=1+.35*m}],
+ astral:[m=>`+${r2(12*m)}% weapon area`,(s,m)=>{s.area*=1+.12*m}],countess:[m=>`Heal ${r2(m)} HP every 5 kills`,(s,m)=>{}],revenant:[m=>`Take ${r2(10*m)}% less damage`,(s,m)=>{s.dr*=1-.1*m}],wanderer:[m=>`+${r2(25*m)}% gold`,(s,m)=>{s.coinm*=1+.25*m}]};
+const buffTxt=k=>SKIN_BUFF[k][0](MSTM(k));
 // SKIN SHOP (dev 0.4.5, owner's split): skins with a price are bought with gold in the Skins menu and never come from a spin;
 // skins with chest:1 are spin-only (end-of-run chest and the mystery skin case). Skins won earlier stay owned either way.
 const SPIN=k=>!!SKINS[k].chest;
@@ -649,15 +653,23 @@ const cost=it=>Math.round(it.base*(1+U(it.id)*.8));
 // boosts last one run: [name, text, stat key in S, multiplier]; 'wpn' starts the chosen weapon at level 2
 const BOOSTS={wpn:['Head start','Your starting weapon begins at level 2'],xp:['Extra XP','+50% experience','xpm',1.5],spd:['Extra speed','+15% move speed','spd',1.15],
  cd:['Faster cooldowns','-15% cooldowns','cdm',.85],dmg:['Extra damage','+20% damage','dmg',1.2],hp:['Extra health','+25% max health','maxhp',1.25],gold:['Extra gold','+50% gold','coinm',1.5]};
-const CHEST_ODDS={half:{boost:.72,up:.24,skin:.04},full:{boost:.40,up:.45,skin:.15}};
-for(const o of Object.values(CHEST_ODDS))console.assert(Math.abs(o.boost+o.up+o.skin-1)<1e-9,'chest odds');
+// chest rework (dev 0.7.6): Common = next-run boost or a gold pouch (half each), Rare = free upgrade level,
+// Epic = mastery star for a skin (the one worn, else another owned one), Legendary = a skin not owned yet, or a 2000 gold jackpot once all are owned
+const CHEST_ODDS={half:{boost:.60,up:.28,star:.10,skin:.02},full:{boost:.30,up:.37,star:.25,skin:.08}};
+for(const o of Object.values(CHEST_ODDS))console.assert(Math.abs(o.boost+o.up+o.star+o.skin-1)<1e-9,'chest odds');
+const chestTier=o=>{const r=Math.random();return r<o.skin?'skin':r<o.skin+o.star?'star':r<o.skin+o.star+o.up?'up':'boost'};
+const JACKPOT=2000;
 const pickR=a=>a[Math.random()*a.length|0];
 function openChest(full){
- const o=CHEST_ODDS[full?'full':'half'],r=Math.random(),locked=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
- let k=r<o.skin?'skin':r<o.skin+o.up?'up':'boost';
- if(k==='skin'&&!locked.length)k='up';   // nothing left to win: fall back down the table
+ const o=CHEST_ODDS[full?'full':'half'],locked=Object.keys(SKINS).filter(k=>!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
+ const mast=owned(save.skin)&&MST(save.skin)<3?[save.skin]:Object.keys(SKINS).filter(k=>owned(k)&&MST(k)<3);
+ let k=chestTier(o);
+ if(k==='skin'&&!locked.length){save.coins+=JACKPOT;return{k:'jack',full,id:JACKPOT,tier:'Legendary',t:'Jackpot: '+JACKPOT+' gold',d:'You own every skin, so the chest pays out in gold.'}}
+ if(k==='star'&&!mast.length)k='up';   // nothing left to win: fall back down the table
  if(k==='up'&&!open.length)k='boost';
  if(k==='skin'){const s=pickR(locked);save.skins[s]=1;return{k,full,id:s,tier:'Legendary',t:'New skin: '+SKINS[s].name,d:'Equip it from the Skins menu.'}}
+ if(k==='star'){const s=pickR(mast);save.mast={...(save.mast||{}),[s]:MST(s)+1};return{k,full,id:s,tier:'Epic',t:'Mastery star: '+SKINS[s].name,d:`Buff is now ${buffTxt(s)} (${MST(s)} of 3 stars).`}}
+ if(k==='boost'&&Math.random()<.5){const n=Math.round((150+Math.random()*250)/10)*10;save.coins+=n;return{k:'gold',full,id:n,tier:'Common',t:'Gold pouch: '+n+' gold',d:'Added to your gold.'}}
  if(k==='up'){const it=pickR(open);save.up[it.id]=U(it.id)+1;return{k,full,id:it.id,tier:'Rare',t:'Upgrade table: '+it.name,d:'Raised to level '+U(it.id)+' for free.'}}
  const b=pickR(Object.keys(BOOSTS));save.boost=b;return{k,full,id:b,tier:'Common',t:'Next-run boost: '+BOOSTS[b][0],d:BOOSTS[b][1]+' for your next run.'}
 }
@@ -747,7 +759,7 @@ function calc(){const p=k=>R.p[k]||0;
  S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen')+.15*U('regen'),
   dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet'))*(1+.1*U('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi')+U('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed'),crit:.04*U('crit')};
  const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3];
- {const sb=SKIN_BUFF[save.skin];if(sb)sb[1](S)}// the equipped skin's buff
+ {const sb=SKIN_BUFF[save.skin];if(sb)sb[1](S,MSTM(save.skin))}// the equipped skin's buff
  const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
 function newRun(){
  R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost==='wpn'?2:1},p:{},boost:save.boost,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
@@ -850,7 +862,7 @@ function drawPU(k,x,y,s=1){const c=k==='magnet'?'#e0404e':PU[k].col,pl=RM?0:Math
    g.fillStyle='#e6e0d8';g.fillRect(-6,3,3.6,3);g.fillRect(2.4,3,3.6,3)}
  else if(k==='haste'){g.lineWidth=2.2;g.beginPath();g.moveTo(-5,-5);g.lineTo(0,0);g.lineTo(-5,5);g.moveTo(.5,-5);g.lineTo(5.5,0);g.lineTo(.5,5);g.stroke()}
  g.restore()}
-function kill(e){e.dead=1;R.kills++;if(save.skin==='countess'&&R.kills%5===0&&R.hp>0)R.hp=Math.min(S.maxhp,R.hp+1);/* Blood Countess buff: 1 HP every 5 kills */const d=EN[e.type];drop('xp',e.x,e.y,d.xp);
+function kill(e){e.dead=1;R.kills++;if(save.skin==='countess'&&R.kills%5===0&&R.hp>0)R.hp=Math.min(S.maxhp,R.hp+MSTM('countess'));/* Blood Countess buff: 1 HP every 5 kills, more with mastery stars */const d=EN[e.type];drop('xp',e.x,e.y,d.xp);
  if(e.mark){const m=e.mark;e.mark=null;R.fx.push({k:'ring',x:e.x,y:e.y,max:m.r,life:.35,L:.35,col:'#8fe36b'});// death mark explosion
   const s0=SRC;SRC='mark';for(const o of R.en)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<m.r+o.r)dmg(o,m.boom);SRC=s0}
  if(d.boss){for(let i=0;i<10;i++)drop('coin',e.x+(Math.random()-.5)*90,e.y+(Math.random()-.5)*90,e.type==='jug'?6:3);drop('hp',e.x,e.y+30,1);drop('chest',e.x,e.y-30,1);R.shake=.5;toast(d.boss+' destroyed');
@@ -1175,7 +1187,7 @@ function renderMenu(){
   // grouped by how each skin is unlocked (owner's request): the free skin, the three bought with gold together, then the spin-only ones
   const grp=[['Free',ks.filter(k=>!SKINS[k].price&&!SPIN(k))],['Buy with gold',ks.filter(k=>SKINS[k].price&&!SPIN(k))],['Spin or buy',ks.filter(SPIN)]];
   $('#ssel').innerHTML=grp.filter(([,g])=>g.length).map(([t,g],i)=>`<h3 class="sgh g${i}">${t}</h3>`+g.map(k=>{const o=owned(k),eq=save.skin===k;
-   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}, ${SKIN_BUFF[k][0]}${o?'':SKINS[k].price?', locked, costs '+SKINS[k].price+' gold':', locked, spin only'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':SKINS[k].price?`<span class="sprice">${SKINS[k].price}g</span>`:lock}<span class="sn">${SKINS[k].name}</span><span class="sbf">${SKIN_BUFF[k][0]}</span>${!o&&SPIN(k)?'<span class="spin">or win in a spin</span>':''}</button>`}).join('')).join('');
+   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}, ${buffTxt(k)}${MST(k)?`, ${MST(k)} of 3 mastery stars`:""}${o?'':SKINS[k].price?', locked, costs '+SKINS[k].price+' gold':', locked, spin only'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':SKINS[k].price?`<span class="sprice">${SKINS[k].price}g</span>`:lock}<span class="sn">${SKINS[k].name}</span><span class="sbf">${buffTxt(k)}</span>${MST(k)?`<span class="sst" aria-hidden="true">${"\u2605".repeat(MST(k))}${"\u2606".repeat(3-MST(k))}</span>`:""}${!o&&SPIN(k)?'<span class="spin">or win in a spin</span>':''}</button>`}).join('')).join('');
   $('#ssel').querySelectorAll('.stile').forEach(t=>{const c=skinPic(t.dataset.skin);c.setAttribute('aria-hidden','true');t.prepend(c)})}
  previewSkin=null;showSkinLabel();
  {const k=buyPick,el=$('#sbuy');// buy bar for the priced skin last clicked
@@ -1233,15 +1245,15 @@ function end(win){
 }
 let chestRes=null,spinning=false;
 // chest roulette: a prize reel mixed at the chest's real odds slides past and eases to a stop on the prize already rolled in end()
-const BICON={wpn:'missiles',xp:'xpg',spd:'spd',cd:'cdr',dmg:'dmg',hp:'hp',gold:'greed'},RCOL={boost:'#ff9a3a',up:'#d9a441',skin:'#a98bff'};
+const BICON={wpn:'missiles',xp:'xpg',spd:'spd',cd:'cdr',dmg:'dmg',hp:'hp',gold:'greed'},RCOL={boost:'#ff9a3a',gold:'#ff9a3a',up:'#d9a441',star:'#4fc3ff',skin:'#a98bff',jack:'#a98bff'};
 function prizeTile(k,id){const d=document.createElement('div');d.className='ctile';d.style.setProperty('--c',RCOL[k]);
- if(k==='skin'){const p=document.createElement('canvas');p.width=p.height=96;p.getContext('2d').drawImage(skinPic(id),0,0);d.append(p)}
- else{const ic=k==='up'?id:BICON[id],s=document.createElement('span');s.className='ric';s.style.color=RCOL[k];s.innerHTML=ICON[ic]?svg(ic):'✦';d.append(s)}
- const n=document.createElement('span');n.textContent=k==='skin'?SKINS[id].name:k==='up'?SHOP.find(i=>i.id===id).name:BOOSTS[id][0];d.append(n);return d}
+ if(k==='skin'||k==='star'){const p=document.createElement('canvas');p.width=p.height=96;p.getContext('2d').drawImage(skinPic(id),0,0);d.append(p)}
+ else{const ic=k==='up'?id:k==='gold'||k==='jack'?'cash':BICON[id],s=document.createElement('span');s.className='ric';s.style.color=RCOL[k];s.innerHTML=ICON[ic]?svg(ic):'✦';d.append(s)}
+ const n=document.createElement('span');n.textContent=k==='skin'?SKINS[id].name:k==='star'?'\u2605 '+SKINS[id].name:k==='up'?SHOP.find(i=>i.id===id).name:k==='gold'||k==='jack'?id+' gold':BOOSTS[id][0];d.append(n);return d}
 // prize celebration, bigger with rarity: common sparks; rare adds a ring, gold glow and chime; legendary adds confetti, light rays, a shake and the fanfare
-const CEL={boost:{n:14,d:70,c:['#ff9a3a','#ffd27a'],rings:0},up:{n:30,d:130,c:['#d9a441','#fff0b0','#ffd27a'],rings:1},skin:{n:64,d:230,c:['#a98bff','#e0c8ff','#ffd27a','#ff8ad8'],rings:2,rays:1}};
-function celebrate(k,tile){const ch=$('#chest'),sp=CEL[k];if(!sp)return;ch.classList.add('cel-'+k);
- if(k==='up')sfx('lvl');else if(k==='skin')sfx('win');
+const CEL={boost:{n:14,d:70,c:['#ff9a3a','#ffd27a'],rings:0},up:{n:30,d:130,c:['#d9a441','#fff0b0','#ffd27a'],rings:1},star:{n:44,d:170,c:['#4fc3ff','#bfefff','#ffd27a'],rings:2},skin:{n:64,d:230,c:['#a98bff','#e0c8ff','#ffd27a','#ff8ad8'],rings:2,rays:1}};
+function celebrate(k0,tile){const k={gold:'boost',jack:'skin'}[k0]||k0,ch=$('#chest'),sp=CEL[k];if(!sp)return;ch.classList.add('cel-'+k);
+ if(k==='up'||k==='star')sfx('lvl');else if(k==='skin')sfx('win');
  if(RM)return;// reduced motion: the glow and sound only
  const cr=ch.getBoundingClientRect(),tr=tile.getBoundingClientRect(),L=document.createElement('div');L.className='cel';L.style.left=(tr.left-cr.left+tr.width/2)+'px';L.style.top=(tr.top-cr.top+tr.height/2)+'px';
  if(sp.rays)L.insertAdjacentHTML('beforeend','<i class="rays"></i>');
@@ -1252,8 +1264,8 @@ function celebrate(k,tile){const ch=$('#chest'),sp=CEL[k];if(!sp)return;ch.class
 function spinChest(){
  const ch=$('#chest');if(!chestRes||spinning||ch.classList.contains('open'))return;
  spinning=true;ch.classList.add('spin');delete ch.dataset.k;$('#chR').innerHTML='';
- const o=CHEST_ODDS[chestRes.full?'full':'half'],skins=Object.keys(SKINS).filter(k=>SKINS[k].chest),N=44,WI=38,STEP=96,st=$('#rstrip');
- const rand=()=>{const r=Math.random(),k=r<o.skin?'skin':r<o.skin+o.up?'up':'boost';return[k,k==='skin'?pickR(skins):k==='up'?pickR(SHOP).id:pickR(Object.keys(BOOSTS))]};
+ const o=CHEST_ODDS[chestRes.full?'full':'half'],skins=Object.keys(SKINS).filter(k=>k!=='default'),N=44,WI=38,STEP=96,st=$('#rstrip');
+ const rand=()=>{let k=chestTier(o);if(k==='boost'&&Math.random()<.5)k='gold';return[k,k==='skin'?pickR(skins):k==='star'?pickR(Object.keys(SKINS)):k==='up'?pickR(SHOP).id:k==='gold'?Math.round((150+Math.random()*250)/10)*10:pickR(Object.keys(BOOSTS))]};
  st.innerHTML='';st.style.transform='';for(let i=0;i<N;i++)st.append(i===WI?prizeTile(chestRes.k,chestRes.id):prizeTile(...rand()));
  const cw=$('#rwin').clientWidth,end=WI*STEP+45+(Math.random()-.5)*60-cw/2,dur=RM?.6:4.2,t0=performance.now();let last=-1;
  const f=now=>{const t=Math.min(1,(now-t0)/1000/dur),x=end*(1-Math.pow(1-t,4)),i=Math.floor((x+cw/2)/STEP);st.style.transform=`translateX(${-x}px)`;if(i!==last){last=i;sfx('tick',25)}
