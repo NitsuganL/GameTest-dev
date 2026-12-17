@@ -397,7 +397,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=39;const GAME_LABEL='0.7.4';
+const GAME_VER=40;const GAME_LABEL='0.7.5';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -516,6 +516,10 @@ const SHOP=[
  {id:'spd',name:'Move speed',d:'+5% move speed',max:5,base:60},
  {id:'armor',name:'Armor',d:'Take 4% less damage and 1 less damage from every hit',max:5,base:110},
  {id:'revive',name:'Extra life',d:'Revive once per run at 50% HP',max:1,base:400},
+ {id:'regen',name:'Regeneration',d:'Heal 0.15 HP per second',max:5,base:90},
+ {id:'magnet',name:'Pickup range',d:'+10% pickup range',max:5,base:60},
+ {id:'crit',name:'Critical hit',d:'4% chance for a hit to deal double damage',max:5,base:120},
+ {id:'pudur',name:'Power-up duration',d:'Timed power-up drops last 20% longer',max:3,base:150},
  {id:'multi',name:'Extra projectile',d:'Every weapon fires 1 more projectile, like the Add projectile power (stacks with it)',max:2,base:500},
  {id:'luck',name:'Rerolls',d:'+1 reroll per run. Level 3 adds a 4th choice',max:3,base:150},
  {id:'greed',name:'Gold gain',d:'+20% gold from pickups',max:5,base:100},
@@ -565,7 +569,7 @@ ICON.smite='<path d="M20 2v24 M13 2l3 18 M27 2l-3 18"/><ellipse cx="20" cy="32" 
 ICON.beam='<circle cx="9" cy="31" r="5"/><path d="M13 27L36 4 M9 20V15 M18 31h5 M3 25l-2 2"/>';
 ICON.ward='<path d="M20 4l13 5v10c0 8-6 14-13 17C13 33 7 27 7 19V9z"/><path d="M20 12v13 M14.5 19.5L20 25l5.5-5.5"/>';// Damage reduction: shield with a down arrowICON.dr=ICON.ward;
 // icons for the level-up upgrades split out of the old combined ones: regeneration (heart), area, experience (soul gem)
-ICON.regen=ICON.heal;ICON.reach=ICON.area;
+ICON.regen=ICON.heal;ICON.crit='<path d="M20 3l3.5 11L34 10l-7 9 9 4-11 2 3 11-8-7-8 7 3-11-11-2 9-4-7-9 10.5 4z"/>';ICON.pudur='<circle cx="20" cy="23" r="13"/><path d="M20 23v-7 M20 23l6 4 M16 4h8 M20 4v6 M31 9l3 3"/>';ICON.reach=ICON.area;
 ICON.wisdom='<path d="M20 4l11 16-11 16L9 20z M9 20h22 M20 4l-4 16 4 16 4-16z"/>';ICON.xpg='<path d="M15 8l8 12-8 12-8-12z M7 20h16"/><path d="M32 33V9 M26 15l6-6 6 6"/>';// XP gain: gem with an up arrow
 ICON.sword='<path d="M35 5l-3 11-13 13-5-5 13-13z M10 21l9 9 M14 26l-8 8"/><path d="M24 8c2 2 2 4 0 6 M31 15c2 2 2 4 0 6" stroke-width="1.6"/>';
 ICON.cleave='<path d="M30 6l4 4-5 3-12 12-4-4 12-12z M11 19l10 10 M13 27l-6 6"/><path d="M6 16A15 15 0 0116 5 M34 24a15 15 0 01-10 11" stroke-dasharray="3 3"/>';// Soul cleaver: greatsword with a dashed spin path
@@ -740,8 +744,8 @@ function musStop(fade=.6){if(!musSrc)return;const s=musSrc,g=musG;musSrc=musG=nu
 let R=null,S=null,state='menu',last=0,keys={};
 const joy={on:0,x0:0,y0:0,dx:0,dy:0,id:null};
 function calc(){const p=k=>R.p[k]||0;
- S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen'),
-  dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi')+U('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed')};
+ S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen')+.15*U('regen'),
+  dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet'))*(1+.1*U('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi')+U('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed'),crit:.04*U('crit')};
  const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3];
  {const sb=SKIN_BUFF[save.skin];if(sb)sb[1](S)}// the equipped skin's buff
  const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
@@ -791,8 +795,8 @@ function beamLine(ox,oy,a,len,hw,d,main,linger){// holy beam: damage every enemy
  for(let i=0;i<(main?6:2)&&R.fx.length<FXMAX;i++){const t=Math.random()*len,s=20+Math.random()*40,q=Math.random()<.5?1:-1;// light motes drifting off the beam
   R.fx.push({k:'sp',x:ox+cx*t,y:oy+cy*t,vx:-cy*s*q,vy:cx*s*q,life:.45,L:.45,col:'#fff1a8'})}}
 const kfmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(Math.round(n));
-function dmg(e,amt,dot){if(e.dead)return;const v=amt*S.dmg;logDmg(Math.min(v,Math.max(0,e.hp)));e.hp-=v;e.flash=.08;// dot: damage-over-time tick, never knocks back
- if(R.nn<60&&R.fx.length<FXMAX){R.nn++;R.fx.push({k:'num',x:e.x+(Math.random()-.5)*10,y:e.y-e.r-4,v:Math.round(v),life:.6,L:.6})}if(e.hp<=0){kill(e);return}// at most 60 damage numbers at once: text is the costliest thing to draw
+function dmg(e,amt,dot){if(e.dead)return;const cr=S.crit>0&&Math.random()<S.crit,v=amt*S.dmg*(cr?2:1);logDmg(Math.min(v,Math.max(0,e.hp)));e.hp-=v;e.flash=.08;// dot: damage-over-time tick, never knocks back
+ if(R.nn<60&&R.fx.length<FXMAX){R.nn++;R.fx.push({k:'num',x:e.x+(Math.random()-.5)*10,y:e.y-e.r-4,v:Math.round(v),c:cr,life:.6,L:.6})}if(e.hp<=0){kill(e);return}// at most 60 damage numbers at once: text is the costliest thing to draw
  const d=EN[e.type];
  if(d.boss)return;// bosses: no slow, no knockback
  if(d.elite)e.slow=Math.max(e.slow,.6);// elites: slowed on hit
@@ -815,7 +819,7 @@ function puGet(k){const u=PU[k],rr=Math.hypot(W,H)*.6/Z;toast(u.name+': '+u.txt)
  else if(k==='bomb'){const s0=SRC;SRC='bomb';// normal monsters take 60% of their max health + 100, bosses 8%; upgrades don't change it
   for(const e of R.en)if(!e.dead&&Math.hypot(e.x-R.x,e.y-R.y)<rr)dmg(e,(EN[e.type].boss?e.max*.08:e.max*.6+100)/S.dmg,1);SRC=s0;
   R.shake=Math.max(R.shake,.4);R.fx.push({k:'ring',x:R.x,y:R.y,max:rr*.8,life:.5,L:.5,col:u.col})}
- else{R.pu[k]=u.t;calc()}}
+ else{R.pu[k]=u.t*(1+.2*U('pudur'));calc()}}
 // power-up picture, used on the ground and in the timer pills: a dark disc with a coloured rim and the power-up's sign (s: scale)
 // health potion drop (remodeled in dev 0.5.14): a round-bottomed glass flask with a cork, red liquid with a shine and rising bubbles,
 // and a faint red glow so it stands out from the ground
@@ -1151,7 +1155,7 @@ let resetArm=0,resetMsg='';const RESET_GOLD=5000;// upgrades-for-skin trade: gol
 const WTAG={missiles:'Projectile',blades:'Orbit',lightning:'Chain · stun',aura:'Aura',meteor:'Area · burn',mark:'Homing · curse',sword:'Summon',beam:'Piercing beam',smite:'Single target',ice:'Area · slow',hole:'Crowd control',reap:'Melee · lifesteal',cleave:'Boomerang · pierce'};
 const wstat=k=>{const w=WP[k],d=(w.dmg||w.boom||[])[0],c=(w.cd||[])[0];return(d?`Damage ${d}`:'')+(d?' · ':'')+(c?`every ${c}s`:'always active')};
 const EFF={hp:l=>`Max HP +${10*l}%`,dmg:l=>`Damage +${6*l}%`,spd:l=>`Speed +${5*l}%`,armor:l=>`-${4*l}% and -${l} per hit`,revive:l=>l?'1 revive':'No revive',
- multi:l=>`+${l} projectile${l>1?'s':''}`,luck:l=>`${l} reroll${l===1?'':'s'}${l>=3?', 4 choices':''}`,greed:l=>`Gold +${20*l}%`,xpg:l=>`XP +${5*l}%`,cdr:l=>`Cooldowns -${Math.round((1-Math.pow(.96,l))*100)}%`,area:l=>`Area +${6*l}%`,pspd:l=>`Projectiles +${8*l}%`,horde:l=>`Spawns +${10*l}%`};
+ regen:l=>`Heal ${+(.15*l).toFixed(2)} HP/s`,magnet:l=>`Pickup +${10*l}%`,crit:l=>`Crit chance ${4*l}%`,pudur:l=>`Power-ups +${20*l}%`,multi:l=>`+${l} projectile${l>1?'s':''}`,luck:l=>`${l} reroll${l===1?'':'s'}${l>=3?', 4 choices':''}`,greed:l=>`Gold +${20*l}%`,xpg:l=>`XP +${5*l}%`,cdr:l=>`Cooldowns -${Math.round((1-Math.pow(.96,l))*100)}%`,area:l=>`Area +${6*l}%`,pspd:l=>`Projectiles +${8*l}%`,horde:l=>`Spawns +${10*l}%`};
 let upTab=null;// shop tab shown ('tU' or 'tW'); kept between visits
 function setTabs(){if(!upTab)upTab='tU';for(const[t,p]of[['tU','#pU'],['tW','#pW']]){$('#'+t).setAttribute('aria-selected',String(upTab===t));$(p).hidden=upTab!==t}}
 function renderMenu(){
@@ -2399,7 +2403,7 @@ function world(px,py){
  g.lineWidth=2;g.strokeStyle='#fff3e8';for(const s of R.shots)if(vis(s.x,s.y,10)){g.fillStyle='#e0202e';g.beginPath();g.arc(s.x,s.y,7,0,7);g.fill();g.stroke();g.fillStyle='#ffb0b0';g.beginPath();g.arc(s.x,s.y,2.8,0,7);g.fill()}// shaman bolts: red with a light outline so they stand out on the dark floor
  for(const f of R.fx){if(!vis(f.x,f.y,(f.max||0)+40))continue;g.globalAlpha=Math.max(0,f.life/f.L);
   if(f.k==='sp'){g.fillStyle=f.col;g.fillRect(f.x-2,f.y-2,4,4)}
-  else if(f.k==='num'){g.font='700 13px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#120a0e';g.strokeText(f.v,f.x,f.y);g.fillStyle='#fff3d6';g.fillText(f.v,f.x,f.y)}
+  else if(f.k==='num'){g.font=f.c?'800 17px "Alegreya Sans",sans-serif':'700 13px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#120a0e';g.strokeText(f.v,f.x,f.y);g.fillStyle=f.c?'#ffc83a':'#fff3d6';g.fillText(f.v,f.x,f.y)}
   else if(f.k==='heal'){g.font='700 14px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#0c1a10';g.strokeText('+'+f.v,f.x,f.y);g.fillStyle='#7ef58a';g.fillText('+'+f.v,f.x,f.y)}
   else{g.strokeStyle=f.col;g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,f.max*(1-f.life/f.L)+2,0,7);g.stroke()}}
  g.globalAlpha=1;
