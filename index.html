@@ -16,44 +16,145 @@
 </style>
 <style>
 /* VOICE: grim, regal, few words; an undead ruler's ledger
-   IDEA: a crypt's carved stone frame around a moonlit graveyard seen from above
-   PICTURE: the live game canvas itself, filling the frame
-   COLOUR and TYPE: crypt black #0c080a, bone #efe6d8, crimson #b8283c, gold #d9a441, soul violet #a98bff; Cinzel + Alegreya Sans
-   LAYOUT: modest title row, frame full width, menus as overlays inside the frame */
-:root{color-scheme:dark;--bg:#0c080a;--panel:#141c34;--ink:#efe6d8;--dim:#b3a9a0;--mag:#b8283c;--cy:#d9a441;--yl:#a98bff;--line:#2c3a5c;--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+   LOOK (redesign, dev 0.8.6 and 0.8.7): the crypt and the hero fill the screen; near-black ink panels with a thin bone line, like an engraved card
+   COLOUR and TYPE: ink #0d090d, bone #ece2cf, crimson = the one main action and health, gold = money and rewards only, violet = experience; Cinzel + Alegreya Sans */
+:root{color-scheme:dark;--bg:#0c080a;--panel:rgba(18,13,18,.88);--ink:#ece2cf;--dim:#b3a79a;--cy:#e5b04c;--yl:#a98bff;--c:#e5b04c;--line:rgba(236,226,207,.24);--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-h1,h2{font-family:"Cinzel",Georgia,serif}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:16px max(3vw,12px) 10px;max-width:1240px;margin:auto}
-h1{margin:0;font-size:clamp(30px,4vw,40px);line-height:1.05;color:var(--cy)}
-header p{margin:0;color:var(--dim);font-size:15px}
-.cab{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;border-radius:0;overflow:hidden;background:#070405}
+html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.cab{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#070405}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.ov{position:absolute;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:rgba(6,9,22,.88)}
-button{touch-action:manipulation}
+h1,h2,h3{margin:0;font-family:"Cinzel",Georgia,serif;font-weight:700;color:var(--ink);line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(24px,5.6vh,42px)}h3{font-size:clamp(16px,2.8vh,20px)}
+p{margin:0}
+.ov{position:absolute;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(3.4vh,var(--sat)) max(3.6vw,14px,var(--sar)) max(3.4vh,var(--sab)) max(3.6vw,14px,var(--sal));background:radial-gradient(ellipse at 72% 40%,rgba(38,16,26,.82),rgba(9,6,10,.95) 70%)}
 .ov.on{display:block}
-.wrap{max-width:920px;margin:auto}
-h2{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 8px;color:var(--cy);text-wrap:balance}
-h3{font-size:19px;margin:24px 0 10px}
-.sub{color:var(--dim);margin:0 0 16px;max-width:68ch}
-/* stone-block buttons with iron rivets; torchlight glow on hover */
-button{font:inherit;font-weight:700;min-height:44px;padding:8px 26px;border-radius:3px;border:3px solid #0b1020;color:#f3d49a;cursor:pointer;text-shadow:0 2px 0 #0b1020;
- background:radial-gradient(circle at 10px 50%,#b08a48 0 2.5px,#3a2a10 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) 50%,#b08a48 0 2.5px,#3a2a10 3px,transparent 4px),linear-gradient(#3e5178,#2a3a5c 55%,#1c2844);
- box-shadow:inset 0 3px 0 #6178a3,inset 0 -4px 0 #111a30,0 4px 0 #050811,0 6px 14px #0009;transition:box-shadow .15s,transform .1s}
-button:hover:not(:disabled){color:#ffe2a8;border-color:#7a4a1c;box-shadow:inset 0 3px 0 #8a7a78,inset 0 -4px 0 #111a30,0 4px 0 #050811,0 0 22px #ff8a2a88}
-button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 3px 0 #111a30,0 2px 0 #050811}
-button:focus-visible{outline:3px solid #ffb35a;outline-offset:3px}
-button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 2.5px,#3a2a10 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) 50%,#d9b060 0 2.5px,#3a2a10 3px,transparent 4px),linear-gradient(#a8562a,#7a3418 55%,#521e0e);box-shadow:inset 0 3px 0 #d88a52,inset 0 -4px 0 #2e1006,0 4px 0 #050811,0 0 16px #ff7a2a55}
-#menu,#skins{background:transparent}
-.mm{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(18px,4vh,40px)}
-.banner{width:min(100%,660px);text-align:center;padding:12px 20px 14px;border:3px solid #0b1020;background:linear-gradient(#2e3d62,#1a2442);box-shadow:inset 0 3px 0 #5a6e96,inset 0 -5px 0 #0d1426,0 0 0 3px #b08a4888,0 10px 30px #000c}
-.banner h2{font-size:clamp(40px,8vw,78px);letter-spacing:.08em;margin:0;color:#f3c77a;text-shadow:0 4px 0 #4a2208,0 0 28px #ff8a2a99}
-.banner p{margin:2px 0 0;color:#c9bca8;font-size:15px}
-.mmid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(24px,6vw,90px);margin:auto 0}
-.mbtns{display:flex;flex-direction:column;gap:16px}
-.mbtn{font-family:"Cinzel",Georgia,serif;font-size:22px;min-width:240px;min-height:60px}
-.skinbox{width:220px;height:260px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 8px;border-radius:0;border:3px solid #0b1020;background:radial-gradient(ellipse at 50% 55%,transparent 45%,#0a0e2266);box-shadow:inset 0 0 0 2px #3e5178,0 0 0 3px #b08a4866;color:#f3d49a;font-family:"Cinzel",Georgia,serif;font-size:15px;text-shadow:0 2px 0 #000}
-#case{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(4,6,14,.94)}#case.on{display:flex}
+.wrap{max-width:1100px;margin:auto}
+button{touch-action:manipulation;font:inherit;font-weight:700;min-height:44px;padding:8px 22px;border:1px solid var(--line);border-radius:0;background:rgba(13,9,13,.85);color:var(--ink);cursor:pointer;transition:background .12s,border-color .12s}
+button:hover:not(:disabled){border-color:var(--cy);background:#2a1a16;color:#fff3e4}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.go{font:700 clamp(17px,3vh,22px)/1.15 "Cinzel",Georgia,serif;min-height:clamp(44px,8vh,60px);color:#fff3e4;border-color:#e8808a80;background:linear-gradient(#bd2536,#86131f);outline:1px solid #ffc9b84d;outline-offset:-5px}
+button.go:hover:not(:disabled){background:linear-gradient(#d62f42,#9a1826);border-color:#ffb3a8}
+button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
+.sub{color:var(--dim)}
+.need{color:#ff9f90;font-size:15px;min-height:1.4em}
+.coins{color:var(--cy);font-weight:700;font-size:clamp(17px,3.2vh,24px);white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* level dots, turned square */
+.pips{display:flex;justify-content:center;gap:5px}.pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--c);opacity:.5}.pips i.on{background:var(--c);opacity:1}
+.pips.many{gap:3px}.pips.many i{width:6px;height:6px}
+/* framed panel with the double line */
+.fr{background:rgba(13,9,13,.88);border:1px solid var(--line);outline:1px solid rgba(236,226,207,.12);outline-offset:-6px}
+/* screen with a header row: Back, title, extras, gold on the right */
+.sc{min-height:100%;max-width:1240px;margin:auto;display:flex;flex-direction:column;gap:clamp(8px,2.6vh,24px)}
+.hd{display:flex;align-items:center;gap:8px clamp(12px,2.2vw,28px)}.hd .coins{margin-left:auto}
+.hd>button{min-height:42px;padding:6px 18px}
+.kbhint{color:var(--dim);font-size:15px}
+/* text list used as a menu: name left, state right */
+.mnav{display:flex;flex-direction:column}
+.mnav button,.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:clamp(34px,7.2vh,52px);padding:4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:700 clamp(16px,3vh,22px)/1.1 "Cinzel",Georgia,serif;color:var(--ink)}
+.mnav button:hover:not(:disabled){background:linear-gradient(90deg,rgba(229,176,76,.16),transparent);color:#fff3e4}
+.mnav button:focus-visible{outline-offset:-2px}
+.mnav button span,.srow>span{font:500 clamp(13px,2.2vh,16px)/1.2 "Alegreya Sans",sans-serif;color:var(--dim);text-align:right}.mnav button span.hot{color:var(--cy)}
+/* in-battle Pause and gear buttons with the gear menu (base rules; the look is in part 1) */
+#hudbtn{position:absolute;display:none;z-index:5}
+#bGear{font-size:22px!important;line-height:1}
+#hudmenu{position:absolute;display:flex;flex-direction:column;gap:6px;padding:8px}#hudmenu[hidden]{display:none}
+#hudmenu .row{gap:6px;flex-wrap:nowrap}#hudmenu button{min-height:40px;padding:6px 28px;font-size:15px;white-space:nowrap}#hudmenu .zb{flex:1;padding:6px 0;font-size:20px;line-height:1}
+#hudmenu .vol{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--dim)}#hudmenu .vol input{width:130px}
+/* MENU: the hero is drawn on the canvas, standing in the .hero box (feet on its lower edge) */
+.hero{pointer-events:none}
+#menu{padding:0;background:none}
+#menu .hero{position:absolute;left:50%;right:10%;top:22%;bottom:10%}
+.mL{position:relative;min-height:100%;width:62%;display:flex;flex-direction:column;padding:max(5.5vh,var(--sat)) 0 max(5vh,var(--sab)) max(6vw,calc(var(--sal) + 14px));background:linear-gradient(90deg,rgba(9,6,10,.94),rgba(9,6,10,.72) 48%,transparent)}
+.mL h1{font-size:clamp(46px,min(9.4vw,17vh),124px);line-height:1.02;text-shadow:0 4px 0 #000,0 0 40px #0008}
+.mL .go,.mL .mnav,.mL .upd{width:min(340px,42vw)}
+#bStart{margin-top:auto;min-height:clamp(46px,10vh,72px);font-size:clamp(20px,3.8vh,28px)}
+.mL .mnav{padding-top:1.4vh}
+.mT{position:absolute;right:max(3vw,16px,var(--sar));top:max(4vh,var(--sat));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 22px;max-width:46vw;font-size:clamp(15px,2.6vh,19px);text-align:right;text-shadow:0 1px 3px #000}.mT .coins{font-size:inherit}.mT span:empty{display:none}
+.mC{position:absolute;right:max(4vw,12px,var(--sar));bottom:max(4vh,var(--sab));display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 8px;border:0;background:none;text-align:right;text-shadow:0 2px 6px #000,0 0 3px #000}
+.mC:hover:not(:disabled){background:none}.mC b{font:700 clamp(17px,3.6vh,26px)/1.1 "Cinzel",Georgia,serif}.mC span{font-weight:500;font-size:clamp(13px,2.4vh,17px);color:#d8cbb8}.mC u{font-size:clamp(13px,2.4vh,17px);text-underline-offset:4px}
+.mV{position:absolute;left:max(6vw,calc(var(--sal) + 14px));bottom:1.6vh;font-size:12px;color:#94897e}
+/* app update notice: shown on the main menu when a newer version has been downloaded */
+.upd{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-top:auto;padding:8px 12px;border:1px solid var(--cy);background:rgba(13,9,13,.9);font-size:15px}.upd[hidden]{display:none}.upd button{min-height:36px;padding:4px 14px}.upd:not([hidden])~#bStart{margin-top:10px}
+/* UPGRADES and WEAPON PICK: tiles left, details right */
+.tabs{display:flex;gap:4px}.tabs button{border:0;border-bottom:3px solid transparent;background:none;padding:4px 10px;font:700 clamp(15px,2.8vh,19px) "Cinzel",Georgia,serif;color:var(--dim)}.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:#c22a3a}
+.two{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(224px,29vw,360px);gap:clamp(10px,2.4vw,34px);max-height:780px}
+.tg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(5px,1.1vh,10px);height:100%}.tg[hidden]{display:none}.tg.w{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tl{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,.9vh,8px);min-height:0;padding:5px 3px;background:var(--panel);text-align:center;font-size:clamp(12px,2.2vh,16px);line-height:1.1}
+.tl svg{width:clamp(24px,6.4vh,46px);height:clamp(24px,6.4vh,46px);color:var(--c)}
+.tl small{font-size:clamp(11px,1.9vh,14px);font-weight:500;color:var(--dim)}.tl small.pr{color:var(--cy)}.tl small.ok{color:#9fe08a}
+.tl.far svg{opacity:.42}.tl.far{color:#c4b8aa}.tl.mx,.tl.mx small{color:var(--cy)}
+.tl[aria-pressed=true]{border-color:var(--c);background:#2a1a16;outline:1px solid color-mix(in srgb,var(--c) 42%,transparent);outline-offset:-6px}.tl[aria-pressed=true]:focus-visible{outline:2px solid #ffd27a;outline-offset:-5px}
+.tl .last{position:absolute;top:0;left:0;right:0;font-size:11px;line-height:1.5;color:#1a0f04;background:var(--cy)}
+.det{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(4px,1.3vh,12px);padding:clamp(12px,2.6vh,24px) clamp(14px,1.8vw,26px)}
+.det .art{position:relative;flex:1 1 0;min-height:0;width:100%;display:grid;place-items:center;color:var(--c)}.det .bst{position:absolute;inset:0;width:100%;height:100%;opacity:.45}.det .ic svg{display:block;width:clamp(46px,13vh,100px);height:clamp(46px,13vh,100px);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 55%,transparent))}
+.det h3{font-size:clamp(18px,4vh,30px)}.det p{color:#d3c7b7;line-height:1.3}.det .tag{color:var(--c);font-weight:700;font-size:15px}.det .wst{color:var(--ink);font-weight:700}
+.det .go{width:100%;margin-top:auto}.det .art~.go{margin-top:0}
+.nx{display:flex;align-items:center;justify-content:center;gap:16px;font-size:clamp(17px,3.4vh,26px);line-height:1.15;font-weight:700}.nx.sm{font-size:clamp(15px,2.4vh,18px);gap:10px}.nx small{display:block;font-size:14px;font-weight:500;color:var(--dim)}.nx em{font-style:normal;color:#9fe08a}
+/* MAP PICK */
+.mgrid{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:clamp(12px,2.4vw,32px)}
+.mcell{display:flex;flex-direction:column;gap:8px}
+.mcard{position:relative;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 10px 14px;text-align:left}
+.mcard canvas{position:static;height:auto;aspect-ratio:2/1;object-fit:cover;touch-action:auto;margin-bottom:6px}
+.mcard .t{font:700 clamp(18px,3.6vh,28px)/1.1 "Cinzel",Georgia,serif;padding:0 6px}.mcard .d{font-weight:500;color:#d3c7b7;padding:0 6px}.mcard .lv{margin-top:auto;font-size:15px;color:var(--cy);padding:0 6px}
+.mcard .last{position:absolute;left:10px;top:10px;padding:2px 10px;font-size:13px;color:#1a0f04;background:var(--cy)}
+.fzb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;padding:8px 16px;border-color:#a8542a;color:#ffb070;text-align:left}.fzb b{font:700 17px "Cinzel",Georgia,serif}.fzb span{font-size:15px;font-weight:500;color:#e8c8b0}.fzb:hover:not(:disabled){border-color:#ff9a3a;background:#43211a}.fzb:disabled{border-color:var(--line);color:var(--dim)}.fzb:disabled span{color:inherit}
+/* SKINS */
+#skins{background:linear-gradient(rgba(9,6,10,.55),transparent 22%)}
+.sk{position:relative;min-height:100%;max-width:1240px;margin:auto;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(220px,27vw,330px);gap:clamp(6px,1.8vh,16px) 0}
+.sk .hd{grid-column:1/-1;text-shadow:0 2px 5px #000}
+.sk .hero{grid-area:2/1/3/3}.sk .det{grid-area:2/2;align-self:center;align-items:stretch;text-align:left}
+.sk .bf{font-size:clamp(15px,3vh,21px);font-weight:700;color:var(--ink)}.sk .sd{font-size:clamp(13px,2.3vh,16px)}
+.sk .ms{display:flex;align-items:center;gap:12px;color:var(--dim)}.sk #sbuy:empty{display:none}#sbuy{color:#9fe08a}
+#ssel{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,.7vw,9px)}
+.skt{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:0;padding:3px 2px 7px;font-size:clamp(11px,1.9vh,14px);line-height:1.1}
+.skt canvas{position:static;width:auto;height:clamp(44px,11.6vh,84px);aspect-ratio:1;touch-action:auto}
+.skt .sn{flex:1;display:grid;place-items:center}.skt small{font-size:clamp(11px,1.8vh,13px);color:var(--cy)}.skt small.ok{color:#9fe08a}.skt .sst{color:#8fd6ff;font-size:11px;letter-spacing:1px}
+.skt.lk{color:var(--dim)}.skt.lk canvas{filter:brightness(.42) saturate(.55)}
+.skt.pv{border-color:var(--cy);background:#2a1a16;outline:1px solid #e5b04c66;outline-offset:-5px}.skt.pv:focus-visible{outline:2px solid #ffd27a;outline-offset:-4px}.skt.pv.lk canvas{filter:none}
+/* SETTINGS (from the menu, or from the pause screen: then .run hides the save and app parts) */
+.s2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(24px,5vw,80px);align-items:start}
+.s2 h3{color:var(--cy);margin:0 0 6px}.s2 h3:not(:first-child){margin-top:clamp(14px,3vh,26px)}
+.srow{min-height:48px;font-size:18px;cursor:default}.s2 .mnav button{min-height:48px;font-size:18px}.s2 .mnav button span{font-size:17px}
+.vol input{width:min(190px,45%);accent-color:var(--cy);cursor:pointer}
+.pori>div{display:flex;gap:6px}.pori button{min-height:38px;padding:4px 14px;font-size:15px}.pori button[aria-pressed=true]{border-color:var(--cy);background:#2a1a16;color:#ffe2a6}
+.pbg{font:500 16px/1.25 "Alegreya Sans",sans-serif;cursor:pointer}.pbg input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--cy);cursor:pointer}
+.onote{margin-top:6px;font-size:14px;color:#e8c98a}.how{color:#d3c7b7;display:grid;gap:4px}.s2 .row{margin-top:4px}
+.credit{margin-top:18px;font-size:13px;color:var(--dim)}.credit a{color:inherit}
+#bDev[aria-pressed=true]{color:#fff3d6;background:#7a2a1a;border-color:var(--cy)}
+#sets.run .app{display:none}
+/* PAUSE and RESULTS */
+#pause,#over,#vchoice{background:radial-gradient(ellipse at 50% 45%,rgba(10,6,12,.86),rgba(10,6,12,.96))}
+.pz{min-height:100%;max-width:1180px;margin:auto;display:grid;grid-template-columns:clamp(210px,26vw,320px) minmax(0,1fr);gap:20px clamp(22px,5vw,64px);align-items:center}
+.pzl{position:sticky;top:0;align-self:center}.pzl h2{font-size:clamp(28px,7vh,50px);margin-bottom:clamp(8px,2.6vh,22px)}.pzl .go{width:100%}.pzl .mnav{margin-top:6px}.pzl .kbhint{margin-top:10px}
+#bQuit.armed{color:#ffe1da;background:#7c1c22}#bQuit.armed span{color:#ffd0c4}
+.dbgnote{display:inline-block;margin-top:10px;padding:3px 12px;background:#3a0e14;border:1px solid #c83848;color:#ffb0b8;font-size:14px;font-weight:700}.dbgnote[hidden]{display:none}
+.stats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;padding-bottom:clamp(6px,1.8vh,16px);border-bottom:1px solid var(--line)}
+.stats b{display:block;font:700 clamp(18px,4vh,29px)/1.15 "Cinzel",Georgia,serif;white-space:nowrap}.stats span{color:var(--dim);font-size:15px}.stats .au{color:var(--cy)}
+.newbest{display:block;font:700 13px/1.3 "Alegreya Sans",sans-serif!important;color:var(--cy)!important}
+.drank{list-style:none;margin:clamp(4px,1.4vh,14px) 0;padding:0}
+.drank li{display:grid;grid-template-columns:28px minmax(88px,160px) 78px minmax(20px,1fr) 104px;gap:clamp(8px,1.2vw,14px);align-items:center;padding:clamp(1px,.75vh,7px) 0;font-weight:700}
+.drank svg{display:block;width:clamp(20px,3.6vh,27px);height:clamp(20px,3.6vh,27px);color:var(--c)}.drank .pips{justify-content:flex-start}.drank .rv{color:var(--dim);font-weight:500;text-align:right;white-space:nowrap}
+.rbar{height:8px;background:rgba(236,226,207,.09)}.rbar b{display:block;height:100%;background:var(--c)}
+.pw{display:flex;flex-wrap:wrap;gap:6px 24px;padding-top:clamp(6px,1.6vh,14px);border-top:1px solid var(--line)}.pw>span{display:flex;align-items:center;gap:8px;font-size:16px}.pw svg{width:22px;height:22px;color:var(--c)}
+.pfold{margin-top:14px}.pfold summary{cursor:pointer;color:var(--dim);font-weight:700;min-height:34px;padding:6px 0}
+.wups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.wupc{padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--c)}
+.wupc .wh{display:flex;align-items:center;gap:8px;font-weight:700}.wupc .wh svg{width:22px;height:22px;flex:none;color:var(--c)}.wupc .wh small{margin-left:auto;color:var(--dim);font-size:13px}.wupc .mx{color:var(--cy)}
+.wupc ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:14px;line-height:1.3;color:#d8cfc2}.wupc li{display:grid;grid-template-columns:44px 1fr;gap:6px}.wupc li b{color:var(--c);font-size:13px}
+/* ten minutes survived: two tarot cards */
+#vchoice .wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2.4vh,20px)}#vchoice h2,#vcS{text-align:center}
+/* results: the chest is the main thing on screen while it still holds a prize */
+.ro{min-height:100%;max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:20px clamp(22px,4.5vw,60px);align-items:center;align-content:center}
+.rl{display:flex;flex-direction:column;gap:clamp(8px,2.4vh,22px)}.rl h2{font-size:clamp(26px,7vh,50px);margin-bottom:6px}.rl #oS{color:#d3c7b7}.rB{display:flex;gap:10px}.rB button{flex:1;min-height:clamp(44px,8vh,60px)}
+.rr{display:flex;flex-direction:column;gap:clamp(8px,2.2vh,20px)}
+.chip{display:inline-flex;align-items:center;gap:6px;margin:0 14px 4px 0;font-size:15px}.chip svg{width:20px;height:20px}
+.rD .drank li{grid-template-columns:26px minmax(84px,150px) 74px minmax(16px,1fr) 100px}
+.chest{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.8vh,16px);padding:clamp(10px,3vh,28px) 18px;text-align:center;background:radial-gradient(ellipse at 50% 35%,rgba(229,176,76,.2),transparent 62%),rgba(13,9,13,.9);border:1px solid #e5b04c99;outline:1px solid #e5b04c44;outline-offset:-6px}
+.chest[hidden]{display:none}
+.chest>svg{width:clamp(96px,27vh,200px);height:auto;aspect-ratio:4/3;flex:none;overflow:visible;filter:drop-shadow(0 0 18px #ffb34766);transition:width .3s}.chest.spin>svg,.chest.open>svg{width:clamp(48px,10vh,84px)}
+#bChest{width:min(100%,360px);font-size:clamp(16px,2.9vh,20px)}
 .cwin{position:relative;width:min(760px,94vw);height:152px;overflow:hidden;border:2px solid #3e5178;background:#0a0e1f;box-shadow:inset 0 0 30px #000}
 .cwin::before,.cwin::after{content:'';position:absolute;top:0;bottom:0;width:16%;z-index:2;pointer-events:none;background:linear-gradient(90deg,#0a0e1f,transparent)}.cwin::after{right:0;transform:scaleX(-1)}
 .cmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#f3d49a;box-shadow:0 0 10px #f3d49a;z-index:3}
@@ -66,7 +167,7 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 .ric{display:grid;place-items:center;flex:1;width:100%}.ric svg{width:44px;height:44px}
 .chest.spin svg,.chest.open svg{animation:none}
 /* chest prize celebrations, one step bigger per rarity */
-.chest{position:relative}.cel{position:absolute;width:0;height:0;pointer-events:none;z-index:5}
+.cel{position:absolute;width:0;height:0;pointer-events:none;z-index:5}
 .cel .pt{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;animation:celPt 1.2s cubic-bezier(.2,.7,.3,1) both}
 @keyframes celPt{0%{transform:translate(0,0) rotate(0);opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 40px)) rotate(var(--rot));opacity:0}}
 .cel .ring{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:3px solid #ffd27a;animation:celRing .9s ease-out both}
@@ -80,54 +181,10 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 .chest.cel-skin #chR b{background:linear-gradient(90deg,#e0c8ff,#ffd27a,#ff8ad8,#e0c8ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:celShine 2.5s linear infinite}
 @keyframes celPop{50%{transform:scale(1.12)}}
 @keyframes celShake{20%{translate:-5px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}}
-@keyframes celGlowUp{0%{box-shadow:inset 0 3px 0 #5a6e96,inset 0 -5px 0 #0d1426,0 0 0 3px #ffd27a,0 0 40px #d9a441}100%{box-shadow:inset 0 3px 0 #5a6e96,inset 0 -5px 0 #0d1426,0 0 0 3px #b08a4866}}
-@keyframes celGlowSkin{0%{box-shadow:inset 0 3px 0 #5a6e96,inset 0 -5px 0 #0d1426,0 0 0 3px #c9a0ff,0 0 70px #a98bff}100%{box-shadow:inset 0 3px 0 #5a6e96,inset 0 -5px 0 #0d1426,0 0 0 3px #b08a4866}}
+@keyframes celGlowUp{0%{box-shadow:0 0 0 3px #ffd27a,0 0 40px #d9a441}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes celGlowSkin{0%{box-shadow:0 0 0 3px #c9a0ff,0 0 70px #a98bff}100%{box-shadow:0 0 0 0 transparent}}
 @keyframes celShine{to{background-position:-300% 0}}
 @media(prefers-reduced-motion:reduce){.chest[class*=cel-],.chest[class*=cel-] .ctile.win,.chest.cel-skin #chR b{animation:none}}
-#caseRes{min-height:1.4em;margin:0;color:#f3d49a;font:22px "Cinzel",Georgia,serif;text-align:center;text-shadow:0 2px 0 #000}
-.mfoot{text-align:center;color:#c9bca8;font-size:14px;margin:0;text-shadow:0 1px 2px #000}
-/* app update notice (Android app only): shown on the main menu when a newer version has been downloaded */
-.upd{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px auto 0;padding:6px 14px;border:1px solid #d9a441;border-radius:8px;background:rgba(20,16,30,.85);color:#f1e4c8;font-size:15px}.upd[hidden]{display:none}.upd button{min-height:36px;padding:4px 16px;font-size:14px}
-.mfoot .credit{display:block;margin-top:4px;font-size:11px;opacity:.7}.mfoot .credit a{color:inherit}
-.skinbox small{display:block;font:600 12px "Alegreya Sans",sans-serif;color:#c9b88a;letter-spacing:.04em}
-/* gold and best score as a badge under the title */
-.mstat{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:calc(-1*clamp(8px,2vh,24px)) 0 0;padding:6px 20px;border:2px solid #b08a4877;border-radius:999px;background:#0b1020d9;color:#e6dac4;font-size:16px;text-shadow:0 1px 2px #000}
-.mstat span:empty{display:none}
-/* quiet text buttons: How to play, Debug */
-.linkbtn,.devtog{min-height:32px;padding:4px 8px;background:none;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
-.linkbtn{font:600 14px "Alegreya Sans",sans-serif;color:#c9bca8;text-shadow:0 1px 2px #000}
-.linkbtn:hover:not(:disabled),.devtog:hover:not(:disabled){color:#f3d49a;border:0;box-shadow:none}
-#howTxt{display:block;margin-top:2px}
-#howTxt[hidden]{display:none}
-/* skin collection: picture tiles; locked ones are silhouettes */
-.snote{margin:calc(-1*clamp(8px,2vh,24px)) 0 0;color:#c9bca8;font-size:14px;text-align:center;text-shadow:0 1px 2px #000}
-.sgrid{display:grid;grid-template-columns:repeat(4,104px);gap:10px}
-.stile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:118px;padding:6px 4px 8px;border-radius:4px;border:2px solid #0b1020;background:linear-gradient(#26345a,#141c34);box-shadow:inset 0 0 0 1px #3e5178;color:#efe6d8;font:600 12px/1.15 "Cinzel",Georgia,serif;text-align:center}
-.stile canvas{position:static;width:72px;height:72px}
-.stile.lk canvas{filter:brightness(0) drop-shadow(0 0 1.5px #9a8ac0)}
-.stile.lk .sn{color:#9a92a6}
-.sgh{grid-column:1/-1;margin:4px 0 -4px;font:700 13px/1.2 "Cinzel",Georgia,serif;color:#f3d49a;letter-spacing:.06em;text-align:left;text-shadow:0 1px 2px #000}
-.sgh:first-child{margin-top:0}
-#ssel{padding-top:10px}
-/* 4 columns: "Free" and "Buy with gold" share one row (Dark Lord + the three priced skins); 3 columns: each group on its own rows */
-@media (min-width:561px){.sgh.g0{grid-column:1;grid-row:1}.sgh.g1{grid-column:2/5;grid-row:1}.sgh.g0+.stile{grid-column:1;grid-row:2}}
-.stile .sprice{position:absolute;top:5px;right:5px;padding:0 6px;border-radius:999px;background:#0b1020cc;border:1px solid #d9a441;color:#ffd98a;font:700 11px/1.5 "Alegreya Sans",sans-serif}
-.stile .sst{display:block;font:700 12px/1 sans-serif;color:#4fc3ff;letter-spacing:1px;text-shadow:0 0 6px #4fc3ff88}
-.stile .sbf{display:block;font:600 10px/1.2 "Alegreya Sans",sans-serif;color:#ffd98a}.stile.lk .sbf{color:#c9b88a}
-.stile .spin{display:block;margin-top:1px;font:600 9px/1.2 "Alegreya Sans",sans-serif;color:#a99fc0;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.sbuy{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;min-height:44px;margin:6px 0;color:#e6dac4;font-size:15px;text-align:center}
-.sbuy:empty{visibility:hidden}
-.stile .lock{position:absolute;top:6px;right:6px;width:15px;height:15px;color:#c9b88a}
-.stile.pv{border-color:#a98bff}
-.stile[aria-pressed=true]{border-color:#d9a441;box-shadow:inset 0 0 0 1px #d9a441,0 0 14px #d9a44188}
-.stile .eq{position:absolute;top:5px;left:50%;transform:translateX(-50%);padding:0 7px;border-radius:999px;background:#d9a441;color:#1a0f04;font:700 10px/1.6 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:none}
-#skins .back{position:sticky;bottom:6px;z-index:3}
-@media (max-width:560px){.sgrid{grid-template-columns:repeat(3,96px)}}
-.chest{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:0 0 20px;padding:14px 18px;border:3px solid #0b1020;background:linear-gradient(#2e3d62,#1a2442);box-shadow:inset 0 3px 0 #5a6e96,inset 0 -5px 0 #0d1426,0 0 0 3px #b08a4866}
-.chest[hidden]{display:none}
-.devtog{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:2;font:500 12px "Alegreya Sans",sans-serif;color:#8a8296;text-shadow:none;opacity:.7}
-.devtog[aria-pressed=true]{opacity:1;color:#fff3d6;background:#7a2a1a;text-decoration:none;box-shadow:0 0 0 2px #d9a441}
-.chest svg{width:96px;height:72px;flex:none;overflow:visible}
 .chest .lid{transition:transform .5s;transform-origin:6px 22px}
 .chest.open .lid{transform:rotate(-30deg) translateY(-3px)}
 .chest.open svg{filter:drop-shadow(0 0 14px #ffb347)}
@@ -139,187 +196,51 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 #chR small{text-transform:uppercase;letter-spacing:.14em;font-size:13px;font-weight:700}
 #chR b{font:700 22px "Cinzel",Georgia,serif;color:var(--ink)}#chR span{color:var(--dim)}
 .chest[data-k=boost] small,.chest[data-k=gold] small{color:#ff9a3a}.chest[data-k=star] small{color:#4fc3ff}.chest[data-k=jack] small{color:#c9a0ff}.chest[data-k=star].open svg{filter:drop-shadow(0 0 16px #4fc3ff)}.chest[data-k=jack].open svg{filter:drop-shadow(0 0 18px #a98bff)}.chest.cel-star .ctile.win{animation:celPop .45s ease-out 2}.chest[data-k=star] .cel .ring{border-color:#4fc3ff}.chest[data-k=up] small{color:#d9a441}.chest[data-k=skin] small{color:#c9a0ff}
-button:disabled{opacity:.4;cursor:not-allowed}
-button.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}button.locked small{display:block;font-size:13px;font-weight:500;color:var(--dim)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.coins{color:var(--cy);font-weight:700;font-size:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
-.item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
-.item small{color:var(--dim);font-size:14px}
-.pips{display:flex;gap:4px}.pips i{width:18px;height:6px;border-radius:2px;background:var(--line)}.pips i.f{background:var(--yl)}
-.item button{margin-top:auto}
-.wsel button[aria-pressed=true]{background:var(--cy);color:#05030b}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:18px 0}
-.card{text-align:left;border-color:var(--line);background:var(--panel);color:var(--ink);padding:16px;display:flex;flex-direction:column;gap:6px;min-height:170px}
-.card:hover:not(:disabled),.card:focus-visible{border-color:var(--cy);background:#1e2a4a}
-.card .t{font-size:18px;color:var(--ink)}.card .lv{font-size:14px;color:var(--yl)}.card .d{font-weight:400;color:var(--dim);font-size:15px}
-.card svg{width:40px;height:40px}
-.item .row{gap:8px;flex-wrap:nowrap}.item svg{width:28px;height:28px;flex:none;color:var(--cy)}
-.chip{display:inline-flex;align-items:center;gap:6px;margin:0 14px 8px 0;color:var(--ink)}.chip svg{width:24px;height:24px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0 20px}
-.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.stats b{display:block;font-size:28px;color:var(--yl)}.stats span{color:var(--dim);font-size:14px}
-#hudbtn{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:none;gap:8px;z-index:5}
-#hudbtn .zb{min-width:44px;padding:8px 0;font-size:22px;line-height:1}
-/* in-run controls: Pause and a settings gear; the rest live in a small panel above them */
-#hudbtn>button{min-height:40px;padding:6px 14px;font-size:15px}
-#bGear{min-width:44px;padding:4px 0!important;font-size:22px!important;line-height:1}
-#hudmenu{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid #0b1020;border-radius:6px;background:#0f1630f2;box-shadow:0 8px 24px #000b}
-#hudmenu[hidden]{display:none}
-#hudmenu .row{gap:6px;flex-wrap:nowrap}#hudmenu .zb{flex:1}
-#hudmenu button{min-height:40px;padding:6px 28px;font-size:15px;white-space:nowrap}#hudmenu .zb{padding:6px 0}
-/* level-up, pause and game over sit centred so nothing from the HUD peeks out beside them */
-/* shop: sticky header with gold and tabs; weapon cards with type tags */
-.uhead{position:sticky;top:calc(-1*max(14px,env(safe-area-inset-top)));z-index:4;margin:0 -16px 12px;padding:12px 16px 0;background:rgba(6,9,22,.97);border-bottom:1px solid var(--line)}
-.tabs{display:flex;gap:4px;margin-top:10px}
-.tabs button{min-height:40px;padding:6px 22px;border-radius:6px 6px 0 0;border-bottom:0;font-size:16px;box-shadow:none;background:#141c34;color:var(--dim)}
-.tabs button[aria-selected=true]{background:linear-gradient(#3e5178,#2a3a5c);color:#ffe2a8;box-shadow:inset 0 3px 0 #d9a441}
-.wcard{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);text-align:left;color:var(--ink);font-weight:400}
-.wcard svg{width:36px;height:36px}.wcard b{font-size:18px}
-.wcard small{color:var(--dim);font-size:14px;line-height:1.35}
-.wcard .wst{color:#c9b88a}
-.wcard>button{margin-top:auto;padding:8px 10px;font-size:15px;white-space:nowrap}
-.wcard.own{border-color:#4a6a4a}
-.tag{align-self:flex-start;padding:1px 8px;border-radius:999px;background:#0b1020;border:1px solid var(--line);color:var(--yl);font-size:12px;font-weight:700;letter-spacing:.04em}
-.owned{margin-top:auto;color:#9be7a8;font-weight:700}
-.need{color:#ff9a8a!important}
-.item .lvl{color:var(--yl);font-size:13px;font-weight:700}
-.item .eff{color:#c9b88a;font-size:14px}
-.item.max{border-color:#8a6a2a}.item.max button{opacity:1;color:#1a0f04;background:linear-gradient(#e8c060,#b08a48);box-shadow:inset 0 3px 0 #ffe2a0,inset 0 -4px 0 #6a4a10;text-shadow:none}
-.trade{margin-top:24px;padding:16px;border-radius:10px;border:1px solid var(--line);background:#10172c}
-.prog{display:grid;gap:8px;margin:0 0 14px}.prog div{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;font-size:14px;color:var(--dim)}
-.prog i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.prog i b{display:block;height:100%;background:var(--cy)}
-#mpick .cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px;width:100%}
-#mpick .mcard{display:flex;flex-direction:column;align-content:normal;padding:10px;gap:4px}#mpick .mcard .lv{margin-top:auto}
-.mcard canvas{position:static;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:4px;border:2px solid #0b1020;margin-bottom:4px;touch-action:auto}
-#mpick .card.mcard .last{left:18px;right:auto;top:18px;transform:none;width:max-content;max-width:none}
-@media (max-height:520px) and (orientation:landscape){.mcard canvas{aspect-ratio:4/1}#mpick .sub{display:none}#mpick .cards{margin:10px 0}}
-#mpick .mcell{display:flex;flex-direction:column;gap:8px}#mpick .mcard{flex:1}
-.fzb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;min-height:44px;padding:8px 14px;border-color:#a8542a;background:#2c1712;color:#ffb070;text-align:left}.fzb span{font-size:14px;color:#e8c8b0}.fzb:hover:not(:disabled),.fzb:focus-visible{border-color:#ff9a3a;background:#43211a}.fzb:disabled{border-color:var(--line);background:var(--panel);color:var(--dim)}.fzb:disabled span{color:var(--dim)}
-@media (max-width:600px){#mpick .cards{grid-template-columns:1fr}.mcard canvas{aspect-ratio:5/2}}
-#wpick .card.locked{opacity:.55;filter:grayscale(.5);cursor:default}
-:is(#wpick,#mpick) .card .last{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:0 7px;border-radius:999px;background:#d9a441;color:#1a0f04;font:700 10px/1.6 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:none;white-space:nowrap}/* same as the Skins "Equipped" tag */
-#wpick .card .linkbtn{align-self:flex-start;margin-top:auto;padding:2px 0}
-#lvl .wrap,.vcp{max-width:560px}.vcp p{margin:10px 0}.vca{justify-content:center;gap:12px;margin-top:16px}.vca button{min-height:52px;font-size:18px;padding:8px 24px}
-#pause .wrap,#over .wrap,#wpick .wrap,#mpick .wrap,#vchoice .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center}
-#lvl h2,#lvl>.wrap>.sub{text-align:center;max-width:none}
-#lvl,#pause,#over{background:rgba(6,9,22,.93)}
-.card{position:relative}
-.card .key{position:absolute;top:10px;right:10px;min-width:24px;height:24px;display:grid;place-items:center;border-radius:5px;border:1px solid var(--line);background:#0b1020;color:var(--cy);font-size:13px}
-.card .delta{font-size:14px;color:#9be7a8;font-weight:700}
-.pstat{margin:0 0 10px;color:var(--ink);font-size:17px}
-#bResume{font-size:22px;min-height:56px;padding:10px 44px}
-button.quiet{font-size:15px;min-height:42px;padding:6px 18px;opacity:.85}
-/* pause panel: stat tiles, build split into weapons and upgrades, damage ranking, quick settings */
-.ppanel{width:min(100%,860px);margin:0 auto;padding:clamp(14px,3vw,26px);border-radius:14px;border:1px solid var(--line);background:rgba(14,20,40,.92);text-align:center}
-.ppanel h2{margin:0}.ppanel h3{text-align:left;margin:16px 0 8px;font-size:15px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
-.phint{margin:2px 0 10px;color:var(--dim);font-size:14px}
-.dbgnote{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:999px;background:#3a0e14;border:1px solid #c83848;color:#ffb0b8;font-size:14px;font-weight:700}
-.dbgnote[hidden]{display:none}
-.ppanel .stats{margin:6px 0 4px;text-align:left}.stats i{display:block;height:5px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}.stats i b{height:100%;font-size:0;background:#c8303f}
-.pcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 20px}
-.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.bchip{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#0b1020;border:1px solid var(--line);text-align:left;font-size:14px;line-height:1.2}
-.bchip svg{width:24px;height:24px;flex:none}.bchip small{display:block;color:var(--dim);font-size:12px}.bchip .mx{color:#ffd27a}
-/* pause: what each weapon's picks did, one card per weapon */
-.pfold summary{cursor:pointer;list-style:none}.pfold summary::-webkit-details-marker{display:none}.pfold summary h3{display:inline}.pfold summary h3::after{content:' ▸';opacity:.6}.pfold[open] summary h3::after{content:' ▾'}
-.wups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;text-align:left}
-.wupc{padding:8px 10px;border-radius:8px;background:#0b1020;border:1px solid var(--line);border-top:3px solid var(--c)}
-.wupc .wh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}.wupc .wh svg{width:22px;height:22px;flex:none;color:var(--c)}
-.wupc .wh small{margin-left:auto;color:var(--dim);font-size:12px;font-weight:600}.wupc .wh .mx{color:#ffd27a}
-.wupc ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:13px;line-height:1.3;color:#d8cfc2}
-.wupc li{display:grid;grid-template-columns:44px 1fr;gap:6px}.wupc li b{color:var(--c);font-size:12px;white-space:nowrap}
-.drank{list-style:none;margin:0;padding:0;display:grid;gap:5px;text-align:left}
-.stats b small{font-size:14px;font-weight:600;color:var(--dim);white-space:nowrap}
-.drank li{display:grid;grid-template-columns:30px 22px minmax(90px,150px) 1fr 96px;gap:8px;align-items:center;font-size:14px}
-.drank li.sub{display:block}.drank .rk{color:var(--yl);font-weight:700}.drank svg{width:20px;height:20px}.drank .rv{color:var(--dim);white-space:nowrap;text-align:right}
-.drank .rbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.drank .rbar b{display:block;height:100%}
-.pset{justify-content:center;margin:18px 0 6px}.pset button{min-height:40px;padding:6px 18px;font-size:15px}
-.vol{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#c9bca8}.vol input{width:130px;accent-color:#d9a441;cursor:pointer}
-.pvol{justify-content:center;gap:28px;margin:4px 0 6px}
-.pori{justify-content:center;align-items:center;gap:10px;margin:8px 0 4px}.pori span{font-size:14px;color:#c9bca8}.pori button{min-height:40px;padding:6px 18px;font-size:15px}.pori button[aria-pressed=true]{border-color:#d9a441;box-shadow:0 0 0 2px #d9a441 inset;color:#ffe2a6}
-.pbg{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px auto 8px;font-size:14px;color:#c9bca8;cursor:pointer;min-height:40px}
-.pbg input{width:20px;height:20px;margin:0;accent-color:#d9a441;cursor:pointer}
-.onote{margin:2px auto 6px;max-width:440px;font-size:13px;color:#e8c98a}
-.pact{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
-.pact .quiet{background:none;box-shadow:none;border:0;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
-.pact .quiet.armed{text-decoration:none;border-radius:6px}
-button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5e1a16);box-shadow:inset 0 3px 0 #c0504a,inset 0 -4px 0 #2e0806,0 4px 0 #050811}
-#oBuild{margin:0 0 18px}
-.newbest{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--cy);color:#1a0f04;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
-.foot{max-width:1240px;margin:10px auto 24px;padding:0 max(3vw,12px);color:var(--dim);font-size:14px}
-/* Mobile landscape compact layout (short viewport heights like 360px-450px) */
+.cwin{border:1px solid var(--line);background:#0d090d}.cwin::before,.cwin::after{background:linear-gradient(90deg,#0d090d,transparent)}
+.ctile{background:linear-gradient(#1c1318,color-mix(in srgb,var(--c) 22%,#0e090d))}.cmark{background:var(--ink);box-shadow:0 0 10px var(--ink)}
+.rwin{flex:none;width:100%}#chR{align-items:center}#chR small{letter-spacing:0;text-transform:none;font-size:15px}#chPrev{flex:none}
+@media (max-height:520px){.rwin{height:104px}.rwin .cstrip{top:5px}.rwin .ctile{height:92px}.rwin .ctile canvas{width:58px;height:58px}.mV{display:none}}
+/* PHONES HELD SIDEWAYS */
 @media (max-height:520px) and (orientation:landscape){
- .ov{padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
- .mm{gap:8px;justify-content:space-between}
- .uhead{top:calc(-1*max(8px,env(safe-area-inset-top)));margin:0 -14px 10px;padding:8px 14px 0}
- .banner{padding:6px 14px;width:min(100%,540px)}
- .banner h2{font-size:clamp(26px,5.5vh,42px)}
- .banner p{font-size:13px;margin-top:0}
- .mmid{gap:clamp(16px,5vw,48px)}
- .mbtns{gap:8px}
- .mbtn{font-size:17px;min-width:185px;min-height:44px;padding:6px 18px}
- .skinbox{width:150px;height:165px;font-size:13px;padding-bottom:5px}
- .mfoot{font-size:12px;line-height:1.3}
- .mfoot .coins{font-size:15px}
- .mstat{font-size:14px;padding:3px 16px;margin:0}
- .snote{margin:0;font-size:13px}
- .sgrid{grid-template-columns:repeat(4,86px);gap:6px}
- .stile{min-height:88px;padding:4px 3px 5px;font-size:11px}
- .stile canvas{width:52px;height:52px}
- #skins .back.mbtn{min-height:40px;min-width:150px;font-size:16px}
- h2{font-size:clamp(22px,4.5vh,30px);margin-bottom:4px}
- h3{font-size:16px;margin:12px 0 6px}
- .sub{font-size:14px;margin-bottom:8px}
- .cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
- .card{min-height:112px;padding:10px 12px;gap:3px}
- .card svg{width:28px;height:28px}
- .card .t{font-size:15px}
- .card .lv{font-size:12px}
- .card .d{font-size:13px;line-height:1.3}
- .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
- .item{padding:9px;gap:4px}
- .item button{min-height:38px;padding:4px 14px;font-size:15px}
- .stats{margin:8px 0 12px;gap:8px;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
- .stats div{padding:6px 10px}
- .stats b{font-size:22px}
- .chest{padding:8px 12px;margin-bottom:10px;gap:12px}
- .chest svg{width:64px;height:48px}
- #hudbtn{gap:6px}
- #hudbtn button{min-height:38px;padding:4px 12px;font-size:14px}
- #hudbtn .zb{min-width:40px;padding:6px 0;font-size:20px}
+ .det .art{display:none}.det{justify-content:center;gap:6px;padding:10px 14px}.det p{font-size:14px}.det .go{margin-top:4px}.need{font-size:13px}
+ .hd>button{min-height:36px;padding:3px 14px}.tabs button{min-height:36px}
+ .pips{gap:4px}.tl .pips i{width:6px;height:6px}.tl .pips.many{gap:2px}.tl .pips.many i{width:4px;height:4px}
+ .mcard canvas{aspect-ratio:3.4/1}.mcard{padding:7px 7px 9px;gap:1px}.mcard .d{font-size:14px;line-height:1.2}.mcard .lv{font-size:13px}.mgrid .kbhint{display:none}.fzb{padding:4px 12px}
+ .skt{padding:1px 2px 4px}.skt .sst{display:none}
+ .drank li{font-size:14px}.pw>span{font-size:14px}.pw{gap:3px 16px}.pw svg{width:18px;height:18px}.stats span{font-size:13px}.pips i{width:7px;height:7px}
+ .rl #oS{font-size:14px;line-height:1.25}.chest>svg{width:110px}
+ .rD .drank li{grid-template-columns:22px 108px 60px minmax(16px,1fr) 80px;gap:8px}.sk .det{padding:8px 14px;gap:4px}.sk .det .go{font-size:16px;min-height:40px}
+}
+/* PHONES HELD UPRIGHT */
+@media (orientation:portrait) and (max-width:700px){
+ .mL{width:100%;padding:calc(max(12px,var(--sat)) + 34px) 18px max(18px,var(--sab));background:linear-gradient(rgba(9,6,10,.8),transparent 26%,transparent 46%,rgba(9,6,10,.94) 68%)}
+ .mL h1{font-size:min(15.5vw,11vh);text-align:center}.mL h1 br{display:none}
+ .mL .go,.mL .mnav,.mL .upd{width:100%}
+ .mT{left:18px;right:18px;top:max(12px,var(--sat));max-width:none;justify-content:space-between}
+ #menu .hero{left:8%;right:8%;top:23%;bottom:374px}
+ .mC{left:0;right:0;bottom:calc(max(18px,var(--sab)) + 1.4vh + 254px);align-items:center;text-align:center;gap:0;width:max-content;margin:auto}
+ #menu:has(.upd:not([hidden])) .mC{display:none}
+ .mV,#sCount{display:none}
+ #bStart{min-height:56px}.mnav button{min-height:46px}
+ .hd{flex-wrap:wrap}.hd h2{font-size:clamp(21px,6.4vw,28px)}.hd .tabs{order:5;width:100%}.tabs button{flex:1}
+ .two{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;max-height:none}
+ .tg,.tg.w{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(60px,104px);align-content:start;height:auto}.tl svg{width:26px;height:26px}.tl{font-size:14px}
+ .det .art{display:none}.two .det{position:sticky;bottom:0;gap:5px;padding:14px 16px;background:#0f0a0f}.det .go{margin-top:6px}
+ .mgrid{grid-template-columns:1fr;align-content:start}.mcard canvas{aspect-ratio:2.6/1}
+ .sk{grid-template:auto minmax(170px,1fr) auto auto/minmax(0,1fr)}.sk .hero{grid-area:2/1}.sk .det{grid-area:3/1;gap:5px;padding:14px 16px}#ssel{grid-template-columns:repeat(5,minmax(0,1fr))}.skt canvas{height:52px}
+ .s2{grid-template-columns:minmax(0,1fr)}
+ .pz{grid-template-columns:minmax(0,1fr);align-content:center}.pzl{position:static;align-self:auto}
+ .stats{gap:8px 14px}.drank li,.rD .drank li{grid-template-columns:24px minmax(0,1fr) 72px 84px;font-size:15px}.drank .rbar{display:none}
+ .ro{grid-template-columns:minmax(0,1fr)}.rl,.rr{display:contents}.rT{order:1;text-align:center}#oStats{order:2}.chest{order:3}.rB{order:4}.rD{order:5}
 }
 /* touch screens: hide keyboard-only hints (number keys, Esc / P) */
-@media (hover:none) and (pointer:coarse){.kbhint,.card .key{display:none}}
-/* PHONES HELD UPRIGHT (portrait): compact main menu so it fits one screen (footer links included), and upgrade/weapon
-   cards as short rows (icon left, text right) so all level-up choices are visible without scrolling */
-@media (orientation:portrait) and (max-width:600px){
- .ov{padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
- .mm{gap:clamp(8px,2vh,22px)}
- .banner{padding:8px 12px 10px}
- .banner h2{font-size:clamp(32px,10.5vw,54px)}
- .banner p{font-size:13px}
- .mstat{margin:0;font-size:15px;padding:4px 16px}
- .mmid{flex-direction:column;gap:clamp(10px,2vh,20px)}
- .mbtns{gap:clamp(8px,1.6vh,14px)}
- .mbtn{min-width:min(250px,72vw);min-height:clamp(46px,7vh,58px);font-size:clamp(18px,5.4vw,22px)}
- .skinbox{width:min(200px,56vw);height:clamp(120px,22vh,240px);font-size:13px;padding-bottom:5px}
- .mfoot{font-size:12px;line-height:1.25}
- .mfoot .linkbtn{font-size:13px;padding:4px 6px;min-height:36px}
- h2{font-size:clamp(24px,7vw,34px)}
- .sub{font-size:14px;margin-bottom:8px}
- .cards{grid-template-columns:1fr;gap:8px;margin:10px 0}
- .card{display:grid;grid-template-columns:34px 1fr;column-gap:12px;row-gap:1px;align-content:center;min-height:0;padding:10px 40px 10px 12px}
- .card>*{grid-column:2}
- .card>span:not([class]){grid-column:1;grid-row:1/span 6;align-self:center}
- .card svg{width:32px;height:32px}
- .card .t{font-size:16px}.card .lv{font-size:13px}.card .d{font-size:14px;line-height:1.3}.card .delta{font-size:13px}
- .card .last{top:6px;left:auto;right:8px;transform:none}
- .stats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:10px 0 14px}
- .stats div{padding:7px 10px}.stats b{font-size:clamp(17px,5.4vw,24px)}
- .ppanel{padding:12px}
-}/* phones: keep Resume / End run in reach at the bottom of the long pause screen */
-@media (max-height:520px),(max-width:600px){#pause .pact{position:sticky;bottom:0;z-index:2;margin:0 -12px -12px;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:rgba(14,20,40,.97);border-top:1px solid var(--line)}}
+@media (orientation:portrait) and (max-width:700px) and (max-height:720px){
+ #menu .hero{top:19%;bottom:292px}.mC{bottom:calc(max(18px,var(--sab)) + 1.4vh + 218px)}.mC span{display:none}#bStart{min-height:50px}#menu .mnav button{min-height:40px}
+ .sk{grid-template-rows:auto minmax(120px,1fr) auto auto}.sk .sd{display:none}.skt canvas{height:40px}
+}
+@media (orientation:landscape) and (max-width:700px){.tl{font-size:12px;letter-spacing:-.2px}}
+@media (hover:none) and (pointer:coarse){.kbhint{display:none}}
+@media (prefers-reduced-motion:reduce){button{transition:none}.chest>svg{transition:none}}
 /* REDESIGN part 1 (dev 0.8.6): battle buttons and the tarot level-up screen. Ink panels, bone hairlines; red = main action and health, gold = money, violet = experience */
 #hudbtn{top:calc(12px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:auto;flex-direction:column;flex-wrap:nowrap;gap:6px}
 #hudbtn>button{position:relative;width:46px;height:46px;min-width:0!important;min-height:0;padding:0!important;color:#ece2cf}
@@ -368,83 +289,67 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
   <canvas id="cv" aria-label="Game area"></canvas>
   <div id="hudbtn" class="row"><button id="bPause" aria-label="Pause" title="Pause (P)">Pause</button><button id="bGear" aria-label="Settings" aria-expanded="false" aria-controls="hudmenu">⚙</button>
    <div id="hudmenu" hidden><div class="row"><button class="zb" id="bZoomOut" aria-label="Zoom out">−</button><button class="zb" id="bZoomIn" aria-label="Zoom in">+</button></div><button id="bFs" aria-pressed="false">Fullscreen</button><button id="bDps" aria-pressed="false">DPS off</button><button id="bMute" aria-pressed="false">Sound on</button><button id="bMusic" aria-pressed="false">Music on</button><button id="bGfx" aria-pressed="false">Graphics high</button><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div></div>
-  <section class="ov on" id="menu"><div class="mm">
-    <div class="banner"><h2>Dark Lord</h2><p>Hold the dead lands against the hordes for ten minutes.</p></div>
-    <p class="mstat" role="status"><span class="coins" id="mCoins"></span><span id="mBest"></span></p>
-    <p class="upd" id="upd" role="status" hidden><span id="updTxt"></span><button class="go" id="bUpd">Restart to update</button></p>
-    <div class="mmid">
-      <div class="mbtns"><button class="go mbtn" id="bStart">Start</button><button class="mbtn" id="bUpg">Upgrades</button><button class="mbtn" id="bSkins">Skins</button><button class="mbtn" id="bSet">Settings</button></div>
-      <button class="skinbox" id="bSkinBox"></button>
+  <section class="ov on" id="menu"><div class="hero" aria-hidden="true"></div>
+    <div class="mL"><h1>Dark <br>Lord</h1>
+      <p class="upd" id="upd" role="status" hidden><span id="updTxt"></span><button id="bUpd">Restart to update</button></p>
+      <button class="go" id="bStart">Play</button>
+      <div class="mnav"><button id="bUpg">Upgrades<span id="mUp"></span></button><button id="bSkins">Skins<span id="mSk"></span></button><button id="bSet">Settings<span>Help, sound, save</span></button><button id="bInstall" hidden>Install app<span>Play offline</span></button></div>
     </div>
-    <p class="mfoot"><button class="linkbtn" id="bHow" aria-expanded="false" aria-controls="howTxt">How to play</button><button class="linkbtn" id="bExp">Export save</button><button class="linkbtn" id="bImp">Import save</button><button class="linkbtn" id="bInstall" hidden>Install app</button><button class="linkbtn" id="bDl" hidden>Download game</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="howTxt" hidden>WASD or arrow keys to move. On touch screens, drag anywhere. P or Esc pauses, M mutes, N turns the music off. Beat a map to unlock its Frenzy mode, the same run at 2x speed.</span><small class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></small></p>
-  </div><button id="bDev" class="devtog" aria-pressed="false">Debug: unlock all</button></section>
-  <section class="ov" id="upg"><div class="wrap">
-    <div class="uhead"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Upgrades</h2><span class="coins" id="uCoins" role="status"></span><button class="back">Back</button></div>
-     <div class="tabs" role="tablist" aria-label="Shop sections"><button role="tab" id="tU" aria-controls="pU">Upgrades</button><button role="tab" id="tW" aria-controls="pW">Weapons</button></div></div>
-    <div id="pU" role="tabpanel" aria-labelledby="tU"><p class="sub">Permanent upgrades that carry into every run.</p><div class="grid" id="shop"></div>
-     <div class="trade"><h3 style="margin-top:0">Trade for a skin</h3><p class="sub">Once every upgrade is maxed, pay 5000 gold and give up the whole upgrade table to open a mystery skin case. Weapon unlocks are kept.</p>
-      <div id="tradeProg"></div><div class="row" id="reset"></div><p class="sub" id="resetMsg" role="status" style="margin-top:8px"></p></div></div>
-    <div id="pW" role="tabpanel" aria-labelledby="tW" hidden><p class="sub">Unlock once, keep forever. Pick your starting weapon after you press Start.</p><div class="cards" id="wsel"></div></div>
-  </div>
-  <div id="case" role="dialog" aria-modal="true" aria-label="Opening skin case"><div class="cwin"><div class="cstrip" id="cstrip"></div><div class="cmark"></div></div><p id="caseRes" aria-live="polite"></p><button id="caseClose" hidden>Collect</button></div></section>
-  <section class="ov" id="skins"><div class="mm">
-    <div class="banner"><h2 style="font-size:clamp(32px,6vw,54px)">Skins</h2><p id="sCount"></p></div>
-    <p class="snote">Pick a skin to wear it. Each skin gives its own buff while worn; mastery stars from treasure chests make it stronger (up to 3). Every skin can be bought with gold; the "Spin or buy" ones can also be won from end-of-run chests or the mystery skin case.</p>
-    <div class="mmid">
-      <div class="sgrid" id="ssel"></div>
-      <div class="skinbox" aria-hidden="true"></div>
-    </div>
-    <div class="sbuy" id="sbuy" aria-live="polite"></div>
-    <button class="back mbtn">Back</button>
+    <p class="mT" role="status"><span class="coins" id="mCoins"></span><span id="mBest"></span><span id="mBoost"></span></p>
+    <button class="mC" id="bSkinBox"></button><span class="mV" id="mVer"></span></section>
+  <section class="ov" id="upg"><div class="sc">
+    <div class="hd"><button class="back">Back</button><h2>Upgrades</h2><div class="tabs" role="tablist" aria-label="Shop sections"><button role="tab" id="tU" aria-controls="pU">Powers</button><button role="tab" id="tW" aria-controls="pW">Weapons</button></div><span class="coins" id="uCoins" role="status"></span></div>
+    <div class="two"><div><div id="pU" class="tg" role="tabpanel" aria-labelledby="tU"></div><div id="pW" class="tg w" role="tabpanel" aria-labelledby="tW" hidden></div></div><div class="det fr" id="udet"></div></div>
   </div></section>
-  <section class="ov" id="mpick"><div class="wrap">
-    <div class="uhead"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Choose your map</h2><button class="back">Back</button></div>
-     <p class="sub" style="margin:6px 0 10px">Next you pick a weapon.<span class="kbhint"> Number keys pick a map.</span></p></div>
-    <div class="cards" id="mpk"></div>
+  <section class="ov" id="skins"><div class="sk">
+    <div class="hd"><button class="back">Back</button><h2>Skins</h2><span id="sCount"></span><span class="coins" id="sCoins" role="status"></span></div>
+    <div class="hero" aria-hidden="true"></div>
+    <div class="det fr"><div id="sdet" style="display:contents"></div><p id="sbuy" role="status"></p></div>
+    <div id="ssel"></div>
   </div></section>
-  <section class="ov" id="wpick"><div class="wrap">
-    <div class="uhead"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Choose your weapon</h2><button class="back">Back</button></div>
-     <p class="sub" style="margin:6px 0 10px">The run starts with this weapon.<span class="kbhint"> Number keys pick one.</span></p></div>
-    <div class="cards" id="wpk"></div>
+  <section class="ov" id="mpick"><div class="sc">
+    <div class="hd"><button class="back">Back</button><h2>Choose your map</h2><span class="kbhint">Number keys also work</span></div>
+    <div class="mgrid" id="mpk"></div>
+  </div></section>
+  <section class="ov" id="wpick"><div class="sc">
+    <div class="hd"><button class="back">Back</button><h2>Choose your weapon</h2><span class="kbhint">Number keys start right away</span></div>
+    <div class="two"><div id="wpk" class="tg w"></div><div class="det fr" id="wdet"></div></div>
   </div></section>
   <section class="ov" id="lvl"><div class="wrap">
     <h2 id="lvH"></h2>
     <div class="tcs" id="cards"></div><button id="bReroll"></button>
   </div></section>
-  <section class="ov" id="sets"><div class="wrap">
-    <div class="ppanel"><h2>Settings</h2>
-     <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bGfx"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
-     <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
-     <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
-     <div class="pact"><button id="bChk" hidden>Check for updates</button><p class="phint" id="chkMsg" role="status"></p><button class="go" id="bSetBack">Back</button></div></div>
+  <section class="ov" id="sets"><div class="sc">
+    <div class="hd"><button id="bSetBack">Back</button><h2>Settings</h2></div>
+    <div class="s2"><div><h3>Sound and screen</h3>
+      <div class="mnav"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button></div>
+      <label class="srow vol">Sound volume<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="srow vol">Music volume<input type="range" min="0" max="100" step="5" data-vol="musv"></label>
+      <div class="mnav"><button data-proxy="bGfx"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
+      <div class="srow pori" role="group" aria-label="Screen orientation">Screen<div><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div></div><p class="onote" hidden></p>
+      <label class="srow pbg">Keep playing when the game loses focus<input type="checkbox" id="cBg"></label></div>
+     <div><h3>How to play</h3>
+      <div class="how"><p>Survive the horde for ten minutes. Your weapons attack on their own.</p><p>Move with WASD or the arrow keys. On touch screens, drag anywhere.</p><p class="kbhint">P or Esc pauses, M mutes, N turns the music off, T shows the damage panel.</p><p>Beat a map to unlock its Frenzy mode, the same run at 2x speed.</p></div>
+      <div class="app"><h3 style="margin-top:22px">Your save</h3><div class="row"><button id="bExp">Export save</button><button id="bImp">Import save</button><input type="file" id="fImp" accept=".json,application/json" hidden></div>
+       <h3 style="margin-top:22px">The game</h3><div class="row"><button id="bChk" hidden>Check for updates</button><button id="bDl" hidden>Download game</button><button id="bDev" aria-pressed="false">Debug: unlock all</button></div><p class="sub" id="chkMsg" role="status"></p></div>
+      <p class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></p></div></div>
   </div></section>
-  <section class="ov" id="pause"><div class="wrap">
-    <div class="ppanel"><h2>Paused</h2><p class="phint kbhint">Press Esc or P to resume</p>
-     <p class="dbgnote" id="pDbg" hidden>Debug run: progress and gold are not saved</p>
-     <div class="stats" id="pStat"></div>
-     <div class="pcols"><div><h3>Weapons</h3><div class="bgrid" id="pWl"></div></div><div><h3>Upgrades</h3><div class="bgrid" id="pPl"></div></div></div>
-     <details class="pfold"><summary><h3>Weapon upgrades</h3></summary><div class="wups" id="pWup"></div></details>
-     <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bGfx"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
-     <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
-     <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
-     <label class="pbg"><input type="checkbox" id="cBg">Keep playing when the game loses focus</label>
-     <div class="pact"><button class="go" id="bResume">Resume</button><button class="quiet" id="bQuit">End run</button></div></div>
+  <section class="ov" id="pause"><div class="pz">
+    <div class="pzl"><h2>Paused</h2><button class="go" id="bResume">Resume</button><div class="mnav"><button id="bPSet">Settings</button><button id="bQuit">End run</button></div><p class="kbhint">Esc or P also resumes</p><p class="dbgnote" id="pDbg" hidden>Debug run: nothing is saved</p></div>
+    <div><div class="stats" id="pStat"></div><ol class="drank" id="pWl"></ol><div class="pw" id="pPl"></div><details class="pfold"><summary>What each weapon level added</summary><div class="wups" id="pWup"></div></details></div>
   </div></section>
   <section class="ov" id="vchoice" role="dialog" aria-modal="true" aria-labelledby="vcT"><div class="wrap">
-    <div class="ppanel vcp"><h2 id="vcT">Ten minutes survived</h2>
-     <p class="sub" id="vcS"></p>
-     <p>Claim your victory now and spin the treasure chest twice, or keep fighting in Endless mode, where a boss comes every 90 seconds. You can still claim victory later from the pause menu.</p>
-     <div class="row vca"><button class="go" id="bClaim">Claim victory &middot; spin the chest twice</button><button id="bEndless">Keep fighting</button></div></div>
+    <h2 id="vcT">Ten minutes survived</h2><p class="sub" id="vcS"></p>
+    <div class="tcs"><button class="tc new" id="bClaim" style="--c:#e5b04c"><span class="art"><span class="ic"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 9c0-4 3-6 8-6s8 2 8 6h-6V8H8v1zM2 10.500h6V13h4v-2.500h6V17H2z"/></svg></span></span><span class="t">Claim victory</span><span class="lv">Two chest spins</span><span class="d">End the run now and spin the treasure chest twice.</span></button>
+     <button class="tc" id="bEndless" style="--c:#ff5a62"><span class="art"><span class="ic"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1C5 1 2 4.500 2 9c0 2.500 1 4 3 5v4h10v-4c2-1 3-2.500 3-5 0-4.500-3-8-8-8zM6.800 11.500a2 2 0 110-4 2 2 0 010 4zm6.400 0a2 2 0 110-4 2 2 0 010 4z"/></svg></span></span><span class="t">Keep fighting</span><span class="lv">Endless mode</span><span class="d">A boss comes every 90 seconds. You can still claim victory later from the pause menu.</span></button></div>
   </div></section>
-  <section class="ov" id="over"><div class="wrap">
-    <h2 id="oT"></h2><p class="sub" id="oS"></p><div class="stats" id="oStats"></div><p id="oBuild"></p>
-    <div class="chest" id="chest" hidden>
+  <section class="ov" id="over"><div class="ro">
+    <div class="rl"><div class="rT"><h2 id="oT"></h2><p id="oS"></p></div><div class="stats" id="oStats"></div><div class="rB"><button class="go" id="bAgain">Play again</button><button id="bMenu">Return to menu</button></div></div>
+    <div class="rr"><div class="chest" id="chest" hidden>
       <svg viewBox="0 0 64 48" aria-hidden="true"><g class="lid"><path d="M6 22 Q32 2 58 22Z" fill="#7a4a24" stroke="#1a0e06" stroke-width="3"/><rect x="6" y="19" width="52" height="5" fill="#d9a441"/></g><rect x="6" y="24" width="52" height="21" fill="#5a3418" stroke="#1a0e06" stroke-width="3"/><rect x="6" y="24" width="52" height="4" fill="#d9a441"/><rect x="28" y="21" width="8" height="12" fill="#d9a441" stroke="#1a0e06" stroke-width="2"/></svg>
-      <button class="go" id="bChest">Spin the treasure chest</button>
+      <button class="go" id="bChest">Spin the chest</button>
       <div class="cwin rwin" id="rwin" aria-hidden="true"><div class="cstrip" id="rstrip"></div><div class="cmark"></div></div><p id="chR" aria-live="polite"></p><p id="chPrev"></p>
     </div>
-    <h3 style="margin-top:0">Damage dealt</h3><ol class="drank" id="oDmg"></ol>
-    <div class="row"><button class="go" id="bAgain">Play again</button><button id="bMenu">Return to menu</button></div>
+    <div class="rD"><h3>Damage dealt</h3><ol class="drank" id="oDmg"></ol><div class="pw" id="oBuild"></div></div></div>
   </div></section>
 </div>
 <script>
@@ -454,7 +359,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=48;const GAME_LABEL='0.8.6';
+const GAME_VER=49;const GAME_LABEL='0.8.7';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -476,7 +381,7 @@ if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
  // "Check for updates" button in Settings: same check on demand. When a newer version is stored it becomes "Restart to update".
  const b=document.getElementById('bChk'),msg=document.getElementById('chkMsg');b.hidden=false;
  b.onclick=async()=>{if(b.dataset.ready){location.reload();return}
-  b.disabled=true;b.textContent='Checkingâ€¦';msg.textContent='';const r=await checkUpd();b.disabled=false;
+  b.disabled=true;b.textContent='Checking…';msg.textContent='';const r=await checkUpd();b.disabled=false;
   if(r==='new'){b.dataset.ready=1;b.classList.add('go');b.textContent='Restart to update';msg.textContent='A new version has been downloaded.'}
   else{b.textContent='Check for updates';msg.textContent=r==='none'?'You have the newest version (v'+GAME_LABEL+').':r==='bad'?'The download was incomplete. Try again.':'Could not reach the update server. Check your internet connection.'}};
 }
@@ -776,7 +681,7 @@ function graveFog(L,T,Rt,Bt,t){if(GFX_LOW)return;const FW=960,FH=560;
  const n0=Math.floor(t*16/FW),ox=t*16%FW,oy=Math.sin(t*.1)*40;for(let i=Math.floor((L-ox)/FW);i<=(Rt-ox)/FW;i++)for(let j=Math.floor((T-oy)/FH);j<=(Bt-oy)/FH;j++)if(!((i+j-n0)&1))g.drawImage(FOGC,i*FW+ox,j*FH+oy,FW,FH)}// every other patch only: full cover was the graveyard's one extra drawing cost
 // push an entity of radius r out of any obstacle; enemies also slide around it toward the player
 function collide(e,r,dt){const M=200,i0=Math.floor((e.x-M)/OB),i1=Math.floor((e.x+M)/OB),j0=Math.floor((e.y-M)/OB),j1=Math.floor((e.y+M)/OB);
- for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(const p of obs(i,j)){const ax=p.rx+r,ay=p.ry+r,dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx/ax,dy/ay);
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(const p of obs(i,j)){if(p.t==='stone')continue;/* gravestones are walked over (owner's request); crypts, open graves and trees still block */const ax=p.rx+r,ay=p.ry+r,dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx/ax,dy/ay);
   if(d>=1)continue;if(d<1e-6){e.y=p.y-ay;continue}e.x=p.x+dx/d;e.y=p.y+dy/d;
   if(e.spd&&dt){const tx=-dy*ax/ay,ty=dx*ay/ax,tl=Math.hypot(tx,ty)||1,s=tx*e.dx+ty*e.dy>=0?1:-1,v=e.spd*dt*.8;e.x+=tx/tl*s*v;e.y+=ty/tl*s*v}}}
 // self-check: every weapon table has one entry per level
@@ -1416,62 +1321,54 @@ function choose(i){
 function show(id){if(previewSkin){previewSkin=null;showSkinLabel()}if(id){$('#hudmenu').hidden=true;$('#bGear').setAttribute('aria-expanded','false')}document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on','#'+o.id===id));$('#hudbtn').style.display=id?'none':'flex'}
 let buyPick=null,buyMsg='';// skin shop: the priced skin waiting for a Buy click, and the message shown after a purchase
 let previewSkin=null;// skin shown in the Skins menu while hovering or focusing a button
-function showSkinLabel(){const k=previewSkin||save.skin;
- document.querySelectorAll('.skinbox').forEach(b=>{b.textContent=SKINS[k].name+(owned(k)?'':' · Locked');if(b.id==='bSkinBox'){const s=document.createElement('small');s.textContent='Change skin';b.append(s)}});
- document.querySelectorAll('#ssel .stile').forEach(t=>t.classList.toggle('pv',t.dataset.skin===previewSkin))}
+const shownSkin=()=>previewSkin||buyPick||save.skin;// skin on show in the Skins screen: hovered, then the locked one last picked, then the worn one
+function showSkinLabel(){const s=save.skin,k=shownSkin();
+ $('#bSkinBox').innerHTML=`<b>${SKINS[s].name}</b><span>${buffTxt(s)}</span><u>Change skin</u>`;
+ document.querySelectorAll('#ssel .skt').forEach(t=>t.classList.toggle('pv',t.dataset.skin===k));
+ const o=owned(k),pr=SKINS[k].price||0,need=pr-Math.floor(save.coins);
+ $('#sdet').innerHTML=`<h3>${SKINS[k].name}</h3><p class="bf">${buffTxt(k)}</p><p class="sd">${!pr?'Yours from the start.':SPIN(k)?'Won from treasure chests, or bought with gold.':'Bought with gold.'} Stars from chests make the buff stronger.</p><div class="ms">Mastery${dots(MST(k),3)}</div>`
+  +(o?`<button disabled>${k===s?'Wearing':'Pick it to wear it'}</button>`:`<button class="go" data-sbuy="${k}" ${need>0?'disabled':''}>Buy for ${fmtN(pr)} gold</button>${need>0?`<span class="need">${fmtN(need)} gold to go</span>`:''}`);
+ $('#sbuy').textContent=k===s?buyMsg:''}
 function previewOn(e){const b=e.target.closest('[data-skin]');if(!b)return;previewSkin=b.dataset.skin;showSkinLabel()}
 function previewOff(){if(previewSkin===null)return;previewSkin=null;showSkinLabel()}
-// skin case: a strip of skin tiles scrolls past a centre marker, slowing to a stop on the skin already won
 const SKIN_COL={lich:'#9a6bff',pyro:'#ff6a2a',fallen:'#e0457a',archangel:'#ffd35a',wraith:'#8fe6ff',astral:'#6a4bd8',countess:'#e01e3c',revenant:'#2ee6e0',wanderer:'#7fd0ee'};
 function skinPic(k){const T=96,c=document.createElement('canvas');c.width=c.height=T;// g is the main canvas: borrow its corner for one draw, the next frame paints over it
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,T,T);g.setTransform(1.5,0,0,1.5,T/2,T*.64);drawSkin(0,k);g.restore();c.getContext('2d').drawImage(cv,0,0,T,T,0,0,T,T);return c}
-function openCase(win){const ks=Object.keys(SKINS).filter(k=>SKINS[k].chest),N=48,WI=42,STEP=126,pics={},st=$('#cstrip');ks.forEach(k=>pics[k]=skinPic(k));
- st.innerHTML='';st.style.transform='';for(let i=0;i<N;i++){const k=i===WI?win:pickR(ks),d=document.createElement('div'),p=document.createElement('canvas');d.className='ctile';d.style.setProperty('--c',SKIN_COL[k]||'#c9bca8');p.width=p.height=96;p.getContext('2d').drawImage(pics[k],0,0);d.append(p,SKINS[k].name);st.append(d)}
- $('#caseRes').textContent='';const cb=$('#caseClose');cb.hidden=true;$('#case').classList.add('on');
- const cw=$('#case .cwin').clientWidth,end=WI*STEP+60+(Math.random()-.5)*100-cw/2,dur=RM?.6:6.5,t0=performance.now();let last=-1;sfx('case');// lands anywhere inside the winning tile, not dead centre
- const f=now=>{const t=Math.min(1,(now-t0)/1000/dur),x=end*(1-Math.pow(1-t,4)),i=Math.floor((x+cw/2)/STEP);st.style.transform=`translateX(${-x}px)`;if(i!==last){last=i;sfx('tick',25)}
-  if(t<1)requestAnimationFrame(f);else{st.children[WI].classList.add('win');sfx('lvl');$('#caseRes').textContent='You unlocked '+SKINS[win].name+'!';cb.hidden=false;cb.focus()}};requestAnimationFrame(f)}
-let resetArm=0,resetMsg='';const RESET_GOLD=5000;// upgrades-for-skin trade: gold it costs; armed = waiting for the confirm click
 // shop helpers: weapon type tags, a one-line stat summary, and each upgrade's total effect at a level
 const WTAG={missiles:'Projectile',blades:'Orbit',lightning:'Chain · stun',aura:'Aura',meteor:'Area · burn',mark:'Homing · curse',sword:'Summon',beam:'Piercing beam',smite:'Single target',ice:'Area · slow',hole:'Crowd control',reap:'Melee · lifesteal',cleave:'Boomerang · pierce'};
 const wstat=k=>{const w=WP[k],d=(w.dmg||w.boom||[])[0],c=(w.cd||[])[0];return(d?`Damage ${d}`:'')+(d?' · ':'')+(c?`every ${c}s`:'always active')};
 const EFF={hp:l=>`Max HP +${10*l}%`,dmg:l=>`Damage +${6*l}%`,spd:l=>`Speed +${5*l}%`,armor:l=>`-${4*l}% and -${l} per hit`,revive:l=>l?'1 revive':'No revive',
  regen:l=>`Heal ${+(.15*l).toFixed(2)} HP/s`,magnet:l=>`Pickup +${10*l}%`,crit:l=>`Crit chance ${4*l}%`,pudur:l=>`Power-ups +${20*l}%`,multi:l=>`+${l} projectile${l>1?'s':''}`,luck:l=>`${l} reroll${l===1?'':'s'}${l>=3?', 4 choices':''}`,greed:l=>`Gold +${20*l}%`,xpg:l=>`XP +${5*l}%`,cdr:l=>`Cooldowns -${Math.round((1-Math.pow(.96,l))*100)}%`,area:l=>`Area +${6*l}%`,pspd:l=>`Projectiles +${8*l}%`,horde:l=>`Spawns +${10*l}%`};
 let upTab=null;// shop tab shown ('tU' or 'tW'); kept between visits
-function setTabs(){if(!upTab)upTab='tU';for(const[t,p]of[['tU','#pU'],['tW','#pW']]){$('#'+t).setAttribute('aria-selected',String(upTab===t));$(p).hidden=upTab!==t}}
+const fmtN=n=>Math.floor(n).toLocaleString('en');
+const dots=(n,m)=>`<span class="pips${m>6?' many':''}" aria-hidden="true">${'<i class="on"></i>'.repeat(Math.min(n,m))+'<i></i>'.repeat(Math.max(0,m-n))}</span>`;
+const artBox=k=>`<div class="art">${BURST}<span class="ic">${svg(k)}</span></div>`;
+const effV=s=>(s.match(/[+-]?\d.*$/)||[s])[0];// just the number part of an EFF text
+let upSel='hp',wuSel='missiles',wSel='missiles';// tile shown in detail: Powers tab, Weapons tab, weapon pick
+const tile=(k,ic,name,foot,o)=>`<button class="tl${o.c||''}" data-sel="${k}" aria-pressed="${!!o.on}" aria-label="${name}, ${o.say}"${o.col?` style="--c:${o.col}"`:''}>${o.top||''}${svg(ic)}<span>${name}</span>${foot}</button>`;
+function powDet(){const it=SHOP.find(i=>i.id===upSel)||SHOP[0],l=U(it.id),mx=l>=it.max,need=cost(it)-save.coins,ef=EFF[it.id],a=l?effV(ef(l)):'None',b=mx?'':effV(ef(l+1));
+ return`${artBox(it.id)}<h3>${it.name}</h3><p>${it.d}</p><div class="nx${(a+b).length>18?' sm':''}"><span><small>Now</small>${a}</span>${mx?'':`<span aria-hidden="true">\u2192</span><em><small>Next level</small>${b}</em>`}</div>${dots(l,it.max)}`
+  +`<button class="go" data-buy="${it.id}" ${mx||need>0?'disabled':''}>${mx?'Complete':`Buy for ${fmtN(cost(it))} gold`}</button><span class="need">${!mx&&need>0?fmtN(Math.ceil(need))+' gold to go':''}</span>`}
+const wepDet=(k,btn)=>`${artBox(k)}<h3>${WP[k].name}</h3><span class="tag">${WTAG[k]||'Weapon'}</span><p>${WP[k].d[0]}</p><p class="wst">${wstat(k)}</p>${btn}`;
+function renderShop(){
+ $('#pU').innerHTML=SHOP.map(it=>{const l=U(it.id),mx=l>=it.max,far=!mx&&cost(it)>save.coins;return tile(it.id,it.id,it.name,mx?'<small>Complete</small>':dots(l,it.max),{on:upSel===it.id,c:mx?' mx':far?' far':'',say:mx?'complete':`level ${l} of ${it.max}, ${cost(it)} gold`})}).join('');
+ $('#pW').innerHTML=Object.keys(WP).map(k=>{const own=!!save.unlock[k],p=WP[k].price;return tile(k,k,WP[k].name,own?'<small class="ok">Owned</small>':`<small class="pr">${fmtN(p)} gold</small>`,{on:wuSel===k,col:WP[k].col,c:own||p<=save.coins?'':' far',say:own?'owned':p+' gold'})}).join('');
+ // weapon pick: owned weapons first (number keys start with them), locked ones dimmed
+ const ks=Object.keys(WP);$('#wpk').innerHTML=ks.filter(k=>save.unlock[k]).concat(ks.filter(k=>!save.unlock[k])).map(k=>{const own=!!save.unlock[k];return tile(k,k,WP[k].name,`<small>${own?WTAG[k]||'Weapon':'Locked'}</small>`,{on:wSel===k,col:WP[k].col,c:own?'':' far',say:own?WTAG[k]||'weapon':'locked',top:k===save.start&&own?'<span class="last">Last used</span>':''})}).join('');
+ $('#wdet').style.setProperty('--c',WP[wSel].col);$('#wdet').innerHTML=wepDet(wSel,save.unlock[wSel]?`<button class="go" data-go="${wSel}">Start run</button>`:`<button data-toupg="1">Unlock it in Upgrades</button>`);
+ setTabs()}
+function setTabs(){if(!upTab)upTab='tU';for(const[t,p]of[['tU','#pU'],['tW','#pW']]){$('#'+t).setAttribute('aria-selected',String(upTab===t));$(p).hidden=upTab!==t}
+ const d=$('#udet'),w=upTab==='tW',own=save.unlock[wuSel],need=WP[wuSel].price-save.coins;d.style.setProperty('--c',w?WP[wuSel].col:'#e5b04c');
+ d.innerHTML=!w?powDet():wepDet(wuSel,own?'<button class="go" disabled>Owned</button><span class="need"></span>':`<button class="go" data-unl="${wuSel}" ${need>0?'disabled':''}>Unlock for ${fmtN(WP[wuSel].price)} gold</button><span class="need">${need>0?fmtN(Math.ceil(need))+' gold to go':''}</span>`)}
+function renderSkins(){const ks=Object.keys(SKINS);$('#sCount').textContent=ks.filter(owned).length+' of '+ks.length+' collected';
+ $('#ssel').innerHTML=ks.map(k=>{const o=owned(k),eq=save.skin===k,m=MST(k);return`<button class="skt${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}" aria-label="${SKINS[k].name}, ${buffTxt(k)}${m?`, ${m} of 3 mastery stars`:''}, ${eq?'wearing':o?'owned':'locked, costs '+SKINS[k].price+' gold'}"><span class="sn">${SKINS[k].name}</span>${m?`<span class="sst">${'\u2605'.repeat(m)}</span>`:''}<small${o?' class="ok"':''}>${eq?'Wearing':o?'Owned':fmtN(SKINS[k].price)}</small></button>`}).join('');
+ $('#ssel').querySelectorAll('.skt').forEach(t=>{const c=skinPic(t.dataset.skin);c.setAttribute('aria-hidden','true');t.prepend(c)})}
 function renderMenu(){
- $('#mCoins').textContent=$('#uCoins').textContent=save.coins+' gold';
-  $('#mBest').textContent=(DEBUG?'Debug mode: everything unlocked, nothing saved':save.best?'Best: '+fmt(save.best):'')+(save.boost?'  ·  Next run boost: '+BOOSTS[save.boost][0]:'');
- // weapons are chosen on the pick screen after Start; Upgrades only unlocks them
- // Weapons tab: every weapon as a card, owned or with its price (or how much gold is still missing)
- $('#wsel').innerHTML=Object.keys(WP).map(k=>{const w=WP[k],own=!!save.unlock[k],need=w.price-save.coins;
-  return`<div class="wcard${own?' own':''}"><span style="color:${w.col}">${svg(k)}</span><b>${w.name}</b><span class="tag">${WTAG[k]||'Weapon'}</span><small>${w.d[0]}</small><small class="wst">${wstat(k)}</small>${own?'<span class="owned">Owned</span>':`<button data-unl="${k}" ${need>0?'disabled':''}>${need>0?`<span class="need">Need ${need} more gold</span>`:`Unlock · ${w.price} gold`}</button>`}</div>`}).join('');
- // weapon pick: owned weapons first (number keys pick them), locked ones dimmed with a way to the shop
- {let n=0;const ks=Object.keys(WP),own=ks.filter(k=>save.unlock[k]),lock=ks.filter(k=>!save.unlock[k]);
-  $('#wpk').innerHTML=own.map(k=>{n++;return`<button class="card" data-go="${k}"${n<10?` aria-keyshortcuts="${n}"`:''}>${n<10?`<span class="key" aria-hidden="true">${n}</span>`:''}${k===save.start?'<span class="last">Last used</span>':''}<span style="color:${WP[k].col}">${svg(k)}</span><span class="t">${WP[k].name}</span><span class="tag">${WTAG[k]||'Weapon'}</span><span class="d">${WP[k].d[0]}</span><span class="lv">${wstat(k)}</span></button>`}).join('')
-   +lock.map(k=>`<div class="card locked"><span style="color:${WP[k].col}">${svg(k)}</span><span class="t">${WP[k].name}</span><span class="tag">${WTAG[k]||'Weapon'}</span><span class="d">Locked · ${WP[k].price} gold</span><button class="linkbtn" data-toupg="1">Unlock in Upgrades</button></div>`).join('')}
- setTabs();
- {const ks=Object.keys(SKINS),lock='<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z"/></svg>';
-  $('#sCount').textContent=ks.filter(owned).length+' / '+ks.length+' collected';
-  // grouped by how each skin is unlocked (owner's request): the free skin, the three bought with gold together, then the spin-only ones
-  const grp=[['Free',ks.filter(k=>!SKINS[k].price&&!SPIN(k))],['Buy with gold',ks.filter(k=>SKINS[k].price&&!SPIN(k))],['Spin or buy',ks.filter(SPIN)]];
-  $('#ssel').innerHTML=grp.filter(([,g])=>g.length).map(([t,g],i)=>`<h3 class="sgh g${i}">${t}</h3>`+g.map(k=>{const o=owned(k),eq=save.skin===k;
-   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}, ${buffTxt(k)}${MST(k)?`, ${MST(k)} of 3 mastery stars`:""}${o?'':SKINS[k].price?', locked, costs '+SKINS[k].price+' gold':', locked, spin only'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':SKINS[k].price?`<span class="sprice">${SKINS[k].price}g</span>`:lock}<span class="sn">${SKINS[k].name}</span><span class="sbf">${buffTxt(k)}</span>${MST(k)?`<span class="sst" aria-hidden="true">${"\u2605".repeat(MST(k))}${"\u2606".repeat(3-MST(k))}</span>`:""}${!o&&SPIN(k)?'<span class="spin">or win in a spin</span>':''}</button>`}).join('')).join('');
-  $('#ssel').querySelectorAll('.stile').forEach(t=>{const c=skinPic(t.dataset.skin);c.setAttribute('aria-hidden','true');t.prepend(c)})}
- previewSkin=null;showSkinLabel();
- {const k=buyPick,el=$('#sbuy');// buy bar for the priced skin last clicked
-  if(!k||owned(k)){buyPick=null;el.innerHTML=buyMsg}
-  else{const pr=SKINS[k].price,need=pr-Math.floor(save.coins);el.innerHTML=need>0?`<span>${SKINS[k].name} costs ${pr} gold. You have ${Math.floor(save.coins)}, so you need ${need} more.</span>`
-   :`<span>Buy ${SKINS[k].name} for ${pr} gold? You have ${Math.floor(save.coins)}.</span><button class="go" data-sbuy="${k}">Buy · ${pr} gold</button><button data-sbuy="">Cancel</button>`}}
- {const nLocked=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k)).length,maxed=SHOP.every(it=>U(it.id)>=it.max),rich=save.coins>=RESET_GOLD;// trade-in: asks once more before wiping the upgrade table
-  $('#reset').innerHTML=resetArm?`<button class="go" data-reset="yes">Yes, pay ${RESET_GOLD} gold and remove every upgrade</button><button data-reset="no">Cancel</button>`
-   :`<button data-reset="arm" ${!nLocked||!maxed||!rich?'disabled':''}>${!nLocked?'Every spin-only skin is already unlocked':!maxed?'Max every upgrade first':!rich?'Requires '+RESET_GOLD+' gold':'Open a mystery skin case · '+RESET_GOLD+' gold'}</button>`;
-  const nMax=SHOP.filter(it=>U(it.id)>=it.max).length,bar=(lab,v,mx,txt)=>`<div><span>${lab}</span><i><b style="width:${Math.min(100,v/mx*100)}%"></b></i><span>${txt}</span></div>`;
-  $('#tradeProg').innerHTML=nLocked?`<div class="prog">${bar('Upgrades maxed',nMax,SHOP.length,nMax+' / '+SHOP.length)}${bar('Gold',Math.min(save.coins,RESET_GOLD),RESET_GOLD,Math.min(save.coins,RESET_GOLD)+' / '+RESET_GOLD)}</div>`:'';
-  $('#resetMsg').textContent=resetMsg}
- $('#shop').innerHTML=SHOP.map(it=>{const l=U(it.id),mx=l>=it.max,need=cost(it)-save.coins,ef=EFF[it.id];
-  return`<div class="item${mx?' max':''}"><div class="row">${svg(it.id)}<b>${it.name}</b></div><small>${it.d}</small><span class="lvl">Level ${l} / ${it.max}</span><div class="pips" aria-hidden="true">${Array.from({length:it.max},(_,i)=>`<i class="${i<l?'f':''}"></i>`).join('')}</div>${ef?`<span class="eff">${mx?'Now: '+ef(l):(l?ef(l):'None yet')+' → '+ef(l+1)}</span>`:''}<button data-buy="${it.id}" ${mx||need>0?'disabled':''}>${mx?'MAX':need>0?`<span class="need">Need ${need} more gold</span>`:'Buy · '+cost(it)+' gold'}</button></div>`}).join('');
-}
+ $('#mCoins').textContent=$('#uCoins').textContent=$('#sCoins').textContent=fmtN(save.coins)+' gold';
+ $('#mBest').textContent=DEBUG?'Debug: nothing is saved':save.best?'Best '+fmt(save.best).replace(/^0(?=\d:)/,''):'';$('#mBoost').textContent=save.boost?'Next run: '+BOOSTS[save.boost][0]:'';$('#mVer').textContent=$('#gVer').textContent;
+ const n=SHOP.filter(it=>U(it.id)<it.max&&cost(it)<=save.coins).length,m=$('#mUp');m.className=n?'hot':'';m.textContent=n?n+' you can afford':SHOP.filter(it=>U(it.id)>=it.max).length+' of '+SHOP.length+' complete';
+ $('#mSk').textContent=Object.keys(SKINS).filter(owned).length+' of '+Object.keys(SKINS).length;
+ if(buyPick&&owned(buyPick))buyPick=null;previewSkin=null;renderShop();renderSkins();showSkinLabel()}
 function menu(){musStop();state='menu';R=null;renderMenu();show('#menu');$('#bStart').focus()}
 const reqFs=()=>{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>el.requestFullscreen().catch(()=>{}))};
 const syncFs=()=>{const b=$('#bFs');if(!b)return;const on=!!document.fullscreenElement;b.textContent=on?'Exit full':'Fullscreen';b.setAttribute('aria-pressed',String(on));resize()};
@@ -1483,31 +1380,31 @@ function mapPic(k){if(MPIC[k])return MPIC[k];const c=document.createElement('can
  try{g.scale(z,z);g.translate(w/2-cx,h/2-cy);floorStatic(cx-w/2-160,cy-h/2-160,cx+w/2+160,cy+h/2+160);
   for(const[r,x,y,f]of[['drone',-190,40,1],['drone',-150,82,1],['walker',-96,34,1],['bike',-30,88,1],['gunner',196,-20,-1],['tank',128,52,-1],['apc',40,-6,1]]){const t=mob(r),d=EN[t];g.save();g.translate(cx+x,cy+y);g.scale(1.3*f,1.3);(d.und?paintUndead:paintEnemy)(g,t,d.r,.05);g.restore()}}
  finally{g=g0;setMap(m0)}return MPIC[k]=c}
-function openMaps(){const last=MAPS[save.map]?save.map:'cave';$('#mpk').innerHTML=Object.keys(MAPS).map((k,i)=>`<div class="mcell"><button class="card mcard" data-map="${k}" aria-keyshortcuts="${i+1}">${k===last?'<span class="last">Last used</span>':''}<span class="t">${MAPS[k].name}</span><span class="d">${MAPS[k].d}</span><span class="lv">${MAPS[k].lv}</span></button>${save.won[k]?`<button class="fzb" data-fz="${k}"><b>Frenzy mode</b><span>${FRENZY}x speed</span></button>`:`<button class="fzb" disabled><b>Frenzy mode</b><span>Beat this map to unlock</span></button>`}</div>`).join('');
+function openMaps(){const last=MAPS[save.map]?save.map:'cave';$('#mpk').innerHTML=Object.keys(MAPS).map((k,i)=>`<div class="mcell"><button class="mcard fr" data-map="${k}" aria-keyshortcuts="${i+1}">${k===last?'<span class="last">Last played</span>':''}<span class="t">${MAPS[k].name}</span><span class="d">${MAPS[k].d}</span><span class="lv">${MAPS[k].lv}</span></button>${save.won[k]?`<button class="fzb" data-fz="${k}"><b>Frenzy mode</b><span>${FRENZY}x speed</span></button>`:`<button class="fzb" disabled><b>Frenzy mode</b><span>Beat this map to unlock</span></button>`}</div>`).join('');
  document.querySelectorAll('#mpk .mcard').forEach(b=>b.prepend(mapPic(b.dataset.map)));show('#mpick');(save.fz&&$(`[data-fz="${last}"]`)||$(`[data-map="${last}"]`)).focus()}
+function openWeps(){wSel=save.unlock[save.start]?save.start:'missiles';renderShop();show('#wpick');$('#wdet [data-go]').focus()}
 function markWin(){if(save.won[MAP])return;save.won={...save.won,[MAP]:1};store();R.newFz=1}// a win counts from the moment the final boss falls or 10:00 is reached
 const fzNews=()=>R.newFz?` Frenzy mode unlocked for the ${MAPS[MAP].name}!`:'';
 function step(dt){const v=R.fz?dt*FRENZY:dt,n=v>.05?2:1;for(let i=0;i<n&&state==='play';i++)update(v/n)}// Frenzy: never a bigger step than the normal game takes
 function start(){reqFs();applyOri(false);newRun();state='play';show(null);musStart()}
-const buildChips=()=>{const chip=(k,name,l,mx,col)=>`<span class="chip"><span style="color:${col}">${svg(k)}</span>${name} ${l>=mx?'(max)':l}</span>`;
- return Object.entries(R.w).map(([k,l])=>chip(k,WP[k].name,l,WMAX,WP[k].col)).concat(Object.entries(R.p).map(([k,l])=>chip(k,PS[k].name,l,pmax(k),'#d9a441'))).join('')};
-// weapons ranked by run damage: #1 first, with its share of all weapon damage
-const rankHTML=()=>{const ds=R.dsum,ks=Object.keys(ds).filter(k=>R.w[k]&&ds[k]>0).sort((a,b)=>ds[b]-ds[a]),all=ks.reduce((a,k)=>a+ds[k],0);
- return ks.map((k,i)=>{const p=Math.round(ds[k]/all*100);return`<li><span class="rk">#${i+1}</span><span style="color:${WP[k].col}">${svg(k)}</span><span>${WP[k].name}</span><span class="rbar"><b style="width:${ds[k]/ds[ks[0]]*100}%;background:${WP[k].col}"></b></span><span class="rv">${kfmt(ds[k])} · ${p}%</span></li>`}).join('')||'<li class="sub">No damage dealt yet.</li>'};
+// powers held, with their level dots (pause and results)
+const powHTML=()=>Object.entries(R.p).map(([k,l])=>`<span>${svg(k)}${PS[k].name}${dots(l,pmax(k))}</span>`).join('')||'<span class="sub">No powers yet</span>';
+// held weapons ranked by run damage, with level dots and each one's share of all weapon damage (pause and results)
+const rankHTML=()=>{const ds=R.dsum,v=k=>ds[k]||0,ks=Object.keys(R.w).sort((a,b)=>v(b)-v(a)),all=ks.reduce((a,k)=>a+v(k),0);
+ return ks.map(k=>`<li style="--c:${WP[k].col}">${svg(k)}<span>${WP[k].name}</span>${dots(R.w[k],WMAX)}<span class="rbar"><b style="width:${all?v(k)/v(ks[0])*100:0}%"></b></span><span class="rv">${kfmt(v(k))} \u00b7 ${all?Math.round(v(k)/all*100):0}%</span></li>`).join('')};
 // pause: each held weapon with every level picked and what it did, then any bonus picks with counts
 const wupHTML=()=>Object.entries(R.w).map(([k,l])=>{const w=WP[k],bon=(R.bon&&R.bon[k])||{};
  const rows=w.d.slice(0,l).map((d,i)=>`<li><b>${i?'Lv '+(i+1):'Base'}</b><span>${d}</span></li>`).concat(Object.entries(bon).map(([b,n])=>`<li><b>Bonus</b><span>${BONUS[b](k)}${n>1?' ×'+n:''}</span></li>`)).join('');
  return`<div class="wupc" style="--c:${w.col}"><div class="wh">${svg(k)}<span>${w.name}</span><small>${l>=WMAX?'<span class="mx">MAX</span>':`Level ${l} / ${WMAX}`}</small></div><ol>${rows}</ol></div>`}).join('');
-const bchip=(k,name,l,mx,col)=>`<span class="bchip"><span style="color:${col}">${svg(k)}</span><span>${name}<small>${l>=mx?'<b class="mx">MAX</b>':`Level ${l} / ${mx}`}</small></span></span>`;
-const syncProxies=()=>document.querySelectorAll('[data-proxy]').forEach(b=>{const s=$('#'+b.dataset.proxy);b.textContent=s.textContent;b.setAttribute('aria-pressed',s.getAttribute('aria-pressed'))});
+// Settings rows copy the gear menu's own buttons: name on the left, state on the right
+const syncProxies=()=>document.querySelectorAll('[data-proxy]').forEach(b=>{const s=$('#'+b.dataset.proxy),t=s.textContent,i=t.lastIndexOf(' '),fs=b.dataset.proxy==='bFs',on=s.getAttribute('aria-pressed'),v=fs?(on==='true'?'on':'off'):t.slice(i+1);
+ b.innerHTML=`${fs?'Fullscreen':b.dataset.proxy==='bDps'?'Damage panel':t.slice(0,i)}<span>${v[0].toUpperCase()+v.slice(1)}</span>`;b.setAttribute('aria-pressed',on)});
+const quitTxt=()=>{const a=$('#bQuit').classList.contains('armed'),n=fmtN(R.coins+(R.endless?100:0));$('#bQuit').innerHTML=`${a?'Confirm: ':''}${R.endless?(a?'claim':'Claim')+' victory':(a?'end':'End')+' run'}<span>Keep ${n} gold</span>`};
 function pause(){if(state!=='play')return;state='pause';
- const hp=Math.ceil(Math.max(0,R.hp)),mx=Math.round(S.maxhp);
- $('#pStat').innerHTML=[[`${hp} / ${mx}<i><b style="display:block;width:${hp/mx*100}%"></b></i>`,'Health'],[fmt(R.t)+(R.endless?'':' <small>/ 10:00</small>'),(R.endless?'Endless':'Time')+(R.fz?' \u00d7'+FRENZY:'')],[R.lvl,'Level'],[Math.floor(R.coins),'Gold'],[R.kills,'Slain']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
- $('#pWl').innerHTML=Object.entries(R.w).map(([k,l])=>bchip(k,WP[k].name,l,WMAX,WP[k].col)).join('');
- $('#pPl').innerHTML=Object.entries(R.p).map(([k,l])=>bchip(k,PS[k].name,l,pmax(k),'#d9a441')).join('')||'<span class="sub">None yet</span>';
- $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;$('#cBg').checked=!!save.bg;syncProxies();oriNote('');setOri();
- const q=$('#bQuit');q.classList.remove('armed');q.textContent=R.endless?'Claim victory':'End run';
- show('#pause');$('#bResume').focus();musVol()}
+ const hp=Math.min(Math.round(S.maxhp),Math.ceil(Math.max(0,R.hp)));
+ $('#pStat').innerHTML=[[fmt(R.t).replace(/^0(?=\d:)/,''),(R.endless?'endless':'of 10:00')+(R.fz?', Frenzy \u00d7'+FRENZY:'')],[R.lvl,'level'],[`${hp} / ${Math.round(S.maxhp)}`,'health'],[fmtN(R.kills),'slain'],[`<span class="au">${fmtN(R.coins)}</span>`,'gold']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#pWl').innerHTML=rankHTML();$('#pPl').innerHTML=powHTML();$('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;
+ $('#bQuit').classList.remove('armed');quitTxt();show('#pause');$('#bResume').focus();musVol()}
 function resume(){state='play';show(null);hold=HOLD;musVol()}
 function end(win){
  if(state==='over')return;state='over';
@@ -1519,10 +1416,10 @@ function end(win){
  $('#oS').textContent=R.claimed?`You slew the ${finName()} and held the dead lands for the full ten minutes. +100 gold bonus.`:R.endless?`You slew the ${finName()} and held on for ${fmt(t)}. +100 gold bonus.`+(chest?'':' Survive 5:00 to earn a treasure chest.'):(win?'You held the dead lands for the full ten minutes. +100 gold bonus.':'The horde overran you. Your gold is kept.')+(chest?'':' Survive 5:00 to earn a treasure chest.');
  if(R.fz)$('#oS').prepend('Frenzy mode. ');$('#oS').append(fzNews());
  const ch=$('#chest');ch.hidden=!chest;ch.className='chest';delete ch.dataset.k;spinning=false;
- chestQ=chests.map(c=>({k:c.k,full:c.full,id:c.id,t:c.t,html:`<small>${c.tier}</small><b>${c.t}</b><span>${c.d}</span>`}));chestN=chestQ.length;chestRes=chestQ.shift()||null;$('#chR').innerHTML=$('#chPrev').textContent='';$('#bChest').textContent=chestN>1?`Spin the treasure chest (${chestN} spins)`:'Spin the treasure chest';
+ chestQ=chests.map(c=>({k:c.k,full:c.full,id:c.id,t:c.t,html:`<small>${c.tier}</small><b>${c.t}</b><span>${c.d}</span>`}));chestN=chestQ.length;chestRes=chestQ.shift()||null;$('#chR').innerHTML=$('#chPrev').textContent='';$('#bChest').textContent=chestN>1?`Spin the chest (${chestN} spins)`:'Spin the chest';
  $('#bMenu').textContent=win?'Finish':'Return to menu';$('#bMenu').disabled=$('#bAgain').disabled=!!chest;// the chest has to be spun before leaving
  $('#oStats').innerHTML=[[fmt(t)+(best?'<span class="newbest">New best</span>':''),'Survived'],[R.lvl,'Level reached'],[R.kills,'Enemies slain'],[earned,'Gold earned']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
- $('#oBuild').innerHTML=buildChips();$('#oDmg').innerHTML=rankHTML();
+ $('#oBuild').innerHTML=powHTML();$('#oDmg').innerHTML=rankHTML();
  show('#over');(chest?$('#bChest'):$('#bAgain')).focus();
 }
 let chestRes=null,chestQ=[],chestN=0,chestOld=[],spinning=false;// chestQ: spins still to come after chestRes
@@ -1948,10 +1845,6 @@ function paintUndead(g,type,r,t,pose=0){
   case'apc':{// troll warlord (remodel, dev 0.8.3): hunched red-hided giant, ram horns, tusks, a maw in his belly, skull trophies and a spiked log club over the shoulder
    const hd='#8f412d',hd2='#672a1e',lt='#b8674a',ir='#59616e',ir2='#8b95a3',iv='#e2d3a4',iv2='#b39c66',
     S=(col,pts,o)=>{g.fillStyle=col;g.beginPath();const n=pts.length;for(let i=0;i<n;i++){const p=pts[i],z=pts[(i+1)%n];if(!i){const l=pts[n-1];g.moveTo((l[0]+p[0])/2*r,(l[1]+p[1])/2*r)}g.quadraticCurveTo(p[0]*r,p[1]*r,(p[0]+z[0])/2*r,(p[1]+z[1])/2*r)}g.closePath();g.fill();if(o)O()};
-   at(1.12,-.07,.23+s*.03,()=>{B('#5a3a24',.17,[[0,.62],[0,-.5]]);for(const y of[.3,.42,.54])L('#c0a070',.04,[[-.09,y],[.09,y-.05]]);
-    for(const[x,y,a]of[[-.3,-.72,-1.4],[-.35,-1.06,-1.3],[-.33,-1.38,-1.0],[.3,-.72,1.4],[.35,-1.06,1.3],[.33,-1.38,1.0],[-.02,-1.6,0]])at(x,y,a,()=>P(iv,[[-.09,.06],[0,-.22],[.09,.06]],1));
-    P('#6f4c2f',[[-.17,-.44],[-.3,-.74],[-.36,-1.3],[-.22,-1.56],[.2,-1.6],[.37,-1.32],[.31,-.74],[.17,-.44]],1);P('#8d6540',[[-.2,-.7],[-.27,-1.26],[-.16,-1.47],[-.04,-1.48],[-.08,-.66]]);L('#4b3220',.04,[[.12,-.62],[.18,-1.42]]);L('#4b3220',.035,[[.02,-.94],[.05,-1.34]]);
-    P(ir,[[-.33,-.86],[.33,-.9],[.36,-1.06],[-.35,-1.02]],1);for(const x of[-.2,0,.2])C(ir2,x,-.96,.045,1);P('#7a2028',[[.1,-1.58],[.2,-1.6],[.37,-1.32],[.35,-1.14],[.24,-1.3]])});
    for(const k of[-1,1]){P(k<0?hd2:hd,[[k*.2,.44],[k*.66,.4],[k*.7,.86+k*b*.5],[k*.26,.9+k*b*.5]],1);E(k<0?hd2:hd,k*.5,.92+k*b*.5,.36,.14,1);for(let q=0;q<3;q++)E(iv,k*.5-.2+q*.2,.98+k*b*.5,.07,.055,1);P('#4a3524',[[k*.22,.6],[k*.69,.58],[k*.69,.7],[k*.24,.73]],1)}
    S(hd2,[[-1.0,.1],[-1.12,-.42],[-.82,-.86],[-.3,-1.0],[.34,-1.0],[.86,-.84],[1.1,-.4],[.98,.12],[.78,.56],[.2,.78],[-.24,.78],[-.8,.56]],1);
    S(hd,[[-.86,.12],[-.96,-.36],[-.7,-.76],[-.2,-.9],[.36,-.92],[.84,-.72],[.98,-.34],[.86,.14],[.64,.5],[.14,.66],[-.24,.66],[-.68,.5]]);
@@ -1965,7 +1858,12 @@ function paintUndead(g,type,r,t,pose=0){
    B(hd2,.36,[[-.92,-.5],[-1.26,-.02]]);B(hd2,.33,[[-1.26,-.02],[-1.2,.42-b]]);L(lt,.1,[[-1.02,-.42],[-1.34,-.04]]);P(ir,[[-1.43,.04-b],[-1.02,.02-b],[-.99,.32-b],[-1.4,.35-b]],1);for(const y of[.1,.22])P(iv,[[-1.4,y-.05-b],[-1.63,y-.02-b],[-1.4,y+.06-b]],1);
    C(hd,-1.2,.54-b,.25,1);for(let q=0;q<3;q++)E(lt,-1.34+q*.13,.64-b,.07,.09,1);
    for(const[x,y,a]of[[-1.04,-.98,-.5],[-.82,-1.12,-.25],[-1.22,-.76,-.85]])at(x,y,a,()=>P(iv,[[-.1,.14],[0,-.34],[.1,.14]],1));S(ir,[[-1.32,-.42],[-1.28,-.86],[-.92,-1.1],[-.54,-.94],[-.52,-.56],[-.86,-.42]],1);S(ir2,[[-1.18,-.62],[-1.12,-.84],[-.88,-.98],[-.68,-.88],[-.84,-.78]]);skull(-.9,-.72,.15,'#8fe04a');// iron shoulder plate
-   B(hd,.36,[[.9,-.52],[1.22,-.18]]);C(hd,.94,-.58,.29,1);S(lt,[[.78,-.62],[.92,-.8],[1.1,-.72],[1.0,-.58]]);B(hd,.31,[[1.22,-.18],[1.14,.1]]);P('#4a3524',[[.96,-.12],[1.36,-.1],[1.34,.04],[.95,.02]],1);C(hd,1.13,.18,.24,1);for(let q=0;q<3;q++)E(lt,1.0+q*.13,.25,.07,.1,1);
+   B(hd,.36,[[.9,-.52],[1.22,-.18]]);C(hd,.94,-.58,.29,1);S(lt,[[.78,-.62],[.92,-.8],[1.1,-.72],[1.0,-.58]]);B(hd,.31,[[1.22,-.18],[1.14,.1]]);P('#4a3524',[[.96,-.12],[1.36,-.1],[1.34,.04],[.95,.02]],1);C(hd2,1.13,.18,.24,1);
+   at(1.12,-.07,.23+s*.03,()=>{B('#5a3a24',.17,[[0,.62],[0,-.5]]);for(const y of[.3,.42,.54])L('#c0a070',.04,[[-.09,y],[.09,y-.05]]);
+    for(const[x,y,a]of[[-.3,-.72,-1.4],[-.35,-1.06,-1.3],[-.33,-1.38,-1.0],[.3,-.72,1.4],[.35,-1.06,1.3],[.33,-1.38,1.0],[-.02,-1.6,0]])at(x,y,a,()=>P(iv,[[-.09,.06],[0,-.22],[.09,.06]],1));
+    P('#6f4c2f',[[-.17,-.44],[-.3,-.74],[-.36,-1.3],[-.22,-1.56],[.2,-1.6],[.37,-1.32],[.31,-.74],[.17,-.44]],1);P('#8d6540',[[-.2,-.7],[-.27,-1.26],[-.16,-1.47],[-.04,-1.48],[-.08,-.66]]);L('#4b3220',.04,[[.12,-.62],[.18,-1.42]]);L('#4b3220',.035,[[.02,-.94],[.05,-1.34]]);
+    P(ir,[[-.33,-.86],[.33,-.9],[.36,-1.06],[-.35,-1.02]],1);for(const x of[-.2,0,.2])C(ir2,x,-.96,.045,1);P('#7a2028',[[.1,-1.58],[.2,-1.6],[.37,-1.32],[.35,-1.14],[.24,-1.3]]);
+    for(let q=0;q<4;q++)B(q%2?hd:lt,.085,[[-.17,.075+q*.105],[.13,.06+q*.105]]);B(hd,.1,[[.22,.2],[.17,.0],[-.03,-.05]])});// four fingers and the thumb close around the handle
    at(.08,-.86+b*.7,.03,()=>{
     for(const k of[-1,1]){const h=[[.28,-.16],[.62,-.24],[.86,-.5],[.8,-.82],[.56,-.94]],w0=[.17,.155,.125,.085,.03];for(const[cc,e]of[[c,.045],[iv,0]])for(let i=0;i<4;i++)for(let q=0;q<=6;q++){const u=q/6;C(cc,k*(h[i][0]+(h[i+1][0]-h[i][0])*u),h[i][1]+(h[i+1][1]-h[i][1])*u,w0[i]+(w0[i+1]-w0[i])*u+e)}for(const[x,y,q,a]of[[.46,-.2,.13,.2],[.68,-.32,.12,.75],[.84,-.52,.1,1.4]])at(k*x,y,k*a,()=>L(iv2,.035,[[0,-q],[0,q]]));P(hd,[[k*.36,.04],[k*.74,-.02],[k*.62,.14],[k*.38,.2]],1)}
     S(hd,[[-.46,.1],[-.44,-.26],[-.2,-.44],[.2,-.44],[.44,-.26],[.46,.1],[.4,.42],[.14,.54],[-.14,.54],[-.4,.42]],1);S(lt,[[-.32,-.12],[-.26,-.32],[.02,-.38],[.14,-.26],[-.1,-.14]]);
@@ -3079,11 +2977,13 @@ function menuBake(w,h){
   for(const d of[-4,3]){F('#3a2a18',cx+d-1,pt-7,4,1);F('#d8c8a0',cx+d,pt-13,2,6);F('#fff2d0',cx+d,pt-13,1,6);tors.push([cx+d,pt-13])}}
  return{c,h,tors};
 }
+// crypt behind the menus. If the open screen has a .hero box, the archway is centred on it and the skin stands in it, feet on its lower edge
 function menuScene(now){
  if(!W||!H)return; // before the first resize the canvas is 0x0
+ const box=document.querySelector('.ov.on .hero'),c=cv.getBoundingClientRect(),r=box&&box.getBoundingClientRect(),ok=r&&r.height>0,hx=ok?r.left-c.left+r.width/2:W/2,s=Math.max(1.08,hx/W*2);
  const w=320,h=Math.max(150,Math.round(w*H/W));
  if(!MS||MS.h!==h)MS=menuBake(w,h);
- g.save();g.imageSmoothingEnabled=false;g.drawImage(MS.c,0,0,W,H);g.scale(W/w,H/h);
+ g.save();g.translate(hx-s*W/2,-H*(s-1)*(s>1.1?.46:.8));g.scale(s,s);g.imageSmoothingEnabled=false;g.drawImage(MS.c,0,0,W,H);g.scale(W/w,H/h);
  g.globalCompositeOperation='lighter';
  MS.tors.forEach(([tx,ty],i)=>{const f=RM?1:1+Math.sin(now*9+i)*.06+Math.sin(now*23+i*3)*.04,rg=g.createRadialGradient(tx,ty,0,tx,ty,70*f);
   rg.addColorStop(0,'rgba(255,150,60,.5)');rg.addColorStop(.4,'rgba(255,110,40,.16)');rg.addColorStop(1,'rgba(255,100,30,0)');g.fillStyle=rg;g.fillRect(tx-80,ty-80,160,160)});
@@ -3091,11 +2991,11 @@ function menuScene(now){
  MS.tors.forEach(([tx,ty],i)=>{const fh=4+(RM?1:hash(now*12|0,i)*3|0);g.fillStyle='#ff7a22';g.fillRect(tx-1,ty-fh,3,fh);g.fillStyle='#ffb040';g.fillRect(tx,ty-fh-1,1,fh);g.fillStyle='#fff0b0';g.fillRect(tx,ty-fh+2,1,fh-2)});
  g.restore();
  const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(3,6,18,.7)');g.fillStyle=vg;g.fillRect(0,0,W,H);
- // selected skin, drawn under whichever .skinbox is showing
- const box=document.querySelector('.ov.on .skinbox');if(!box)return;
- const r=box.getBoundingClientRect(),c=cv.getBoundingClientRect(),z=Math.min(r.height/86,r.width/66),bx=r.left-c.left+r.width/2,by=r.top-c.top+r.height*.47,// sized so wide wings fit inside and the feet stay above the name label
-  gl=g.createRadialGradient(bx,by,0,bx,by,r.width*.6);gl.addColorStop(0,'rgba(140,100,230,.35)');gl.addColorStop(1,'rgba(140,100,230,0)');g.fillStyle=gl;g.fillRect(bx-r.width,by-r.width,r.width*2,r.width*2);
- g.save();g.translate(bx,by);g.scale(z,z);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,18,14,4,0,0,7);g.fill();g.translate(0,RM?0:Math.sin(now*2)*.8);drawSkin(0,previewSkin||save.skin);g.restore();
+ const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'rgba(14,6,14,.35)');q.addColorStop(.6,'rgba(14,6,14,.1)');q.addColorStop(1,'rgba(10,5,10,.75)');g.fillStyle=q;g.fillRect(0,0,W,H);
+ if(!ok)return;
+ const fy=r.bottom-c.top,m=Math.min(r.height/64,r.width/50),gl=g.createRadialGradient(hx,fy-m*28,0,hx,fy-m*28,m*56);gl.addColorStop(0,'rgba(150,190,255,.34)');gl.addColorStop(1,'rgba(150,190,255,0)');g.fillStyle=gl;g.fillRect(hx-m*56,fy-m*84,m*112,m*112);
+ g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.ellipse(hx,fy,m*17,m*4.2,0,0,7);g.fill();
+ g.save();g.translate(hx,fy-m*19+(RM?0:Math.sin(now*2)*.5*m));g.scale(m,m);drawSkin(0,box.closest('#skins')?shownSkin():save.skin);g.restore();
 }
 // CAVE FLOOR CACHE: the still floor art (ground, haze, pool beds, rocks, light) is drawn once per 320-unit cell into a tile
 // and stamped each frame (it used to be rebuilt from gradients every frame). Tiles overlap by 1 unit so no seams show.
@@ -3173,14 +3073,14 @@ function loop(ts){wakeSync();const raw=(ts-last)/1000||0,dt=Math.min(.05,raw);la
 addEventListener('keydown',e=>{keys[e.code]=true;
  if(state==='play'&&/^Arrow|^Space$/.test(e.code))e.preventDefault();
  if((state==='play'||state==='pause')&&!e.ctrlKey&&!e.metaKey){if(e.key==='+'||e.key==='='||e.code==='NumpadAdd')setZoom(Z+.1);else if(e.key==='-'||e.key==='_'||e.code==='NumpadSubtract')setZoom(Z-.1)}
- if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause')resume()}
+ if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause'){if($('#sets').classList.contains('on'))closeSets();else resume()}}
  if(e.code==='Escape'&&state==='menu'&&!$('#menu').classList.contains('on')){show('#menu');$('#bStart').focus()}
  if(state==='lvl'&&/^Digit[1-4]$/.test(e.code))choose(+e.code.slice(5)-1);
  if(state==='menu'&&$('#mpick').classList.contains('on')&&/^Digit[1-9]$/.test(e.code)){const c=document.querySelectorAll('#mpk [data-map]')[+e.code.slice(5)-1];if(c)c.click();return}
- if(state==='menu'&&$('#wpick').classList.contains('on')&&/^Digit[1-9]$/.test(e.code)){const c=document.querySelectorAll('#wpk [data-go]')[+e.code.slice(5)-1];if(c)c.click()}
- if(e.code==='KeyM'){save.mute=save.mute?0:1;store();setMute()}
+ if(state==='menu'&&$('#wpick').classList.contains('on')&&/^Digit[1-9]$/.test(e.code)){const k=Object.keys(WP).filter(k=>save.unlock[k])[+e.code.slice(5)-1];if(k){save.start=k;store();sfx('lvl');start()}}
+ if(e.code==='KeyM'){save.mute=save.mute?0:1;store();setMute();syncProxies()}
  if(e.code==='KeyN'){save.nomus=save.nomus?0:1;store();setMusic();syncProxies()}
- if(e.code==='KeyT'&&(state==='play'||state==='pause')){save.dps=save.dps?0:1;store();setDps()}});
+ if(e.code==='KeyT'&&(state==='play'||state==='pause')){save.dps=save.dps?0:1;store();setDps();syncProxies()}});
 addEventListener('keyup',e=>keys[e.code]=false);
 // losing focus pauses the run, unless the player ticked "Keep playing when the game loses focus" on the pause screen (save.bg).
 // Held keys are still let go, so none stay stuck. A hidden tab or minimised app is frozen by the browser itself either way.
@@ -3220,29 +3120,26 @@ async function applyOri(tell){const o=oriOf();
  catch(e){if(tell&&touchDev)oriNote(`This device doesn't let the game turn the screen. Turn your phone to ${o}; to keep it there, use your phone's rotation lock.`)}}
 document.querySelectorAll('[data-ori]').forEach(b=>b.onclick=()=>{save.ori=b.dataset.ori;store();setOri();applyOri(true)});
 // main menu Settings screen: the same quick settings as the pause screen
-const openSets=()=>{oriNote('');syncProxies();setVols();setOri();show('#sets');$('#bSetBack').focus()};
-$('#bSetBack').onclick=()=>{show('#menu');$('#bSet').focus()};
+const openSets=()=>{$('#sets').classList.toggle('run',!!R);$('#cBg').checked=!!save.bg;oriNote('');syncProxies();setVols();setOri();show('#sets');$('#sets').scrollTop=0;$('#bSetBack').focus()};
+const closeSets=()=>{if(R){show('#pause');$('#bPSet').focus()}else{show('#menu');$('#bSet').focus()}};
+$('#bSetBack').onclick=closeSets;$('#bPSet').onclick=openSets;
 const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.closest('.ov');// read before renderMenu replaces b
  if(b.id==='bStart'){openMaps();return}
- if(b.dataset.map||b.dataset.fz){save.map=b.dataset.map||b.dataset.fz;save.fz=b.dataset.fz?1:0;store();show('#wpick');($(`[data-go="${save.start}"]`)||$('#wpk .card')).focus();return}
+ if(b.dataset.map||b.dataset.fz){save.map=b.dataset.map||b.dataset.fz;save.fz=b.dataset.fz?1:0;store();openWeps();return}
+ if(b.dataset.sel){const k=b.dataset.sel;if(ov.id==='wpick')wSel=k;else if(upTab==='tW')wuSel=k;else upSel=k;renderShop();$(`#${ov.id} [data-sel="${k}"]`).focus();return}
  if(b.classList.contains('back')&&ov.id==='wpick'){openMaps();return}
  if(b.dataset.go){save.start=b.dataset.go;store();sfx('lvl');start();return}
  if(b.getAttribute('role')==='tab'){upTab=b.id;setTabs();ov.scrollTop=0;b.focus();return}
- if(b.dataset.toupg){upTab='tW';setTabs();show('#upg');$('#tW').focus();return}
+ if(b.dataset.toupg){upTab='tW';wuSel=wSel;setTabs();show('#upg');$('#tW').focus();return}
  if(b.id==='bSet'){openSets();return}
- if(b.id==='bHow'){const t=$('#howTxt'),open=t.hidden;t.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
  if(b.id==='bUpg'||b.id==='bSkins'||b.id==='bSkinBox'){const p=b.id==='bUpg'?'#upg':'#skins';show(p);$(p+' .back').focus();return}
- if(b.id==='caseClose'){$('#case').classList.remove('on');resetMsg=$('#caseRes').textContent+' Equip it from the Skins menu.';renderMenu();$('[data-reset]').focus();return}// name shown under the button only after the reel, so it isn't spoiled behind the case
- if(b.classList.contains('back')){resetArm=0;resetMsg='';buyPick=null;buyMsg='';renderMenu();show('#menu');$('#bStart').focus();return}
+ if(b.classList.contains('back')){buyPick=null;buyMsg='';renderMenu();show('#menu');$('#bStart').focus();return}
  let focus;
- if(b.dataset.reset){const r=b.dataset.reset;resetArm=r==='arm'?1:0;resetMsg='';
-  if(r==='yes'){const L=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k));if(L.length&&SHOP.every(it=>U(it.id)>=it.max)&&save.coins>=RESET_GOLD){const s=pickR(L);save.coins-=RESET_GOLD;save.up={};save.skins[s]=1;setTimeout(()=>openCase(s))}}// saved before the reel spins, so closing the page mid-spin loses nothing; the reel only reveals it
-  focus='[data-reset]'}
- if(b.dataset.unl){const k=b.dataset.unl;if(save.coins>=WP[k].price){save.coins-=WP[k].price;save.unlock[k]=1;save.start=k;focus='[data-unl]'}}
+ if(b.dataset.unl){const k=b.dataset.unl;if(save.coins>=WP[k].price){save.coins-=WP[k].price;save.unlock[k]=1;save.start=k;focus=`#pW [data-sel="${k}"]`}}
  else if(b.dataset.sbuy!==undefined){const k=b.dataset.sbuy;buyPick=null;buyMsg='';
   if(k&&SKINS[k]&&SKINS[k].price&&!owned(k)&&save.coins>=SKINS[k].price){save.coins-=SKINS[k].price;save.skins[k]=1;save.skin=k;buyMsg='You bought '+SKINS[k].name+'. It is now equipped.';sfx('lvl');focus=`[data-skin="${k}"]`}
-  else focus='#ssel .stile'}
- else if(b.dataset.skin){buyMsg='';const sk=b.dataset.skin;if(!owned(sk)){buyPick=SKINS[sk].price?sk:null;renderMenu();previewSkin=sk;showSkinLabel();($('[data-sbuy]')||$(`#ssel [data-skin="${sk}"]`)).focus();return}buyPick=null;save.skin=sk;focus=`[data-skin="${b.dataset.skin}"]`}
+  else focus='#ssel .skt'}
+ else if(b.dataset.skin){buyMsg='';const sk=b.dataset.skin;if(!owned(sk)){buyPick=sk;renderMenu();($('[data-sbuy]:not(:disabled)')||$(`#ssel [data-skin="${sk}"]`)).focus();return}buyPick=null;save.skin=sk;focus=`[data-skin="${b.dataset.skin}"]`}
  else if(b.dataset.buy){const it=SHOP.find(s=>s.id===b.dataset.buy);if(U(it.id)<it.max&&save.coins>=cost(it)){save.coins-=cost(it);save.up[it.id]=U(it.id)+1;focus=`[data-buy="${it.id}"]`}}
  store();renderMenu();const f=focus&&$(focus);(f&&!f.disabled?f:ov.querySelector('.back')||$('#bStart')).focus()};
 for(const id of['#menu','#upg','#skins','#mpick','#wpick'])$(id).addEventListener('click',menuClick);
@@ -3251,6 +3148,7 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.tc');if(b)ch
 $('#bReroll').onclick=()=>{if(R.rerolls>0){R.rerolls--;state='play';openLvl()}};
 $('#bZoomIn').onclick=e=>{setZoom(Z+.1);e.currentTarget.blur()};$('#bZoomOut').onclick=e=>{setZoom(Z-.1);e.currentTarget.blur()};
 $('#bPause').onclick=pause;$('#bResume').onclick=resume;
+document.querySelectorAll('#vchoice .art').forEach(a=>a.insertAdjacentHTML('afterbegin',BURST));
 $('#bClaim').onclick=()=>{if(state==='ask'){R.claimed=1;end(true)}};// win at 10:00: full chest odds
 $('#bEndless').onclick=()=>{if(state==='ask'){toast('Endless mode: a boss every 90 seconds');resume()}};
 $('#bFs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else reqFs();setTimeout(syncFs,100)};
@@ -3266,7 +3164,7 @@ $('#bGfx').onclick=()=>{save.gfx=save.gfx==='low'?'':'low';store();setGfx()};
 // dragging a volume slider changes the level live; letting go saves it, and the sound slider plays a short test sound at the new level
 document.querySelectorAll('[data-vol]').forEach(i=>{i.addEventListener('input',()=>{save[i.dataset.vol]=i.value/100;setVols();musVol()});
  i.addEventListener('change',()=>{store();if(i.dataset.vol==='sfxv')sfx('pick',0)});i.addEventListener('keydown',e=>{if(/^Arrow|^Home$|^End$|^Page/.test(e.code))e.stopPropagation()})});// arrow keys move the slider, not the player; Esc/P/M still work
-$('#bQuit').onclick=e=>{const q=e.currentTarget;if(q.classList.contains('armed')){end(false);return}q.classList.add('armed');q.textContent=`Confirm: end run and keep ${Math.floor(R.coins)+(R.endless?100:0)} gold`};
+$('#bQuit').onclick=e=>{const q=e.currentTarget;if(q.classList.contains('armed')){end(false);return}q.classList.add('armed');quitTxt()};
 document.querySelectorAll('[data-proxy]').forEach(b=>b.onclick=()=>{$('#'+b.dataset.proxy).click();setTimeout(syncProxies,150)});// pause quick settings drive the gear menu's own buttons// asks once before ending
 $('#bAgain').onclick=()=>{sfx('lvl');start()};// same starting weapon as this run
 $('#bChest').onclick=spinChest;
