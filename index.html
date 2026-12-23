@@ -375,7 +375,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=58;const GAME_LABEL='0.9.8';
+const GAME_VER=59;const GAME_LABEL='0.9.9';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2041,7 +2041,7 @@ function drawSkin(s,key,walk,look){
  if(key==='fallen')return drawFallen(s);
  if(key==='archangel')return drawArchangel(s);
  if(key==='wraith')return drawWraith(s,walk);
- if(key==='astral')return drawAstral(s);
+ if(key==='astral')return drawAstral(s,walk);
  if(key==='revenant')return look==='knight'?drawKnight(s,walk):drawRevenant(s,walk);
  if(key==='wanderer')return drawWanderer(s,walk);
  drawDarkLord(s);
@@ -2257,102 +2257,124 @@ return function(s,walk){
  if(!RM)for(let k=0;k<6;k++){const p=(t*.4+k/6)%1,x=[-13,-7,1,6,13,-16][k]+Math.sin(t*1.6+k*1.9)*1.2+s*p,y=[6,8,9,8,1,-3][k]+p*10;g.globalAlpha=A0*(1-p)*Math.min(1,p*6);k%2?flake(x,y,1.15,t+k,.34,'#eafbff'):F('#d8f5ff','~M'+n(x)+' '+n(y-1.2)+'l.6 1.2-.6 1.2-.6-1.2z')}g.globalAlpha=A0;
  g.restore();
 }})();
-// Astral Herald skin, remodel "Cosmic void" (dev 0.7.1): the user's tall celestial queen redrawn as a living night sky. Her body is deep
-// space outlined in glowing cyan, her face a smooth dark mask with two glowing eyes and a few stars, constellations cross her gown.
-// Pose "Cradle the cosmos": head bowed, she presses a small golden galaxy between her palms; it squashes and pulses under the
-// pressure, light and sparks squeeze out of its top and bottom, and energy crackles from her fingertips; the warm gold sets it apart
-let ASTRAL=null;
-function astralStar(x,y,r){g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.25,y-r*.25);g.lineTo(x+r,y);g.lineTo(x+r*.25,y+r*.25);g.lineTo(x,y+r);g.lineTo(x-r*.25,y+r*.25);g.lineTo(x-r,y);g.lineTo(x-r*.25,y-r*.25);g.closePath();g.fill()}
-function drawAstral(s){
- const t=RM?0:ct(),bob=Math.sin(t*3),poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
-  body='#1c1648',deep='#0e0b2c',cy='#8fe6ff',
-  dot=(x,y,r,a,c=cy)=>{g.globalAlpha=a*.35;g.fillStyle=c;g.beginPath();g.arc(x,y,r*2.4,0,7);g.fill();g.globalAlpha=a;g.fillStyle='#fff';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1},
-  edge=(w=.3)=>{g.strokeStyle=cy;g.lineWidth=w;g.stroke()};
- if(!ASTRAL)ASTRAL=Array.from({length:40},(_,i)=>({x:hash(i,1)*32-16,y:hash(i,2)*19-1,r:.35+hash(i,3)*.5,p:hash(i,4)*7}));
- g.save();g.translate(0,1.6+bob*.6);g.scale(1.1,1.1);g.translate(0,-4);// 10% larger than the other skins so her slim frame reads at the same size
- // gown: flares from the narrow waist to a wide pooled hem, with nebulae, drifting stars and constellations inside
- const gw=new Path2D();gw.moveTo(-2.4,-1);gw.quadraticCurveTo(-4.5+s*.3,9,-17+s,18.5);for(let x=-15;x<=17;x+=2)gw.lineTo(x+s,18.6-(x%4?0:.8));gw.quadraticCurveTo(4.5+s*.3,9,2.4,-1);gw.closePath();
- const bg=g.createLinearGradient(0,-1,0,19);bg.addColorStop(0,'#120c34');bg.addColorStop(1,'#030210');g.fillStyle=bg;g.fill(gw);
- g.save();g.clip(gw);
- for(const[x,y,r,c]of[[-5,7,10,'110,60,255'],[4,13,9,'40,210,255'],[-9,17,7,'255,80,200']]){const ng=g.createRadialGradient(x,y,0,x,y,r);ng.addColorStop(0,`rgba(${c},.55)`);ng.addColorStop(1,`rgba(${c},0)`);g.fillStyle=ng;g.fillRect(x-r,y-r,r*2,r*2)}
- for(const st of ASTRAL)dot(st.x,st.y,st.r*.5,.35+.6*Math.abs(Math.sin(t*2+st.p)));
- g.strokeStyle='rgba(190,240,255,.6)';g.lineWidth=.25;
- for(const L of[[[-6,7],[-4,10],[-6,13],[-3,16]],[[4,8],[6,11],[4.5,14],[8,16],[11,17.5]],[[-14,16.5],[-11,17.6],[-8,16.8]]]){g.beginPath();L.forEach(([x,y],i)=>i?g.lineTo(x+s*y/18,y):g.moveTo(x+s*y/18,y));g.stroke();for(const[x,y]of L)dot(x+s*y/18,y,.3,.9)}
- g.restore();g.strokeStyle=cy;g.lineWidth=.6;g.stroke(gw);
- for(let i=0;i<14;i++){const x=hash(i,5)*34-17,k=(hash(i,6)+t*.25)%1;dot(x+s,18.8+k*3.4,.15+hash(i,4)*.18,.9-k*.85)}// the hem frays into stardust
- // bodice with constellation seams and a glowing star core
- poly(body,-5.2,-9.5,5.2,-9.5,3.6,-5,2.4,-1,-2.4,-1,-3.6,-5);g.beginPath();g.moveTo(-5.2,-9.5);g.lineTo(5.2,-9.5);g.lineTo(3.6,-5);g.lineTo(2.4,-1);g.lineTo(-2.4,-1);g.lineTo(-3.6,-5);g.closePath();edge();
- g.strokeStyle='rgba(143,230,255,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(-4.4,-8.4);g.quadraticCurveTo(-2,-5.6,-.4,-7.8);g.moveTo(4.4,-8.4);g.quadraticCurveTo(2,-5.6,.4,-7.8);g.moveTo(-2.8,-4.2);g.lineTo(0,-1.4);g.lineTo(2.8,-4.2);g.stroke();
- g.fillStyle=cy;g.shadowColor=cy;g.shadowBlur=9;g.beginPath();g.arc(0,-6.4,1.2+Math.sin(t*4)*.15,0,7);g.fill();g.fillStyle='#fff';astralStar(0,-6.4,.9);g.shadowBlur=0;
- // arms: one smooth curve each from the shoulder, out past the hip and in to the sides of the galaxy; a cyan glow under a dark limb
- const sq=.72+.07*Math.sin(t*5),gx=0,gy=-.2+Math.sin(t*2)*.3,hw=2.3+sq*1.4;// squeeze amount (pulses), galaxy centre, hand distance from it
- g.lineCap='round';
- for(const d of[-1,1]){const sx=d*5.4,sy=-8.9,wx=d*(hw+.35)*.75,wy=gy+(hw+.35)*.66,ex=d*8,ey=-3,cx=2*ex-(sx+wx)/2,cyy=2*ey-(sy+wy)/2;
-  g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo(cx,cyy,wx,wy);g.strokeStyle=cy;g.lineWidth=2.1;g.globalAlpha=.3;g.stroke();g.globalAlpha=1;
-  g.strokeStyle=body;g.lineWidth=1.6;g.stroke();
-  g.beginPath();g.moveTo((sx+cx)/2,(sy+cyy)/2);g.quadraticCurveTo(cx,cyy,wx,wy);g.strokeStyle=cy;g.lineWidth=.22;g.globalAlpha=.6;g.stroke();g.globalAlpha=1;
-  dot(ex*.95,ey,.2,.85);dot(d*6.8,-6.2,.15,.7);}
- g.lineCap='butt';
- // the galaxy, squeezed between her palms: squashed from the sides, hotter at the core, a warm gold-and-rose spiral
- const sp=t*1.8,og=g.createRadialGradient(gx,gy,0,gx,gy,4);og.addColorStop(0,'rgba(255,250,228,1)');og.addColorStop(.3,'rgba(255,196,90,.75)');og.addColorStop(.65,'rgba(255,90,150,.32)');og.addColorStop(1,'rgba(255,90,150,0)');
- g.save();g.translate(gx,gy);g.scale(sq,1.12);g.fillStyle=og;g.beginPath();g.arc(0,0,4,0,7);g.fill();
- g.scale(1,.6);g.rotate(sp);g.lineWidth=.42;g.strokeStyle='rgba(255,226,150,.95)';
- for(const k of[0,Math.PI]){g.beginPath();for(let i=0;i<=15;i++){const a=k+i*.32,r=.35+i*.19;i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r)}g.stroke()}
+// ASTRAL HERALD (remodel, dev 0.9.9; replaced the front-facing "Cosmic void"): a queen of living night sky in three-quarter view, a crown of star blades,
+// nebula hair streaming back, a gown opening onto bright space. Head bowed and serious, she holds a turning golden galaxy between her hands, one arched
+// over it and one open beneath, both half hidden in wide sleeves; energy crackles from her fingertips
+const drawAstral=(()=>{
+const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d));let ST=null;
+return function(s,walk){
+ const t=RM?0:ct(),A0=g.globalAlpha,CY='#8fe6ff',OL='#0a0628',GD='#ffcf6a',n=v=>v.toFixed(2),sn=(k,o=0)=>RM?0:Math.sin(t*k+o),
+ lg=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q},
+ pa=d=>/~/.test(d)?new Path2D(d.replace(/~/g,'')):P(d),
+ F=(f,d)=>{g.fillStyle=f;g.fill(pa(d))},S=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(pa(d))},
+ // void cloth or skin: dark line outside, starlight-cyan line inside it
+ pl=(d,q,w=.3,c=CY)=>{const p=pa(d);g.strokeStyle=OL;g.lineWidth=w+.5;g.stroke(p);g.fillStyle=q;g.fill(p);g.strokeStyle=c;g.lineWidth=w;g.stroke(p)},
+ at=(x,y,a,k,fn)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);fn();g.restore()},
+ halo=(x,y,r,c,a=1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+ star=(x,y,r,c='#ffffff')=>{g.fillStyle=c;g.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,R=i%2?r*.26:r;g.lineTo(x+Math.sin(q)*R,y-Math.cos(q)*R)}g.closePath();g.fill()},
+ dot=(x,y,r,a=1,c='#ffffff')=>{g.globalAlpha=A0*a;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=A0},
+ tw=p=>RM?.8:.45+.55*Math.abs(Math.sin(t*1.8+p));
+ if(!ST)ST=Array.from({length:46},(_,i)=>({x:hash(i,1)*30-18,y:hash(i,2)*20-1,r:.14+hash(i,3)*.2,p:hash(i,4)*7}));
+ const up=sn(1.6)*.5,w=i=>s*1.15+sn(1.5,i*1.1)*.7,a1=w(0),a2=w(1),a3=w(2),gx=5.2,gy=1.8+sn(2)*.18,sq=RM?.5:.5+.5*Math.sin(t*2.6),gr=4.5-sq*.4;// sq: how hard she is pressing right now
+ g.save();g.translate(0,up);g.lineJoin='round';g.lineCap='round';
+ // THREE-QUARTER VIEW: she is turned to the right, head bowed over the galaxy; near shoulder, arm and hair on the left
+ // ---- crown of star blades standing behind her head, the near ones longer
+ for(const[a,L,wd]of[[1.12,5.2,.8],[.74,7,.9],[-1.5,8,.95],[-1.1,9.6,1.05],[-.7,11,1.1],[.36,9.2,1],[-.26,12.4,1.2]])at(1.5+Math.sin(a)*2.4,-18-Math.cos(a)*2.2,a,1,()=>{
+  const d=`~M0 1L${n(-wd)} ${n(-L*.3)} 0 ${n(-L)} ${n(wd)} ${n(-L*.3)}z`;pl(d,lg(0,1,0,-L,'#3a2f96','#5a4fd0','#c8f2ff'),.26);F('rgba(12,8,48,.5)',`~M0 1L0 ${n(-L)} ${n(wd)} ${n(-L*.3)}z`);halo(0,-L,1.5,'143,230,255',.5*tw(a*3));star(0,-L,.85)});
+ // ---- hair: a river of nebula streaming back from her head
+ const HQ=lg(-1,-22,-17,8,'#3b2a9e','#6a3fd0','#c050d8','#ff86c8','rgba(150,225,255,.55)');
+ pl('~M2-22.6C-3.6-23.6-6.6-19-7-14.4-7.4-10-11.4-9.4-13.4-6.4-15-3.8 '+n(-14.6+a2)+' -1.4 '+n(-17+a3)+' .2 '+n(-18.6+a3)+' 1.2 '+n(-20.4+a3)+' .8 '+n(-21.6+a3)+' -.2 '+n(-20.8+a3)+' 3 '+n(-16.4+a3)+' 4.2 '+n(-13.4+a2)+' 2 '+n(-13.6+a2)+' 4.8 '+n(-15+a3)+' 7.4 '+n(-18.6+a3)+' 8.6 '+n(-15.4+a3)+' 10.6 '+n(-10.8+a3)+' 8.8 '+n(-9.6+a2)+' 5.2 -8.6 7-8.8 9.4-10.6 11.6-5.4 9.6-3 1-2.6-6L1-12z',HQ,.3);
+ S('rgba(255,210,248,.6)',.3,'~M-1.6-21C-5-18.8-5.2-14.4-5.6-11.4-6.2-8-9.8-7-11.4-4.2-12.8-1.8 '+n(-13+a2)+' .6 '+n(-16+a3)+' 1.8 '+n(-17.4+a3)+' 2.2 '+n(-18.8+a3)+' 2 '+n(-19.8+a3)+' 1.4M-3-17C-4-13-4-9.6-6-6.4-8.4-3.4-9.4-.4 '+n(-10.6+a2)+' 3.6 '+n(-11.4+a2)+' 6.4 '+n(-13.2+a3)+' 8.2 '+n(-16+a3)+' 8.8M-9.8-5.8C-11.2-3.6-11.2-1.2 '+n(-11.8+a2)+' 1');S('rgba(30,10,90,.4)',.42,'~M-6.2-13C-6.8-9.6-9.4-8.6-11.8-6.4M-2.4-15C-3-11-3.4-8-4.8-5-6.8-2-8 1-8.2 5.4');
+ for(const[x,y,r,p]of[[-4.6,-17,.5,0],[-7.8,-8.4,.6,1.4],[-11.6,-3.6,.45,2.6],[-9.2,1.4,.5,3.4],[-5.4,-8,.35,4.4],[-12.8,5.6,.4,5]]){g.globalAlpha=A0*tw(p);star(x+a1*.3,y,r)}g.globalAlpha=A0;
+ // ---- gown: the inner skirt is a window into bright space
+ {const L='C-5 5-9.4 12-'+n(19.4-a2)+' 16.4',H=' '+n(-17+a2)+' 19 '+n(-13.8+a2)+' 17.6 '+n(-10.8+a2)+' 18.6 '+n(-8.4+a1)+' 19.5 '+n(-6.6+a1)+' 18 '+n(-4.4+a1)+' 18.8',H2=' '+n(-2.2+a1)+' 19.5 '+n(-.4+a1)+' 18.2 '+n(1.6+a1)+' 18.9 '+n(3.8+a1)+' 19.5 '+n(6+a1)+' 18.4 '+n(10.4+a1)+' 17.6',gw=new Path2D('M-2.7-1.4'+L+'C'+H.trim()+'C'+H2.trim()+'C8 12 4.4 5 2.1-1.4z');
+  g.strokeStyle=OL;g.lineWidth=.9;g.stroke(gw);g.fillStyle=lg(0,-1,0,19,'#1a1050','#2a1670','#0a1e58');g.fill(gw);
+  g.save();g.clip(gw);halo(-1,7,8,'150,70,255',.75);halo(2,14.5,8,'40,190,255',.7);halo(-3.4,17.6,6,'255,90,200',.65);
+  for(const o of ST)if(o.x>-7)dot(o.x+a1*o.y/22,o.y,o.r,tw(o.p));
+  for(const L of[[[.2,4.6],[1.6,7.4],[-.6,9.8],[1.4,12.8],[-1,15.6]],[[2.3,8.4],[3.5,11.4],[2.5,14],[4.2,16.6]]]){g.strokeStyle='rgba(200,242,255,.75)';g.lineWidth=.22;g.beginPath();L.forEach(([x,y])=>g.lineTo(x+a1*y/20,y));g.stroke();L.forEach(([x,y],i)=>{const X=x+a1*y/20;halo(X,y,1.1,'160,230,255',.5);star(X,y,i%2?.5:.75)})}g.restore();
+  S(CY,.3,'~M'+n(-4.4+a1)+' 18.8C'+H2.trim());
+  // outer mantle, parted at the front: near panel sweeps back into a train, far panel is a narrow edge
+  pl('~M1-1.4C2.6 4 4.4 10.6 '+n(5.4+a1)+' 18.7 '+n(6.6+a1)+' 18.6 '+n(8.6+a1)+' 18.2 '+n(10.4+a1)+' 17.6 8 12 4.4 5 2.1-1.4z',lg(2,0,8,18,'#231a62','#1a1450','#2c3c9c'),.3);
+  pl('~M-2.7-1.4'+L+'C'+H.trim()+'C-4.6 12.6-2.4 5 .5-1.2z',lg(-12,16,0,0,'#3a50b8','#221a66','#2c2178'),.34);
+  g.strokeStyle='rgba(10,6,40,.6)';g.lineWidth=.55;g.stroke(new Path2D('M-2.6 1.2C-5 6.4-8.6 12.4 '+n(-13.4+a2)+' 17.4M-1.6 1.4C-3.4 6.6-6 13 '+n(-8.8+a1)+' 18.6'));S('rgba(143,230,255,.4)',.24,'~M-3.8 2C-6.4 7-10 12.4 '+n(-15+a2)+' 16.8M-1.2 3C-2.8 8-4.6 13 '+n(-6+a1)+' 18');
+  for(const[x,y,r,p]of[[-6,9.6,.4,0],[-9.6,14.4,.5,1.7],[-3.6,7.4,.35,3],[-6.6,15.8,.4,4.2],[-13,16.4,.35,5.3]]){g.globalAlpha=A0*tw(p);star(x+a1*y/20,y,r,'#dff6ff')}g.globalAlpha=A0}
+ // the train frays into stardust
+ if(!RM)for(let i=0;i<14;i++){const k=(hash(i,6)+t*.22)%1,x=hash(i,5)*25-17;dot(x+a1-k*2,18.6+k*3,.13+hash(i,4)*.16,.9*(1-k),i%3?'#bfeaff':'#ff9ad8')}
+ // ---- hands, after the owner's reference: the near one arches over the galaxy palm down, the far one comes in from the right palm up beneath it.
+ // Coordinates are measured from the galaxy's centre. o = outline, c = lines between fingers, k = soft creases, nl = nails [x,y,angle,size]
+ const hand=(SK,o,c,k,nl,lit)=>{const p=P(o);g.strokeStyle=OL;g.lineWidth=.62;g.stroke(p);g.strokeStyle='#b4eeff';g.lineWidth=.2;g.stroke(p);g.fillStyle=SK;g.fill(p);
+  g.strokeStyle='#1c1266';g.lineWidth=.2;g.stroke(P(c));g.strokeStyle='rgba(30,18,96,.45)';g.lineWidth=.13;g.stroke(P(k));g.strokeStyle='rgba(255,212,150,.75)';g.lineWidth=.17;g.stroke(P(lit));
+  g.fillStyle='#c8f2ff';for(const[x,y,a,z]of nl){g.beginPath();g.ellipse(x,y,.36*z,.17*z,a,0,7);g.fill()}},
+ // top hand: slim wrist, flat back, four separate fingers draped from the knuckles (furthest first), long thumb below
+ topHand=()=>at(gx,gy-1.3+sq*.2,0,1,()=>{const SK=lg(-5,-5,4,-2,'#6656d0','#8c7cf0'),ed=p=>{g.strokeStyle=OL;g.lineWidth=.56;g.stroke(p);g.strokeStyle='#b4eeff';g.lineWidth=.18;g.stroke(p)},pt=d=>{const p=P(d);ed(p);g.fillStyle=SK;g.fill(p)};
+  pt('M.1-5.85C1.7-5.7 2.95-5.05 3.55-4.1 4.1-3.3 4.4-2.5 4.5-1.75 4.5-1.4 4.1-1.35 3.95-1.65 3.7-2.4 3.3-3.1 2.75-3.75 2.1-4.4 1.2-4.8.3-5z');
+  pt('M.4-5.5C1.5-5.2 2.4-4.65 2.95-3.85 3.45-3.05 3.7-2.2 3.72-1.45 3.7-1.1 3.3-1.05 3.17-1.38 2.95-2.2 2.6-2.95 2.1-3.55 1.5-4.15.8-4.5 0-4.7z');
+  pt('M.1-5.2C1.1-4.9 1.85-4.35 2.3-3.6 2.7-2.9 2.92-2.2 2.92-1.6 2.88-1.27 2.5-1.24 2.38-1.55 2.2-2.25 1.9-2.85 1.45-3.35.9-3.85.3-4.2-.4-4.4z');
+  pt('M-.3-4.9C.6-4.6 1.25-4.1 1.62-3.45 1.95-2.85 2.12-2.35 2.1-1.9 2.05-1.6 1.7-1.6 1.6-1.88 1.45-2.4 1.2-2.85.8-3.2.3-3.6-.2-3.85-.9-4z');
+  pt('M-3.6-4.3C-2.4-4.4-1.5-4.1-.8-3.5-.4-3.15 0-2.75.3-2.25.5-1.85.15-1.6-.2-1.85-.6-2.2-.95-2.5-1.35-2.75-2-3.05-2.8-3.25-3.5-3.6z');
+  const top=P('M-6.1-4.2C-5.2-4.8-4.3-5.2-3.4-5.4-2.2-5.7-.9-5.95.2-5.85'),low=P('M-5.7-2.8C-5-3.2-4.2-3.55-3.4-3.55-3.1-3.5-2.8-3.4-2.5-3.29');g.lineCap='butt';ed(top);ed(low);g.lineCap='round';
+  F(SK,'M-6.1-4.2C-5.2-4.8-4.3-5.2-3.4-5.4-2.2-5.7-.9-5.95.2-5.85L.68-5.68.68-4.95.2-4.6-.2-4.25-.75-3.95C-1-3.95-1.3-3.95-1.5-3.95L-2.4-3.29C-2.8-3.4-3.1-3.5-3.4-3.55-4.2-3.55-5-3.2-5.7-2.8z');
+  // tendons fading from the knuckles, the fold where the thumb leaves the palm, joints and nails
+  g.strokeStyle='rgba(30,18,96,.4)';g.lineWidth=.14;g.stroke(P('M1-5.1C.4-5.35-.3-5.4-1-5.35M.55-4.75C0-4.95-.6-5-1.2-4.95M3.2-4.05L3.5-4.3M2.6-3.8L2.85-4.05M1.95-3.55L2.2-3.8M1.25-3.35L1.5-3.6M-.55-3L-.35-3.25'));
+  g.strokeStyle='rgba(30,18,96,.75)';g.lineWidth=.17;g.stroke(P('M-.9-3.97C-1.6-4-2.3-4.1-3-4.25'));
+  g.strokeStyle='rgba(255,212,150,.75)';g.lineWidth=.16;g.stroke(P('M-.75-3.85C-.1-3.7.4-3.4.85-3 1.15-2.7 1.35-2.35 1.5-2M-2.9-3.3C-2.2-3.05-1.5-2.8-1-2.45-.7-2.2-.45-2-.2-1.8'));
+  g.fillStyle='#c8f2ff';for(const[x,y,a,z]of[[4.3,-1.85,1.3,.75],[3.52,-1.55,1.35,.75],[2.73,-1.7,1.35,.72],[1.92,-1.98,1.3,.68],[.12,-2.1,.95,.78]]){g.beginPath();g.ellipse(x,y,.33*z,.16*z,a,0,7);g.fill()}}),
+ lowHand=()=>at(gx,gy-sq*.2,-.35,1,()=>{g.translate(0,.6);hand(lg(-4,3,5,4,'#8c7cf0','#5a4cc4'),
+  'M5 2.05C4.4 2 3.6 2.3 2.7 2.4 2 2.4 1.5 2.1.9 1.85.5 1.65.1 1.5-.3 1.6-.75 1.75-.65 2.2-.25 2.35.3 2.6.8 2.7 1.15 2.9.8 3.3.3 3.55-.3 3.65-1 3.75-1.6 3.7-2.2 3.4-2.75 3.1-3.2 2.55-3.55 2.1-3.85 1.8-4.2 2-4.1 2.4L-4 2.6C-4.35 2.4-4.7 2.6-4.6 2.95L-4.4 3.3C-4.75 3.2-4.95 3.5-4.75 3.8-4.4 4.2-4 4.4-3.5 4.6-3.6 4.75-3.4 4.95-3.1 5-2.3 5.2-1.4 5.45-.5 5.5.8 5.55 2.2 5.4 3.4 5.1 4 4.95 4.6 4.8 5.1 4.65z',
+  'M-4 2.6C-3.4 3.3-2.7 3.8-1.8 4M-4.4 3.3C-3.6 4-2.6 4.4-1.4 4.4M-3.5 4.6C-2.6 4.85-1.7 4.9-.8 4.8',
+  'M1.15 2.9C1.4 2.8 1.6 2.6 1.7 2.45M.5 4C1.2 3.9 1.9 3.6 2.4 3.2M-2.75 4.05L-2.55 3.8M-2.4 4.65L-2.2 4.4',
+  [[-3.78,2.22,.95,.75],[-4.32,2.85,.9,.8],[-4.46,3.62,.7,.85],[-.28,1.88,.25,.95]],'M.8 3.2C.2 3.55-.7 3.75-1.5 3.6-2.3 3.4-2.9 2.75-3.4 2.15M.7 1.9C.4 1.75.1 1.65-.2 1.68')});
+ // ---- far arm: shoulder, elbow out to the side, forearm coming back in to the wrist; the wide sleeve hangs to a point below the wrist, all one piece with the arm
+ pl('~M3.6-9.8C7.2-10 9.7-8 11.5-5.1 12.8-3 14-.9 13.9.9 13.8 4 13.6 7.2 '+n(14+a1*.5)+' 10.8 12 10.2 10.4 8.8 9.9 7Q10.2 4.6 8.3 2.8C9.7 2 10.4.6 10-.7 8.6-3 6.6-4.6 4.4-5.4z',lg(5,-9,14,4,'#2a2078','#372b94','#4f3fb4'),.3);
+ S('rgba(10,6,40,.5)',.42,'~M11.8 5.6C12 7 12.4 8 '+n(13+a1*.4)+' 9.2');S('rgba(10,6,40,.5)',.42,'M10-.7C11-.5 11.6-.6 12.2-1M10.2-.2C10.8.4 11.4.7 12.1.7M7.6-6.6C8.8-5.9 9.8-5 10.6-3.9');S('rgba(143,230,255,.45)',.24,'M9.2-7.2C10.8-5.6 12.3-3 13-.8');star(12,-2.7,.4);
+ const inCuff=(d,fn)=>{g.save();g.clip(P(d));fn();g.restore()},cuff=(open,back,lip,q)=>{F('#0a0628',open);S(CY,.26,back);return()=>{F(q,lip[0]);S(OL,.8,lip[1]);S(CY,.32,lip[1]);S('rgba(143,230,255,.45)',.22,lip[2])}},
+ farHand=()=>{const lip=cuff('M8.3 2.8Q8 5.4 9.9 7 10.2 4.6 8.3 2.8z','M8.3 2.8Q8 5.4 9.9 7',['M8.3 2.8Q10.2 4.6 9.9 7L11.2 6.2Q11.6 3.8 9.5 2z','M8.3 2.8Q10.2 4.6 9.9 7','M9.5 2Q11.6 3.8 11.2 6.2'],lg(8,2,12,6,'#33289a','#5a4cc4'));inCuff('M8.3 2.8Q10.2 4.6 9.9 7L9.6 16-8 16-8-8 8-8z',lowHand);lip()};
+ // ---- body: high-collared bodice of folded night, a star burning at the heart
+ pl('M-4.9-10C-5.4-7.4-4.2-4.6-3-1.2L2.2-1.2C3.2-3.6 4.6-6.4 4-10L1.6-11.4-1.6-11.4z',lg(-5,-9,4,-3,'#4a3cb4','#2a2078','#171050'),.32);
+ S('rgba(143,230,255,.75)',.26,'M-4.4-7.4C-2.4-5.2-.4-4.8 1.4-3 2.4-4.4 3.2-5.6 3.9-7.6M-3.6-3.8C-2-3.2-.2-2.4 1.2-1.3M1.4-3L1.2-1.3');S('rgba(10,6,40,.5)',.4,'M-3.6-6.2C-3.4-4.6-2.8-3-2.2-1.6');
+ F('rgba(255,120,190,.38)','M2.2-1.2C3.2-3.6 4.6-6.4 4-10L3.2-10.4C3.6-7 2.6-4 1.4-1.2z');
+ halo(1.3,-6.9,2.6,'143,230,255',.8*tw(1));star(1.3,-6.9,1.5);star(1.3,-6.9,.7,'#8fe6ff');
+ // girdle of small stars
+ S(OL,1,'M-2.8-1.25C-1.8-.8-.8-.65 0-.65');S('#8fd4f4',.5,'M-2.8-1.25C-1.8-.8-.8-.65 0-.65');
+ // ---- the galaxy, squeezed between her palms
+ const R0=()=>{halo(gx,gy,8,'255,110,190',.36+.16*sq);at(gx,gy,-.5,1,()=>{g.scale(1.06-sq*.06,.8+sq*.06);halo(0,0,gr+.5,'255,110,170',.9);halo(0,0,gr*.86,'255,205,110',.95);
+   g.save();g.rotate(RM?0:t*1.5);for(const[c,wd]of[['rgba(120,30,90,.55)',1.05],['#fff0c0',.58]]){g.strokeStyle=c;g.lineWidth=wd;for(const k of[0,2.094,4.189]){g.beginPath();for(let i=0;i<=14;i++){const a=k+i*.21,r=.5+i*(gr-.55)/14;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.stroke()}}
+   for(let i=0;i<14;i++){const a=i*2.4,r=1.4+(i*.37)%2.8;dot(Math.cos(a)*r,Math.sin(a)*r,.15,.9)}g.restore();halo(0,0,2.5,'255,255,235',1);F('#fffdf0','M-1.15 0a1.15 1.15 0 102.3 0a1.15 1.15 0 10-2.3 0z')})};
+ R0();farHand();
+ // energy crackling from her fingertips, re-rolled 12 times a second; sparks squeezed out of the open sides
+ if(!RM){const fr=Math.floor(t*12);g.strokeStyle='rgba(215,248,255,.95)';g.lineWidth=.2;g.beginPath();for(const a of[.95,2.9,-1.45,-.1]){const r=gr+.4;g.moveTo(gx+Math.cos(a)*r,gy+Math.sin(a)*r);for(let k=1;k<4;k++){const q=a+(hash(fr+k,a*9|0)-.5)*.7,u=r-k*r*.24;g.lineTo(gx+Math.cos(q)*u,gy+Math.sin(q)*u)}}g.stroke();
+  for(let i=0;i<8;i++){const k=(t*.8+i/8)%1,a=(i%2?.45:3.75)+Math.sin(i*2.7)*.35,r=gr+k*4.2;dot(gx+Math.cos(a)*r,gy+Math.sin(a)*r,.2*(1-k*.5),1-k,i%3?GD:'#ff8ac0')}}
+ // ---- near arm: elbow drawn back, long sleeve falling from the forearm, hand under the galaxy
+ {
+  pl('~M-5-9.6C-7.2-7.8-8.6-5-9-2-9.2 0-8.2 1.2-6.4 1-4.8 1.2-3.8 3.2 '+n(-3.6+a1*.5)+' 6 -.8 4.6 1.6 1.6 2.4-1.7Q.8-3.5.9-5.6C-1-5.2-3.2-4.5-4.7-3.7-4.1-5.4-3.5-7.6-3.3-9.6z',lg(-7,-9,-2,1,'#4a3cb4','#2f247e','#4636a8'),.34);
+  S('rgba(10,6,40,.5)',.42,'~M-1.4-1C-1.6 1-2 2.6 '+n(-2.8+a1*.4)+' 4.2M.6-1.2C.4.2-.2 1.6-1 2.8');S('rgba(10,6,40,.55)',.45,'M-5.1-3.4C-5.7-3-6.3-2.5-6.7-1.9M-4.7-2.9C-4.9-2.5-5.2-1.7-5.2-.9');S('rgba(143,230,255,.45)',.26,'M-6.6-7C-7.6-5.2-8.1-3.2-8.1-1.2');
+  for(const[x,y,r,p]of[[-6.2,-5.4,.45,1],[-3,-1.6,.4,3.6]]){g.globalAlpha=A0*tw(p);star(x,y,r)}g.globalAlpha=A0}
+  {const lip=cuff('M.9-5.6Q2.7-4 2.4-1.7.8-3.5.9-5.6z','M.9-5.6Q2.7-4 2.4-1.7',['M.9-5.6Q.8-3.5 2.4-1.7L1.2-1Q-.6-3-.5-5.25z','M.9-5.6Q.8-3.5 2.4-1.7','M-.5-5.25Q-.6-3 1.2-1'],lg(-2,-5,2,-1,'#5a4cc4','#33289a'));inCuff('M.9-5.6Q.8-3.5 2.4-1.7L3 10 20 10 20-16 1-16z',topHand);lip()}
+ // ---- shoulders: folded blades of night, the near one larger
+ pl('M3-10.2C5-11.4 7.4-12 10.4-14.2 9.8-11.4 8.4-9 5.6-7.8z',lg(3,-8,10,-14,'#231a62','#6a5cd4'),.28);
+ pl('M-3-10.8C-6.4-11-9.4-12.4-13.6-12.2-11.4-10.4-9.6-8-6.4-6.8-5-7-3.6-8.4-3-10.8z',lg(-3,-8,-13,-12,'#2c2178','#5a4cc4','#a9dcff'),.32);
+ pl('M-2.4-11.4C-5.4-12.4-7.4-14.4-10.8-16-9.8-13.2-8.4-10.2-5-8.6-3.6-9-2.6-10-2.4-11.4z',lg(-3,-9,-10,-16,'#372c92','#6a5cd4','#c8f2ff'),.32);star(-13.6,-12.2,.8);star(-10.8,-16,.8);star(10.4,-14.2,.7);
+ // ---- neck and tall collar
+ pl('M-.8-13.8L3.4-13.4 3-10.4C1.8-9.6.2-9.8-.8-10.8z',lg(-1,-13,3,-10,'#4a3cb4','#171050'),.22);
+ pl('M-3-10C-3.6-11.8-3.4-13.4-2.6-14.8-1.4-13-.2-11.6 1.8-10.6 3-11.2 4.2-12.2 5-13.4 5.4-11.8 5-10.4 4.2-9.4 2.2-8.6-.6-8.8-3-10z',lg(-3,-12,5,-10,'#5a4cc4','#231a62'),.3);
+ // ---- head bowed toward the galaxy: smooth dark mask, two glowing eyes, a star on the brow
+ g.save();g.translate(1.6,-14);g.rotate(.13+sn(1.2)*.015);g.translate(-1.6,14);
+ pl('M-2-18.6C-2.1-21.8.4-23 2.4-22.9 4.8-22.8 6-21 5.9-18.6 5.9-17.4 5.6-16.6 5.6-15.8 5.5-14.2 4.4-12.6 3.2-11.9 1.8-12.2-.2-13.6-1.2-15.2-1.8-16.2-2-17.4-2-18.6z',lg(-2,-20,6,-13,'#4a3cb0','#241b6a','#120b40'),.26);
+ F('rgba(255,120,190,.4)','M5.9-18.6C5.9-17.4 5.6-16.6 5.6-15.8 5.5-14.2 4.4-12.6 3.2-11.9 4-13.4 4.8-14.8 4.9-16.4z');
+ S('rgba(160,225,255,.35)',.22,'M4-16.3C4.3-15.8 4.6-15.3 4.5-15 4.3-14.7 3.9-14.7 3.6-14.8');
+ {const gl=RM?.9:.8+.2*Math.sin(t*2.2);halo(1.7,-16.7,2.2,'143,230,255',.75*gl);halo(5,-16.7,1.4,'143,230,255',.7*gl);F('#f2feff','M-.1-16.65C1-16.75 2.2-16.7 3.15-16.35 2.5-15.75 1-15.6-.1-16.65zM5.75-16.65C5.2-16.75 4.6-16.65 4.2-16.35 4.5-15.85 5.2-15.85 5.75-16.65z');
+  S('#0a0628',.26,'M-.4-16.75C.9-16.9 2.2-16.85 3.2-16.4M5.85-16.75C5.2-16.88 4.6-16.78 4.15-16.4');S('#a4dcff',.36,'M-.6-17.85C.5-18.15 1.9-18.05 3.1-17.55M4.35-17.55C4.8-17.85 5.3-17.95 5.8-17.85');
+  S('rgba(170,225,255,.85)',.24,'M2.4-13.35C2.9-13.42 3.6-13.42 4.2-13.36');S('rgba(170,225,255,.35)',.16,'M2.9-12.85C3.2-12.8 3.5-12.8 3.75-12.85')}
+ for(const[x,y,p]of[[-.4,-15.2,0],[.6,-14.4,1.3],[1.6,-14.9,2.4],[-.9,-17.8,3.3],[5,-18.6,4]])dot(x,y,.16,tw(p));
+ // hair over the brow, swept back, with a long lock down the near side
+ pl('~M3.4-23.3C6-22.8 6.6-20.6 6.3-18.2 5.8-19.8 4.8-20.8 3.4-21.2 1.6-20.8-.2-19.8-1-17.6-1.5-15.6-1.4-13.6-2-11.4-2.6-9 '+n(-3.8+a1*.3)+'-7.4 '+n(-3.2+a1*.4)+'-4.6 '+n(-5.2+a1*.4)+'-6.2 -5.2-9-4.6-11.6-4.2-13.8-5-15.4-4.4-18-3.6-21.6-.4-23.8 3.4-23.3z',lg(3,-23,-4,-5,'#4a35b4','#7a48dc','#c858dc','#ff96cc'),.28);
+ S('rgba(255,215,248,.65)',.26,'~M2.6-22.4C-.4-22-2.6-20.2-3-17.2-3.4-14.6-2.8-13-3.4-10.8-3.8-9.2 '+n(-4.4+a1*.3)+'-7.8 '+n(-4+a1*.4)+'-6.4M3.6-22.4C4.8-21.8 5.6-20.8 5.8-19.8');
+ // circlet
+ S(OL,.6,'M-1.2-18.2C.2-19.8 2-20.4 3.7-20.4 4.8-20.2 5.6-19.6 6-18.8');S('#c4eeff',.26,'M-1.2-18.2C.2-19.8 2-20.4 3.7-20.4 4.8-20.2 5.6-19.6 6-18.8');halo(3.7,-20.6,2.2,'143,230,255',.75);star(3.7,-20.3,1.5);star(3.7,-20.3,.7,'#8fe6ff');
+ S('#bfeaff',.18,'M-1.9-15.6L-1.8-13.6');star(-1.8,-13,.75);
  g.restore();
- g.save();g.fillStyle='#fffbe8';g.shadowColor='#ffcf6a';g.shadowBlur=10;g.beginPath();g.ellipse(gx,gy,.75*sq,.95,0,0,7);g.fill();g.restore();
- // light squeezed out of the top and bottom: thin rays and sparks shooting away from the pressure
- for(const v of[-1,1]){const rg=g.createLinearGradient(gx,gy,gx,gy+v*5.5);rg.addColorStop(0,'rgba(255,220,130,.55)');rg.addColorStop(1,'rgba(255,220,130,0)');g.fillStyle=rg;
-  g.beginPath();g.moveTo(gx-1.1*sq,gy+v*1.8);g.lineTo(gx+1.1*sq,gy+v*1.8);g.lineTo(gx+.25,gy+v*5.5);g.lineTo(gx-.25,gy+v*5.5);g.closePath();g.fill();
-  for(let i=0;i<3;i++){const k=(t*1.3+i/3+(v>0?.17:0))%1;dot(gx+Math.sin(i*2.7+v)*1.1*k,gy+v*(2+k*4),.17,1-k,'#ffcf6a')}}
- // crackling energy between her fingertips and the galaxy (re-rolls 12 times a second)
- const fr=Math.floor(t*12);g.strokeStyle='rgba(190,245,255,.9)';g.lineWidth=.2;g.beginPath();
- for(const d of[-1,1])for(let j=0;j<2;j++){const y0=gy-1.6+j*2.4+hash(fr,j+d*3)*.6;let x=d*(hw-.1),y=y0;g.moveTo(x,y);for(let k=1;k<=3;k++){x=d*(hw-.1)-d*k*(hw-1.3)/3;y=y0+(hash(fr+k,j*7+d)-.5)*1.1+(gy-y0)*k/3;g.lineTo(x,y)}}
- g.stroke();
- // hands: relaxed human hands curved around the galaxy, palms pressing in from each side. The palm follows the galaxy's round edge;
- // the four fingers are drawn one by one, each a different length, curling up and over the top along the curve with the tips bending
- // in (little finger at the back, index at the front); the thumb wraps forward around the lower front. Positions are taken on circles
- // around the galaxy centre, so the hand keeps hugging it as the squeeze pulses
- const skin='#30277a',rim='rgba(143,230,255,.9)',R=hw-.45;
- for(const d of[-1,1]){const at=(a,r)=>[gx+d*r*Math.cos(a),gy+r*Math.sin(a)];
-  const curve=(a0,a1,r0,r1,w,n=9)=>{g.beginPath();for(let i=0;i<=n;i++){const s=i/n,[x,y]=at(a0+(a1-a0)*s,r0+(r1-r0)*s*s);i?g.lineTo(x,y):g.moveTo(x,y)}
-   g.strokeStyle=rim;g.lineWidth=w+.16;g.stroke();g.strokeStyle=skin;g.lineWidth=w;g.stroke()};
-  g.lineCap='round';g.lineJoin='round';
-  // palm: a curved pad from below the middle of the galaxy up to the knuckles, hugging its edge; the wrist runs down and out to the arm
-  g.beginPath();for(let i=0;i<=10;i++){const[x,y]=at(.72-1.12*i/10,R);i?g.lineTo(x,y):g.moveTo(x,y)}
-  for(let i=0;i<=10;i++){const[x,y]=at(-.4+1.12*i/10,R+.85+.12*Math.sin(i/10*Math.PI));g.lineTo(x,y)}g.closePath();
-  g.fillStyle=skin;g.fill();g.strokeStyle=rim;g.lineWidth=.16;g.stroke();
-  // fingers, back to front: little, ring, middle, index; start at the knuckle line and curl over the top
-  for(const[a0,a1,r0,r1,w]of[[-.34,-.78,R+.78,R+.55,.27],[-.37,-.95,R+.56,R+.3,.3],[-.4,-1.08,R+.34,R+.05,.31],[-.42,-1,R+.12,R-.12,.3]]){
-   curve(a0,a1,r0,r1,w);const am=a0+(a1-a0)*.45,rm=r0+(r1-r0)*.2,[kx,ky]=at(am,rm),[tx,ty]=at(a1,r1);
-   g.strokeStyle='rgba(143,230,255,.45)';g.lineWidth=.08;g.beginPath();g.arc(kx,ky,w*.4,0,7);g.stroke();// middle joint
-   g.fillStyle='rgba(210,240,255,.6)';g.beginPath();g.arc(tx,ty,.1,0,7);g.fill()}// nail glint at the tip
-  // thumb: from the heel of the palm it wraps forward round the lower front of the galaxy, tip curling in
-  curve(.8,.32,R+.55,R-.2,.32,7);{const[tx,ty]=at(.32,R-.2);g.fillStyle='rgba(210,240,255,.6)';g.beginPath();g.arc(tx,ty,.1,0,7);g.fill()}
-  g.lineCap='butt';g.lineJoin='miter';
-  {const[x,y]=at(.25,R+.7);dot(x,y,.1,.7)}// a star on the back of the hand
-  g.globalAlpha=.55;g.strokeStyle='#ffcf6a';g.lineWidth=.35;g.beginPath();for(let i=0;i<=8;i++){const[x,y]=at(.6-1.1*i/8,R-.1);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.globalAlpha=1}// gold glow where the palm meets the light
-
- // blade pauldrons, dark with cyan edges
- for(const d of[-1,1]){poly(body,d*3.4,-10.2,d*13,-10.6,d*7,-7.6,d*4,-7.4);poly(deep,d*7,-7.6,d*13,-10.6,d*9,-8);poly(body,d*6,-10.3,d*7.6,-13.4,d*8.6,-10.4);
-  g.beginPath();g.moveTo(d*3.4,-10.2);g.lineTo(d*13,-10.6);g.lineTo(d*7,-7.6);g.moveTo(d*6,-10.3);g.lineTo(d*7.6,-13.4);g.lineTo(d*8.6,-10.4);edge();dot(d*13,-10.6,.25,.9)}
- // head, bowed a little toward the galaxy
- g.save();g.translate(0,.4);
- g.fillStyle=body;g.fillRect(-.9,-12.5,1.8,3.2);for(const d of[-1,1])poly(body,d*1,-11.2,d*3.6,-12.6,d*1.4,-10.2);
- for(const[a,L,w]of[[-1.2,6,.9],[1.2,6,.9],[-.72,8.3,1],[.72,8.3,1],[-.33,10.5,1.1],[.33,10.5,1.1],[0,12,1.2]]){
-  const ca=Math.sin(a),sa=-Math.cos(a),bx=ca*2.2,by=-17.5+Math.abs(a)*1.2,nx=-sa,ny=ca,tx=bx+ca*L,ty=by+sa*L,mx=bx+ca*L*.3,my=by+sa*L*.3;
-  poly(body,bx+nx*w,by+ny*w,mx+nx*w*1.5,my+ny*w*1.5,tx,ty,mx,my);poly(deep,bx-nx*w,by-ny*w,mx-nx*w*1.5,my-ny*w*1.5,tx,ty,mx,my);
-  g.globalAlpha=.8;g.beginPath();g.moveTo(bx+nx*w,by+ny*w);g.lineTo(mx+nx*w*1.5,my+ny*w*1.5);g.lineTo(tx,ty);g.lineTo(mx-nx*w*1.5,my-ny*w*1.5);g.lineTo(bx-nx*w,by-ny*w);edge();g.globalAlpha=1;
-  dot(tx,ty,.4,.5+.5*Math.abs(Math.sin(t*2+a*3)))}
- const fg=g.createLinearGradient(-3,-15,3.3,-15);fg.addColorStop(0,'#2a2268');fg.addColorStop(1,'#0e0b2c');g.fillStyle=fg;
- g.beginPath();g.ellipse(0,-15.3,3.3,4,0,0,7);g.fill();poly(fg,-2.5,-14,2.5,-14,0,-10.9);
- g.strokeStyle='rgba(143,230,255,.55)';g.lineWidth=.25;g.beginPath();g.ellipse(0,-15.3,3.3,4,0,0,7);g.stroke();
- for(let i=0;i<6;i++)dot(hash(i,11)*4.4-2.2,-17.5+hash(i,12)*5,.12,.5+.4*Math.abs(Math.sin(t*2.5+i)));
- const ey=-15.3;g.save();g.shadowColor=cy;g.shadowBlur=5;g.fillStyle='#eaffff';g.globalAlpha=.75+.25*Math.sin(t*2.2);// eyes lowered to the galaxy
- for(const d of[-1,1]){g.beginPath();g.moveTo(d*.45,ey);g.quadraticCurveTo(d*1.25,ey-.6,d*2.05,ey-.15);g.quadraticCurveTo(d*1.3,ey+.35,d*.45,ey);g.closePath();g.fill()}g.restore();
- g.fillStyle=cy;g.shadowColor=cy;g.shadowBlur=7;astralStar(0,-18.4,.85);g.shadowBlur=0;
  g.restore();
- g.restore();
-}
+}})();
 // Lich Overlord skin: navy robe, violet lining, gold trim, hood, bone spikes, ringed staff
 // remodel: the game's one undead skin. Violet soul fire in the sockets and behind the ribs, a phylactery gem orbiting the staff, a tattered hem, bone horns on a gold headpiece;
 // the robe is open over a skeletal ribcage, violet stoles hang to the hem and the free hand is raised in a bony claw (generic lich cues from the user's references)
