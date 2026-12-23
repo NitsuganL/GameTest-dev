@@ -333,7 +333,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
       <div class="mbtns"><button class="go mbtn" id="bStart">Start</button><button class="mbtn" id="bUpg">Upgrades</button><button class="mbtn" id="bSkins">Skins</button><button class="mbtn" id="bSet">Settings</button></div>
       <button class="skinbox" id="bSkinBox"></button>
     </div>
-    <p class="mfoot"><button class="linkbtn" id="bHow" aria-expanded="false" aria-controls="howTxt">How to play</button><button class="linkbtn" id="bExp">Export save</button><button class="linkbtn" id="bImp">Import save</button><button class="linkbtn" id="bInstall" hidden>Install app</button><button class="linkbtn" id="bDl" hidden>Download game</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="howTxt" hidden>WASD or arrow keys to move. On touch screens, drag anywhere. P or Esc pauses, M mutes, N turns the music off. Beat a map to unlock its Frenzy mode, the same run at 1.5x speed.</span><small class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></small></p>
+    <p class="mfoot"><button class="linkbtn" id="bHow" aria-expanded="false" aria-controls="howTxt">How to play</button><button class="linkbtn" id="bExp">Export save</button><button class="linkbtn" id="bImp">Import save</button><button class="linkbtn" id="bInstall" hidden>Install app</button><button class="linkbtn" id="bDl" hidden>Download game</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="howTxt" hidden>WASD or arrow keys to move. On touch screens, drag anywhere. P or Esc pauses, M mutes, N turns the music off. Beat a map to unlock its Frenzy mode, the same run at 2x speed.</span><small class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></small></p>
   </div><button id="bDev" class="devtog" aria-pressed="false">Debug: unlock all</button></section>
   <section class="ov" id="upg"><div class="wrap">
     <div class="uhead"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Upgrades</h2><span class="coins" id="uCoins" role="status"></span><button class="back">Back</button></div>
@@ -411,7 +411,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=46;const GAME_LABEL='0.8.4';
+const GAME_VER=47;const GAME_LABEL='0.8.5';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -561,7 +561,7 @@ const EN={
 const MAPS={cave:{name:'Toxic Cave',d:'Goblins, orcs and rat riders between boulders and acid pools.',lv:'Normal',hard:1,mob:{},fins:['hydra'],minis:['apc','ratking','ooze','brood']},
  grave:{name:'Graveyard',d:'The undead rise. Liches shoot from afar and empower the dead.',lv:'Hard: +50% monster health and damage, better chest prizes',hard:1.5,
   mob:{drone:'skel',walker:'zomb',bike:'dog',gunner:'ulich',tank:'golem',apc:'dknight'},fins:['keeper','dragon'],minis:['dknight','banshee','abom','horse']}};
-const FRENZY=1.5;// Frenzy mode (owner's request, dev 0.8.4): the whole run plays this much faster; unlocked per map by beating it
+const FRENZY=2;// Frenzy mode (owner's request, dev 0.8.4): the whole run plays this much faster; unlocked per map by beating it
 let MAP='cave';// map being played (save.map remembers the last pick)
 const mob=k=>MAPS[MAP].mob[k]||k;
 const SLAM_R=205,SLAM_W=1.15,RISE=.9;// Gravekeeper: slam radius, wind-up time (the warning circle), how long a zombie takes to climb out
@@ -1438,7 +1438,7 @@ function mapPic(k){if(MPIC[k])return MPIC[k];const c=document.createElement('can
  try{g.scale(z,z);g.translate(w/2-cx,h/2-cy);floorStatic(cx-w/2-160,cy-h/2-160,cx+w/2+160,cy+h/2+160);
   for(const[r,x,y,f]of[['drone',-190,40,1],['drone',-150,82,1],['walker',-96,34,1],['bike',-30,88,1],['gunner',196,-20,-1],['tank',128,52,-1],['apc',40,-6,1]]){const t=mob(r),d=EN[t];g.save();g.translate(cx+x,cy+y);g.scale(1.3*f,1.3);(d.und?paintUndead:paintEnemy)(g,t,d.r,.05);g.restore()}}
  finally{g=g0;setMap(m0)}return MPIC[k]=c}
-function openMaps(){const last=MAPS[save.map]?save.map:'cave';$('#mpk').innerHTML=Object.keys(MAPS).map((k,i)=>`<div class="mcell"><button class="card mcard" data-map="${k}" aria-keyshortcuts="${i+1}">${k===last?'<span class="last">Last used</span>':''}<span class="t">${MAPS[k].name}</span><span class="d">${MAPS[k].d}</span><span class="lv">${MAPS[k].lv}</span></button>${save.won[k]?`<button class="fzb" data-fz="${k}"><b>Frenzy mode</b><span>1.5x speed</span></button>`:`<button class="fzb" disabled><b>Frenzy mode</b><span>Beat this map to unlock</span></button>`}</div>`).join('');
+function openMaps(){const last=MAPS[save.map]?save.map:'cave';$('#mpk').innerHTML=Object.keys(MAPS).map((k,i)=>`<div class="mcell"><button class="card mcard" data-map="${k}" aria-keyshortcuts="${i+1}">${k===last?'<span class="last">Last used</span>':''}<span class="t">${MAPS[k].name}</span><span class="d">${MAPS[k].d}</span><span class="lv">${MAPS[k].lv}</span></button>${save.won[k]?`<button class="fzb" data-fz="${k}"><b>Frenzy mode</b><span>${FRENZY}x speed</span></button>`:`<button class="fzb" disabled><b>Frenzy mode</b><span>Beat this map to unlock</span></button>`}</div>`).join('');
  document.querySelectorAll('#mpk .mcard').forEach(b=>b.prepend(mapPic(b.dataset.map)));show('#mpick');(save.fz&&$(`[data-fz="${last}"]`)||$(`[data-map="${last}"]`)).focus()}
 function markWin(){if(save.won[MAP])return;save.won={...save.won,[MAP]:1};store();R.newFz=1}// a win counts from the moment the final boss falls or 10:00 is reached
 const fzNews=()=>R.newFz?` Frenzy mode unlocked for the ${MAPS[MAP].name}!`:'';
@@ -1457,7 +1457,7 @@ const bchip=(k,name,l,mx,col)=>`<span class="bchip"><span style="color:${col}">$
 const syncProxies=()=>document.querySelectorAll('[data-proxy]').forEach(b=>{const s=$('#'+b.dataset.proxy);b.textContent=s.textContent;b.setAttribute('aria-pressed',s.getAttribute('aria-pressed'))});
 function pause(){if(state!=='play')return;state='pause';
  const hp=Math.ceil(Math.max(0,R.hp)),mx=Math.round(S.maxhp);
- $('#pStat').innerHTML=[[`${hp} / ${mx}<i><b style="display:block;width:${hp/mx*100}%"></b></i>`,'Health'],[fmt(R.t)+(R.endless?'':' <small>/ 10:00</small>'),(R.endless?'Endless':'Time')+(R.fz?' \u00d71.5':'')],[R.lvl,'Level'],[Math.floor(R.coins),'Gold'],[R.kills,'Slain']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#pStat').innerHTML=[[`${hp} / ${mx}<i><b style="display:block;width:${hp/mx*100}%"></b></i>`,'Health'],[fmt(R.t)+(R.endless?'':' <small>/ 10:00</small>'),(R.endless?'Endless':'Time')+(R.fz?' \u00d7'+FRENZY:'')],[R.lvl,'Level'],[Math.floor(R.coins),'Gold'],[R.kills,'Slain']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#pWl').innerHTML=Object.entries(R.w).map(([k,l])=>bchip(k,WP[k].name,l,WMAX,WP[k].col)).join('');
  $('#pPl').innerHTML=Object.entries(R.p).map(([k,l])=>bchip(k,PS[k].name,l,pmax(k),'#d9a441')).join('')||'<span class="sub">None yet</span>';
  $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;$('#cBg').checked=!!save.bg;syncProxies();oriNote('');setOri();
@@ -2946,8 +2946,8 @@ function hud(){
  const hpf=Math.max(0,R.hp)/S.maxhp;
  if(hpf<.3&&R.hp>0){const a=RM?.32:.22+.18*Math.max(0,Math.sin(R.t*7)),lg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);lg.addColorStop(0,'rgba(200,20,40,0)');lg.addColorStop(1,`rgba(200,20,40,${a})`);g.fillStyle=lg;g.fillRect(0,0,W,H);if(state==='play')sfx('heart',850)}
  // timer with the 10:00 goal; the bar under it marks 5:00, where the treasure chest is earned
- {const tt=fmt(R.t),gl=R.endless?'ENDLESS':'/ 10:00';F(700,24,'"Cinzel"');const w1=g.measureText(tt).width;F(600,14);const w2=g.measureText(gl).width,w3=R.fz?34:0,x0=W/2-(w1+8+w2+w3)/2;// time and goal centred as one group
-  g.textAlign='left';F(700,24,'"Cinzel"');g.fillStyle='#efe6d8';g.fillText(tt,x0,46);F(600,14);g.fillStyle=R.endless?'#ff8a8a':'#b3a493';g.fillText(gl,x0+w1+8,46);if(R.fz){F(700,14);g.fillStyle='#ff9a3a';g.fillText('\u00d71.5',x0+w1+w2+15,46)}g.textAlign='center'}
+ {const tt=fmt(R.t),gl=R.endless?'ENDLESS':'/ 10:00';F(700,24,'"Cinzel"');const w1=g.measureText(tt).width;F(600,14);const w2=g.measureText(gl).width,w3=R.fz?23:0,x0=W/2-(w1+8+w2+w3)/2;// time and goal centred as one group
+  g.textAlign='left';F(700,24,'"Cinzel"');g.fillStyle='#efe6d8';g.fillText(tt,x0,46);F(600,14);g.fillStyle=R.endless?'#ff8a8a':'#b3a493';g.fillText(gl,x0+w1+8,46);if(R.fz){F(700,14);g.fillStyle='#ff9a3a';g.fillText('\u00d7'+FRENZY,x0+w1+w2+15,46)}g.textAlign='center'}
  {const tw=150,tx=W/2-tw/2,ty=53,cx=tx+tw/2,got=R.t>=300;g.fillStyle='#24181c';g.fillRect(tx,ty,tw,4);g.fillStyle='#b08a48';g.fillRect(tx,ty,tw*Math.min(1,R.t/600),4);
   g.fillStyle=got?'#ffd27a':'#6a5a4a';g.fillRect(cx-1.5,ty-3,3,10);if(got&&!R.chestT){R.chestT=1;toast('Treasure chest earned')}}
  // HUD LAYOUT (v7, owner's request): health, gold and slain at the top-right; weapon and boost icons at the top-left.
