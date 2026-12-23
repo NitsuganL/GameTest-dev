@@ -193,7 +193,9 @@ button.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}button.locked 
 #mpick .mcard{display:flex;flex-direction:column;align-content:normal;padding:10px;gap:4px}#mpick .mcard .lv{margin-top:auto}
 .mcard canvas{position:static;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:4px;border:2px solid #0b1020;margin-bottom:4px;touch-action:auto}
 #mpick .card.mcard .last{left:18px;right:auto;top:18px;transform:none;width:max-content;max-width:none}
-@media (max-height:520px) and (orientation:landscape){.mcard canvas{aspect-ratio:3/1}}
+@media (max-height:520px) and (orientation:landscape){.mcard canvas{aspect-ratio:4/1}#mpick .sub{display:none}#mpick .cards{margin:10px 0}}
+#mpick .mcell{display:flex;flex-direction:column;gap:8px}#mpick .mcard{flex:1}
+.fzb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;min-height:44px;padding:8px 14px;border-color:#a8542a;background:#2c1712;color:#ffb070;text-align:left}.fzb span{font-size:14px;color:#e8c8b0}.fzb:hover:not(:disabled),.fzb:focus-visible{border-color:#ff9a3a;background:#43211a}.fzb:disabled{border-color:var(--line);background:var(--panel);color:var(--dim)}.fzb:disabled span{color:var(--dim)}
 @media (max-width:600px){#mpick .cards{grid-template-columns:1fr}.mcard canvas{aspect-ratio:5/2}}
 #wpick .card.locked{opacity:.55;filter:grayscale(.5);cursor:default}
 :is(#wpick,#mpick) .card .last{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:0 7px;border-radius:999px;background:#d9a441;color:#1a0f04;font:700 10px/1.6 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:none;white-space:nowrap}/* same as the Skins "Equipped" tag */
@@ -331,7 +333,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
       <div class="mbtns"><button class="go mbtn" id="bStart">Start</button><button class="mbtn" id="bUpg">Upgrades</button><button class="mbtn" id="bSkins">Skins</button><button class="mbtn" id="bSet">Settings</button></div>
       <button class="skinbox" id="bSkinBox"></button>
     </div>
-    <p class="mfoot"><button class="linkbtn" id="bHow" aria-expanded="false" aria-controls="howTxt">How to play</button><button class="linkbtn" id="bExp">Export save</button><button class="linkbtn" id="bImp">Import save</button><button class="linkbtn" id="bInstall" hidden>Install app</button><button class="linkbtn" id="bDl" hidden>Download game</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="howTxt" hidden>WASD or arrow keys to move. On touch screens, drag anywhere. P or Esc pauses, M mutes, N turns the music off.</span><small class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></small></p>
+    <p class="mfoot"><button class="linkbtn" id="bHow" aria-expanded="false" aria-controls="howTxt">How to play</button><button class="linkbtn" id="bExp">Export save</button><button class="linkbtn" id="bImp">Import save</button><button class="linkbtn" id="bInstall" hidden>Install app</button><button class="linkbtn" id="bDl" hidden>Download game</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="howTxt" hidden>WASD or arrow keys to move. On touch screens, drag anywhere. P or Esc pauses, M mutes, N turns the music off. Beat a map to unlock its Frenzy mode, the same run at 1.5x speed.</span><small class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></small></p>
   </div><button id="bDev" class="devtog" aria-pressed="false">Debug: unlock all</button></section>
   <section class="ov" id="upg"><div class="wrap">
     <div class="uhead"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Upgrades</h2><span class="coins" id="uCoins" role="status"></span><button class="back">Back</button></div>
@@ -409,7 +411,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=45;const GAME_LABEL='0.8.3';
+const GAME_VER=46;const GAME_LABEL='0.8.4';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -559,6 +561,7 @@ const EN={
 const MAPS={cave:{name:'Toxic Cave',d:'Goblins, orcs and rat riders between boulders and acid pools.',lv:'Normal',hard:1,mob:{},fins:['hydra'],minis:['apc','ratking','ooze','brood']},
  grave:{name:'Graveyard',d:'The undead rise. Liches shoot from afar and empower the dead.',lv:'Hard: +50% monster health and damage, better chest prizes',hard:1.5,
   mob:{drone:'skel',walker:'zomb',bike:'dog',gunner:'ulich',tank:'golem',apc:'dknight'},fins:['keeper','dragon'],minis:['dknight','banshee','abom','horse']}};
+const FRENZY=1.5;// Frenzy mode (owner's request, dev 0.8.4): the whole run plays this much faster; unlocked per map by beating it
 let MAP='cave';// map being played (save.map remembers the last pick)
 const mob=k=>MAPS[MAP].mob[k]||k;
 const SLAM_R=205,SLAM_W=1.15,RISE=.9;// Gravekeeper: slam radius, wind-up time (the warning circle), how long a zombie takes to climb out
@@ -755,10 +758,11 @@ const buffTxt=k=>SKIN_BUFF[k][0](MSTM(k));
 const SPIN=k=>!!SKINS[k].chest;
 const owned=k=>!(SKINS[k].chest||SKINS[k].price)||!!save.skins[k];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{...s.up},unlock:{missiles:1,...s.unlock},skins:{...s.skins}}}catch(e){}
+if(!save.won||typeof save.won!=='object'||Array.isArray(save.won))save.won=save.best>=600?{cave:1}:{};// maps beaten, each unlocks its Frenzy mode (dev 0.8.4); older saves only knew the cave
 if((save.skinV||0)<2){save.skinV=2;save.skin='default'}// one-time switch of older saves to the new default skin
 // debug mode (menu toggle, or #debug in the address): everything unlocked and nothing saved; realSave holds the real progress to restore when it is turned off
 let DEBUG=location.hash==='#debug',realSave=null;
-const unlockAll=s=>({...s,coins:99999,unlock:Object.fromEntries(Object.keys(WP).map(k=>[k,1])),up:Object.fromEntries(SHOP.map(it=>[it.id,it.max])),skins:Object.fromEntries(Object.keys(SKINS).map(k=>[k,1]))});
+const unlockAll=s=>({...s,coins:99999,unlock:Object.fromEntries(Object.keys(WP).map(k=>[k,1])),up:Object.fromEntries(SHOP.map(it=>[it.id,it.max])),skins:Object.fromEntries(Object.keys(SKINS).map(k=>[k,1])),won:Object.fromEntries(Object.keys(MAPS).map(k=>[k,1]))});
 if(DEBUG){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
 if(!SKINS[save.skin]||!owned(save.skin))save.skin='default';
 Z=Math.min(1.8,Math.max(.6,+save.zoom||1));
@@ -886,7 +890,7 @@ function calc(){const p=k=>R.p[k]||0;
 function newRun(){setMap(save.map);
  R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost==='wpn'?2:1},p:{},boost:save.boost,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
   x:0,y:0,hp:0,inv:0,face:1,moving:0,pu:{},en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smq:0,db:[],shots:[],acid:[],globs:[],web:0,nn:0,
-  acc:0,bossAt:[120,240,360,480],jug:0,rerolls:U('luck'),revived:0,blade:0,auraT:0,cds:{},queue:0,shake:0,toast:null};
+  acc:0,bossAt:[120,240,360,480],jug:0,rerolls:U('luck'),revived:0,blade:0,auraT:0,cds:{},queue:0,shake:0,toast:null,fz:save.fz&&save.won[MAP]?1:0};
  calc();R.hp=S.maxhp;
  if(R.boost){delete save.boost;store();toast('Boost: '+BOOSTS[R.boost][0])}// a boost is spent by the run it starts
 }
@@ -1083,7 +1087,7 @@ function kill(e){e.dead=1;R.kills++;if(save.skin==='countess'&&R.kills%5===0&&R.
  if(e.mark){const m=e.mark;e.mark=null;R.fx.push({k:'ring',x:e.x,y:e.y,max:m.r,life:.35,L:.35,col:'#8fe36b'});// death mark explosion
   const s0=SRC;SRC='mark';for(const o of R.en)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<m.r+o.r)dmg(o,m.boom);SRC=s0}
  if(d.boss){for(let i=0;i<10;i++)drop('coin',e.x+(Math.random()-.5)*90,e.y+(Math.random()-.5)*90,d.fin?6:3);drop('hp',e.x,e.y+30,1);drop('chest',e.x,e.y-30,1);R.shake=.5;toast(d.boss+' destroyed');
-  if(d.fin&&!R.endless&&R.t<600){R.endless=1;R.eb=Math.max(600,R.t+90);toast(d.boss+' slain! Endless mode: the run goes on past 10:00')}}
+  if(d.fin&&!R.endless&&R.t<600){R.endless=1;markWin();R.eb=Math.max(600,R.t+90);toast(d.boss+' slain! Endless mode: the run goes on past 10:00')}}
  else{if(R.cb>=1&&Math.random()<(d.elite?.25:.07)){R.cb--;drop('coin',e.x+8,e.y,1)}const r=Math.random();if(r<.002)drop('hp',e.x,e.y,1);else if(r<.002+MAG_P)puDrop('magnet',e.x,e.y);else if(r<.002+MAG_P+PU_P*PUK.length)puDrop(PUK[(r-.002-MAG_P)/PU_P|0],e.x,e.y)}
  for(let i=0;i<(d.boss?30:5)&&R.fx.length<FXMAX;i++){const a=Math.random()*7,s=60+Math.random()*160;R.fx.push({k:'sp',x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35,L:.35,col:COL[e.type]})}
  sfx('boom');
@@ -1197,7 +1201,7 @@ function update(dt){
  if(R.bossAt.length&&R.t>=R.bossAt[0]){R.bossAt.shift();miniBoss()}
  if(!R.jug&&R.t>=540){R.jug=1;bossIn(R.seenF=finBoss());toast(`The ${finName()} approaches. Slay it before 10:00 to play on endlessly`)}
  if(R.t>=600&&!R.endless){end(true);return}
- if(R.t>=600&&R.endless&&!R.asked){R.asked=1;state='ask';$('#vcS').textContent=`You slew the ${finName()} and held the dead lands for the full ten minutes.`;show('#vchoice');musVol();$('#bClaim').focus();return}// owner's request (dev 0.5.3): claim victory or keep going
+ if(R.t>=600&&R.endless&&!R.asked){R.asked=1;state='ask';$('#vcS').textContent=`You slew the ${finName()} and held the dead lands for the full ten minutes.`+fzNews();show('#vchoice');musVol();$('#bClaim').focus();return}// owner's request (dev 0.5.3): claim victory or keep going
  if(R.endless&&R.t>=R.eb){const n=R.en2=(R.en2||0)+1,k=n%3===0;R.eb=R.t+90;if(k)endlessFin();else miniBoss()}// endless: a boss every 90 s, every third one a final boss
  const far=Math.hypot(W,H)/Z*.75+100;
  for(const e of R.en){
@@ -1434,8 +1438,11 @@ function mapPic(k){if(MPIC[k])return MPIC[k];const c=document.createElement('can
  try{g.scale(z,z);g.translate(w/2-cx,h/2-cy);floorStatic(cx-w/2-160,cy-h/2-160,cx+w/2+160,cy+h/2+160);
   for(const[r,x,y,f]of[['drone',-190,40,1],['drone',-150,82,1],['walker',-96,34,1],['bike',-30,88,1],['gunner',196,-20,-1],['tank',128,52,-1],['apc',40,-6,1]]){const t=mob(r),d=EN[t];g.save();g.translate(cx+x,cy+y);g.scale(1.3*f,1.3);(d.und?paintUndead:paintEnemy)(g,t,d.r,.05);g.restore()}}
  finally{g=g0;setMap(m0)}return MPIC[k]=c}
-function openMaps(){const last=MAPS[save.map]?save.map:'cave';$('#mpk').innerHTML=Object.keys(MAPS).map((k,i)=>`<button class="card mcard" data-map="${k}" aria-keyshortcuts="${i+1}">${k===last?'<span class="last">Last used</span>':''}<span class="t">${MAPS[k].name}</span><span class="d">${MAPS[k].d}</span><span class="lv">${MAPS[k].lv}</span></button>`).join('');
- document.querySelectorAll('#mpk .mcard').forEach(b=>b.prepend(mapPic(b.dataset.map)));show('#mpick');$(`[data-map="${last}"]`).focus()}
+function openMaps(){const last=MAPS[save.map]?save.map:'cave';$('#mpk').innerHTML=Object.keys(MAPS).map((k,i)=>`<div class="mcell"><button class="card mcard" data-map="${k}" aria-keyshortcuts="${i+1}">${k===last?'<span class="last">Last used</span>':''}<span class="t">${MAPS[k].name}</span><span class="d">${MAPS[k].d}</span><span class="lv">${MAPS[k].lv}</span></button>${save.won[k]?`<button class="fzb" data-fz="${k}"><b>Frenzy mode</b><span>1.5x speed</span></button>`:`<button class="fzb" disabled><b>Frenzy mode</b><span>Beat this map to unlock</span></button>`}</div>`).join('');
+ document.querySelectorAll('#mpk .mcard').forEach(b=>b.prepend(mapPic(b.dataset.map)));show('#mpick');(save.fz&&$(`[data-fz="${last}"]`)||$(`[data-map="${last}"]`)).focus()}
+function markWin(){if(save.won[MAP])return;save.won={...save.won,[MAP]:1};store();R.newFz=1}// a win counts from the moment the final boss falls or 10:00 is reached
+const fzNews=()=>R.newFz?` Frenzy mode unlocked for the ${MAPS[MAP].name}!`:'';
+function step(dt){const v=R.fz?dt*FRENZY:dt,n=v>.05?2:1;for(let i=0;i<n&&state==='play';i++)update(v/n)}// Frenzy: never a bigger step than the normal game takes
 function start(){reqFs();applyOri(false);newRun();state='play';show(null);musStart()}
 const buildChips=()=>{const chip=(k,name,l,mx,col)=>`<span class="chip"><span style="color:${col}">${svg(k)}</span>${name} ${l>=mx?'(max)':l}</span>`;
  return Object.entries(R.w).map(([k,l])=>chip(k,WP[k].name,l,WMAX,WP[k].col)).concat(Object.entries(R.p).map(([k,l])=>chip(k,PS[k].name,l,pmax(k),'#d9a441'))).join('')};
@@ -1450,7 +1457,7 @@ const bchip=(k,name,l,mx,col)=>`<span class="bchip"><span style="color:${col}">$
 const syncProxies=()=>document.querySelectorAll('[data-proxy]').forEach(b=>{const s=$('#'+b.dataset.proxy);b.textContent=s.textContent;b.setAttribute('aria-pressed',s.getAttribute('aria-pressed'))});
 function pause(){if(state!=='play')return;state='pause';
  const hp=Math.ceil(Math.max(0,R.hp)),mx=Math.round(S.maxhp);
- $('#pStat').innerHTML=[[`${hp} / ${mx}<i><b style="display:block;width:${hp/mx*100}%"></b></i>`,'Health'],[fmt(R.t)+(R.endless?'':' <small>/ 10:00</small>'),R.endless?'Endless':'Time'],[R.lvl,'Level'],[Math.floor(R.coins),'Gold'],[R.kills,'Slain']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#pStat').innerHTML=[[`${hp} / ${mx}<i><b style="display:block;width:${hp/mx*100}%"></b></i>`,'Health'],[fmt(R.t)+(R.endless?'':' <small>/ 10:00</small>'),(R.endless?'Endless':'Time')+(R.fz?' \u00d71.5':'')],[R.lvl,'Level'],[Math.floor(R.coins),'Gold'],[R.kills,'Slain']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#pWl').innerHTML=Object.entries(R.w).map(([k,l])=>bchip(k,WP[k].name,l,WMAX,WP[k].col)).join('');
  $('#pPl').innerHTML=Object.entries(R.p).map(([k,l])=>bchip(k,PS[k].name,l,pmax(k),'#d9a441')).join('')||'<span class="sub">None yet</span>';
  $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;$('#cBg').checked=!!save.bg;syncProxies();oriNote('');setOri();
@@ -1460,11 +1467,12 @@ function resume(){state='play';show(null);hold=HOLD;musVol()}
 function end(win){
  if(state==='over')return;state='over';
  win=win||!!R.endless;// slaying the final boss already won the run; endless only adds time
- musStop(1.2);sfx(win?'win':'over');
+ if(win)markWin();musStop(1.2);sfx(win?'win':'over');
  const t=R.endless?R.t:Math.min(600,R.t),earned=Math.floor(R.coins)+(win?100:0),chests=t>=300?[openChest(false)]:[],chest=chests.length;if(win||t>=600)chests.push(openChest(true));// reward is rolled and saved now, so skipping the reveal loses nothing
  const best=save.best>0&&t>save.best;save.coins+=earned;save.best=Math.max(save.best,t);store();
  $('#oT').textContent=R.claimed?'The dominion stands':R.endless?'Endless run over':win?'The dominion stands':'Your bones scatter';
  $('#oS').textContent=R.claimed?`You slew the ${finName()} and held the dead lands for the full ten minutes. +100 gold bonus.`:R.endless?`You slew the ${finName()} and held on for ${fmt(t)}. +100 gold bonus.`+(chest?'':' Survive 5:00 to earn a treasure chest.'):(win?'You held the dead lands for the full ten minutes. +100 gold bonus.':'The horde overran you. Your gold is kept.')+(chest?'':' Survive 5:00 to earn a treasure chest.');
+ if(R.fz)$('#oS').prepend('Frenzy mode. ');$('#oS').append(fzNews());
  const ch=$('#chest');ch.hidden=!chest;ch.className='chest';delete ch.dataset.k;spinning=false;
  chestQ=chests.map(c=>({k:c.k,full:c.full,id:c.id,t:c.t,html:`<small>${c.tier}</small><b>${c.t}</b><span>${c.d}</span>`}));chestN=chestQ.length;chestRes=chestQ.shift()||null;$('#chR').innerHTML=$('#chPrev').textContent='';$('#bChest').textContent=chestN>1?`Spin the treasure chest (${chestN} spins)`:'Spin the treasure chest';
  $('#bMenu').textContent=win?'Finish':'Return to menu';$('#bMenu').disabled=$('#bAgain').disabled=!!chest;// the chest has to be spun before leaving
@@ -2938,8 +2946,8 @@ function hud(){
  const hpf=Math.max(0,R.hp)/S.maxhp;
  if(hpf<.3&&R.hp>0){const a=RM?.32:.22+.18*Math.max(0,Math.sin(R.t*7)),lg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);lg.addColorStop(0,'rgba(200,20,40,0)');lg.addColorStop(1,`rgba(200,20,40,${a})`);g.fillStyle=lg;g.fillRect(0,0,W,H);if(state==='play')sfx('heart',850)}
  // timer with the 10:00 goal; the bar under it marks 5:00, where the treasure chest is earned
- {const tt=fmt(R.t),gl=R.endless?'ENDLESS':'/ 10:00';F(700,24,'"Cinzel"');const w1=g.measureText(tt).width;F(600,14);const w2=g.measureText(gl).width,x0=W/2-(w1+8+w2)/2;// time and goal centred as one group
-  g.textAlign='left';F(700,24,'"Cinzel"');g.fillStyle='#efe6d8';g.fillText(tt,x0,46);F(600,14);g.fillStyle=R.endless?'#ff8a8a':'#b3a493';g.fillText(gl,x0+w1+8,46);g.textAlign='center'}
+ {const tt=fmt(R.t),gl=R.endless?'ENDLESS':'/ 10:00';F(700,24,'"Cinzel"');const w1=g.measureText(tt).width;F(600,14);const w2=g.measureText(gl).width,w3=R.fz?34:0,x0=W/2-(w1+8+w2+w3)/2;// time and goal centred as one group
+  g.textAlign='left';F(700,24,'"Cinzel"');g.fillStyle='#efe6d8';g.fillText(tt,x0,46);F(600,14);g.fillStyle=R.endless?'#ff8a8a':'#b3a493';g.fillText(gl,x0+w1+8,46);if(R.fz){F(700,14);g.fillStyle='#ff9a3a';g.fillText('\u00d71.5',x0+w1+w2+15,46)}g.textAlign='center'}
  {const tw=150,tx=W/2-tw/2,ty=53,cx=tx+tw/2,got=R.t>=300;g.fillStyle='#24181c';g.fillRect(tx,ty,tw,4);g.fillStyle='#b08a48';g.fillRect(tx,ty,tw*Math.min(1,R.t/600),4);
   g.fillStyle=got?'#ffd27a':'#6a5a4a';g.fillRect(cx-1.5,ty-3,3,10);if(got&&!R.chestT){R.chestT=1;toast('Treasure chest earned')}}
  // HUD LAYOUT (v7, owner's request): health, gold and slain at the top-right; weapon and boost icons at the top-left.
@@ -3125,7 +3133,7 @@ let wlk=null,wlBusy=false,wlNext=0;
 function wakeSync(){const want=(state==='play'||state==='lvl'||state==='ask')&&!document.hidden;if(!('wakeLock' in navigator)||wlBusy||performance.now()<wlNext)return;
  if(want&&!wlk){wlBusy=true;navigator.wakeLock.request('screen').then(l=>{wlk=l;l.addEventListener('release',()=>{if(wlk===l)wlk=null})}).catch(()=>{wlNext=performance.now()+5000}).finally(()=>{wlBusy=false})}
  else if(!want&&wlk){const l=wlk;wlk=null;l.release().catch(()=>{})}}
-function loop(ts){wakeSync();const raw=(ts-last)/1000||0,dt=Math.min(.05,raw);last=ts;slowCheck(raw);zoomT=Math.max(0,zoomT-dt);if(state==='play'&&!(document.hidden&&save.bg)){if(hold>0)hold-=dt;else update(dt)}draw();requestAnimationFrame(loop)}
+function loop(ts){wakeSync();const raw=(ts-last)/1000||0,dt=Math.min(.05,raw);last=ts;slowCheck(raw);zoomT=Math.max(0,zoomT-dt);if(state==='play'&&!(document.hidden&&save.bg)){if(hold>0)hold-=dt;else step(dt)}draw();requestAnimationFrame(loop)}
 
 // ---------- input ----------
 addEventListener('keydown',e=>{keys[e.code]=true;
@@ -3152,7 +3160,7 @@ let bgLast=0;
 setInterval(()=>{if(!document.hidden||!save.bg||state!=='play'){bgLast=0;return}
  const now=performance.now();if(!bgLast){bgLast=now;return}
  let t=Math.min(20,(now-bgLast)/1000);bgLast=now;
- while(t>0&&state==='play'){const d=Math.min(.05,t);t-=d;if(hold>0)hold-=d;else update(d)}},250);
+ while(t>0&&state==='play'){const d=Math.min(.05,t);t-=d;if(hold>0)hold-=d;else step(d)}},250);
 const mouse={x:0,y:0,on:0};// mouse position over the canvas, for the HUD icon tooltips
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.on=1});cv.addEventListener('pointerleave',()=>mouse.on=0);
 // settings gear: opens the small panel with zoom, fullscreen, DPS and sound; tapping the play area closes it
@@ -3182,7 +3190,7 @@ const openSets=()=>{oriNote('');syncProxies();setVols();setOri();show('#sets');$
 $('#bSetBack').onclick=()=>{show('#menu');$('#bSet').focus()};
 const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.closest('.ov');// read before renderMenu replaces b
  if(b.id==='bStart'){openMaps();return}
- if(b.dataset.map){save.map=b.dataset.map;store();show('#wpick');($(`[data-go="${save.start}"]`)||$('#wpk .card')).focus();return}
+ if(b.dataset.map||b.dataset.fz){save.map=b.dataset.map||b.dataset.fz;save.fz=b.dataset.fz?1:0;store();show('#wpick');($(`[data-go="${save.start}"]`)||$('#wpk .card')).focus();return}
  if(b.classList.contains('back')&&ov.id==='wpick'){openMaps();return}
  if(b.dataset.go){save.start=b.dataset.go;store();sfx('lvl');start();return}
  if(b.getAttribute('role')==='tab'){upTab=b.id;setTabs();ov.scrollTop=0;b.focus();return}
