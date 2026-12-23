@@ -376,7 +376,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=62;const GAME_LABEL='0.9.12';
+const GAME_VER=63;const GAME_LABEL='0.9.13';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -747,7 +747,7 @@ const SKIN_BUFF={default:[m=>`+${r2(5*m)}% damage`,(s,m)=>{s.dmg*=1+.05*m}],lich
  astral:[m=>`+${r2(12*m)}% weapon area`,(s,m)=>{s.area*=1+.12*m}],countess:[m=>`Heal ${r2(m)} HP every 5 kills`,(s,m)=>{}],revenant:[m=>`Take ${r2(10*m)}% less damage`,(s,m)=>{s.dr*=1-.1*m}],wanderer:[m=>`+${r2(25*m)}% gold`,(s,m)=>{s.coinm*=1+.25*m}]};
 // CHARACTERS AND SKINS (owner's request, dev 0.9.3): the entries in SKINS are now called characters in the game (code and saves keep the old names).
 // LOOKS lists the skins of a character: looks only, no buff, free with the character. save.look[character] holds the pick ('' = original)
-const LOOKS={revenant:{'':'Original',knight:'Dread Knight'},countess:{'':'Feather Hat',headband:'Rose Headband',nohat:'No Hat'}};
+const LOOKS={revenant:{'':'Original',knight:'Dread Knight'},countess:{'':'Feather Hat',headband:'Rose Headband',nohat:'No Hat'},wanderer:{'':'Original',mask:'Masked',wings:'Demon Wings'}};
 const lookOf=k=>{const l=save.look&&save.look[k];return LOOKS[k]&&Object.keys(LOOKS[k]).includes(l)?l:''};
 const buffTxt=k=>SKIN_BUFF[k][0](MSTM(k));
 // SKIN SHOP (dev 0.4.5, owner's split): skins with a price are bought with gold in the Skins menu and never come from a spin;
@@ -1388,7 +1388,7 @@ function previewOn(e){const b=e.target.closest('[data-skin]');if(!b)return;previ
 function previewOff(){if(previewSkin===null)return;previewSkin=null;showSkinLabel()}
 const SKIN_COL={lich:'#9a6bff',pyro:'#ff6a2a',fallen:'#e0457a',archangel:'#ffd35a',wraith:'#8fe6ff',astral:'#6a4bd8',countess:'#e01e3c',revenant:'#2ee6e0',wanderer:'#7fd0ee'};
 function skinPic(k,look){const T=96,c=document.createElement('canvas');c.width=c.height=T;// g is the main canvas: borrow its corner for one draw, the next frame paints over it
- g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,T,T);g.setTransform(1.5,0,0,1.5,T/2,T*.64);drawSkin(0,k,undefined,look);g.restore();c.getContext('2d').drawImage(cv,0,0,T,T,0,0,T,T);return c}
+ g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,T,T);const z=look==='wings'?.98:1.5;g.setTransform(z,0,0,z,T/2,T*.64);drawSkin(0,k,undefined,look);g.restore();c.getContext('2d').drawImage(cv,0,0,T,T,0,0,T,T);return c}
 // shop helpers: weapon type tags, a one-line stat summary, and each upgrade's total effect at a level
 const WTAG={missiles:'Projectile',blades:'Orbit',lightning:'Chain · stun',aura:'Aura',meteor:'Area · burn',mark:'Homing · curse',sword:'Summon',beam:'Piercing beam',smite:'Single target',ice:'Area · slow',hole:'Crowd control',reap:'Melee · lifesteal',cleave:'Boomerang · pierce'};
 const wstat=k=>{const w=WP[k],d=(w.dmg||w.boom||[])[0],c=(w.cd||[])[0];return(d?`Damage ${d}`:'')+(d?' · ':'')+(c?`every ${c}s`:'always active')};
@@ -2063,7 +2063,7 @@ function skinBody(s,key,walk,look){
  if(key==='wraith')return drawWraith(s,walk);
  if(key==='astral')return drawAstral(s,walk);
  if(key==='revenant')return look==='knight'?drawKnight(s,walk):drawRevenant(s,walk);
- if(key==='wanderer')return drawWanderer(s,walk);
+ if(key==='wanderer')return drawWanderer(s,walk,look);
  drawDarkLord(s);
 }
 // Dark Lord (the free starter skin): a hooded sorcerer, not undead. Face lost in shadow with two ember eyes, an iron spike crown worn over the hood,
@@ -2768,7 +2768,7 @@ return function(s){
  g.save();g.translate(0,1.4+sn(2.2)*1.3);g.scale(.086,.086);g.lineJoin='round';g.lineCap='round';
  const cw=s*.05+sn(1.7)*.02,ox=-222,oy=-262;
  // ---- one cape from both shoulders: crimson lining behind him, both front edges turned back to show the black outside, swept into points, gold all the way round
- sway(-150,-cw,()=>{
+ sway(-150,cw,()=>{
   const HM='M-190 126C-164 130-140 150-130 192-114 164-86 166-64 208-46 178-14 180 8 218 28 180 62 178 86 208 98 168 128 156 164 162 164 150 166 138 166 126',NE='C-114-134-158-86 -196-36-224-4-258 18-304 28-270 46-256 86-276 128-246 114-214 126-200 174-192 158-180 148-162 144',FE='C106-124 132-66 152-14 168 24 188 52 222 70 202 86 198 108 212 138 188 130 168 142 160 178';
   pl('M-60-150C-110-90-160 20 -190 126C-164 130-140 150-130 192-114 164-86 166-64 208-46 178-14 180 8 218 28 180 62 178 86 208 98 168 128 156 164 162 164 150 166 138 166 126 150 30 112-60 60-150z',CR(-60,-80,40,210),0);
   F('rgba(12,2,6,.6)',fold(-58,-110,-116,20,-131,182,12)+fold(-46,-60,-74,70,-65,198,13)+fold(-6,-40,0,90,8,208,12)+fold(34,-40,70,80,86,198,13)+fold(60,-100,118,40,138,156,12));
@@ -2926,62 +2926,167 @@ return function(s){
  for(let i=0;i<9;i++){const u=RM?(i*.37)%1:(t*.35+i*.37)%1,x=(i<6?ox:130)+Math.sin(i*2.4+u*3)*(i<6?70:26),y=(i<6?-170:20)-u*110;g.globalAlpha=A0*(1-u)*.9;g.fillStyle=i%2?'#ff5a50':'#ffb0a0';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+3,y);g.lineTo(x,y+5);g.lineTo(x-3,y);g.fill()}g.globalAlpha=A0;
  g.restore();
 }})();
-// Azure Wanderer skin (original design): a calm traveller with long sky-blue hair and golden eyes, a long open charcoal coat with a
-// dark fur collar held by a silver crescent clasp, slate tunic with a gold trim line, brown belt, loose grey trousers tucked into laced
-// boots. Own touches: silver-trimmed coat edges with faint blue runes at the hem, and a glowing water orb floating over the right hand.
-// Walks on the ground (no hover) like the countess and the revenant.
-function drawWanderer(s,walk){
- const t=RM?0:ct(),ph=walk&&!RM?R.t*9:0,wk=walk&&!RM?1:0,poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
-  coat='#1f2433',coatHi='#2e3548',tunic='#3b4459',pants='#70778a',pantsSh='#575d6e',boot='#3b2a24',bootHi='#5a4236',fur='#2a2326',silver='#cfd8e6',
-  gold='#d9b45a',hair='#7fd0ee',hairHi='#c4efff',hairSh='#4ea6cc',skin='#f6e6dc',eye='#e6b530',rune='#6fd8ff';
- const up=wk?-Math.abs(Math.cos(ph))*.9:Math.sin(t*2)*.25,hs=(RM?0:Math.sin(t*2.3)*.4)+s*.3,cs=s*.8+(wk?Math.sin(ph)*.6:(RM?0:Math.sin(t*1.6)*.3));// hs: hair sway; cs: coat-tail swing
- g.save();g.translate(0,up+(walk===undefined?0:6));g.translate(0,18);g.scale(1.15,1.15);g.translate(0,-18);// in play +6 plants the boots on the shadow; menu tiles keep the shared framing. Drawn 15% larger (grown about the feet) at the owner's request
- // long coat, back half: two tails reaching below the knees, swinging with the stride
- g.fillStyle=coat;g.beginPath();g.moveTo(-4.6,-13);g.quadraticCurveTo(-6.4,0,-7.6+cs,14.6);g.lineTo(-3.2+cs,13.4);g.lineTo(0,4);g.lineTo(3.2+cs,13.4);g.lineTo(7.6+cs,14.6);g.quadraticCurveTo(6.4,0,4.6,-13);g.closePath();g.fill();
- // long sky-blue hair behind the shoulders, down to the waist
- g.fillStyle=hairSh;g.beginPath();g.moveTo(-3.7,-21);g.quadraticCurveTo(-4.2,-25,0,-25.2);g.quadraticCurveTo(4.2,-25,3.7,-21);g.quadraticCurveTo(5.4,-11,5.2+hs,-2.4);g.lineTo(2.8+hs,-3.6);g.lineTo(2.2,-13);g.lineTo(-2.2,-13);g.lineTo(-2.8+hs,-3.6);g.lineTo(-5.2+hs,-2.4);g.quadraticCurveTo(-5.4,-11,-3.7,-21);g.closePath();g.fill();
- // legs: loose grey trousers tucked into laced boots; in step when walking
- for(const i of[0,1]){const sg=i?1:-1,q=ph+(i?Math.PI:0),fx=sg*1.7+(wk?Math.sin(q)*3:0),fy=17.6-(wk?Math.max(0,Math.cos(q))*1.5:0),kx=(sg*1.6+fx)/2+.4,ky=(-1+fy)/2+1;
-  g.lineCap='round';g.strokeStyle=i?pants:pantsSh;g.lineWidth=3.2;g.beginPath();g.moveTo(sg*1.6,-1);g.lineTo(kx,ky);g.lineTo(fx,fy-5.2);g.stroke();
-  g.strokeStyle=boot;g.lineWidth=2.3;g.beginPath();g.moveTo(fx,fy-5.4);g.lineTo(fx,fy-.8);g.stroke();
-  g.strokeStyle=bootHi;g.lineWidth=.3;g.beginPath();for(let y=fy-4.8;y<fy-1;y+=1){g.moveTo(fx-.7,y);g.lineTo(fx+.7,y+.5)}g.stroke();// laces
-  g.fillStyle=boot;g.beginPath();g.ellipse(fx+.6,fy,1.8,.65,0,0,7);g.fill()}
- g.lineCap='butt';
- // slate tunic with a gold trim line running down from the collar
- g.fillStyle=tunic;g.beginPath();g.moveTo(-3.6,-13.2);g.quadraticCurveTo(-4.1,-7,-3.6,-.6);g.lineTo(3.6,-.6);g.quadraticCurveTo(4.1,-7,3.6,-13.2);g.quadraticCurveTo(0,-14,-3.6,-13.2);g.closePath();g.fill();
- g.strokeStyle=gold;g.lineWidth=.35;g.beginPath();g.moveTo(-1.6,-13.4);g.lineTo(0,-10.8);g.lineTo(1.6,-13.4);g.moveTo(0,-10.8);g.lineTo(0,-.8);g.stroke();
- // brown belt with a silver buckle
- g.fillStyle='#4a3428';g.fillRect(-3.9,-3.6,7.8,1.4);g.strokeStyle=silver;g.lineWidth=.35;g.strokeRect(-.8,-3.7,1.6,1.6);
- // coat front: open panels down both sides, silver-trimmed edges, faint runes glowing at the hem
- for(const k of[-1,1]){g.fillStyle=k<0?coat:coatHi;g.beginPath();g.moveTo(k*2.2,-13.6);g.lineTo(k*4.8,-13);g.quadraticCurveTo(k*5.8,-2,k*6.6+cs,10.6);g.lineTo(k*3.4+cs,9.4);g.quadraticCurveTo(k*3.4,-2,k*2.6,-9);g.closePath();g.fill();
-  g.strokeStyle=silver;g.lineWidth=.3;g.beginPath();g.moveTo(k*2.6,-9);g.quadraticCurveTo(k*3.4,-2,k*3.4+cs,9.4);g.lineTo(k*6.6+cs,10.6);g.stroke();
-  if(!RM){g.fillStyle=rune;g.globalAlpha=.45+.35*Math.sin(t*2+k);for(const d of[0,1,2])g.fillRect(k*(4+d*.9)+cs-.25,9.6+d*.32,.5,.5);g.globalAlpha=1}}
- // sleeves: left hand on the hip, right arm relaxed with fingerless gloves
- g.lineCap='round';g.strokeStyle=coat;g.lineWidth=2;g.beginPath();g.moveTo(-4.4,-12.4);g.lineTo(-6.6,-7);g.lineTo(-4.2,-3.4);g.moveTo(4.4,-12.4);g.lineTo(6,-6.6);g.lineTo(6.6,-2.4);g.stroke();
- g.strokeStyle=silver;g.lineWidth=.35;g.beginPath();g.moveTo(-6.9,-7.4);g.lineTo(-6,-6.4);g.moveTo(5.5,-6.9);g.lineTo(6.6,-6.3);g.stroke();
- g.lineCap='butt';g.fillStyle='#15161c';g.beginPath();g.arc(-4,-3.3,.95,0,7);g.arc(6.7,-1.9,.95,0,7);g.fill();g.fillStyle=skin;g.fillRect(-4.4,-3.9,.8,.5);g.fillRect(6.3,-1.5,.8,.6);
- // water orb hovering over the right hand, with a slow inner swirl
- {const oy=RM?0:Math.sin(t*2.2)*.6,ox=7.4,yy=-5.4+oy,og=g.createRadialGradient(ox-.5,yy-.5,.2,ox,yy,2.2);og.addColorStop(0,'#e8fbff');og.addColorStop(.5,'#5ccdf5');og.addColorStop(1,'rgba(40,140,220,.15)');
-  g.fillStyle=og;g.beginPath();g.arc(ox,yy,2.2,0,7);g.fill();
-  if(!RM){g.strokeStyle='rgba(230,250,255,.7)';g.lineWidth=.3;g.beginPath();g.arc(ox,yy,1.2,t*3,t*3+2.2);g.stroke()}}
- // shoulders, then the dark fur collar with a silver crescent clasp
- for(const k of[-1,1]){g.fillStyle=coatHi;g.beginPath();g.ellipse(k*4.4,-12.6,1.9,1.3,0,0,7);g.fill()}
- g.fillStyle=fur;for(const[x,y,r]of[[-3.2,-14.2,1.5],[-1.6,-15.2,1.6],[0,-15.4,1.6],[1.6,-15.2,1.6],[3.2,-14.2,1.5],[-2.4,-13.4,1.3],[2.4,-13.4,1.3]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- g.strokeStyle=silver;g.lineWidth=.45;g.beginPath();g.arc(0,-13.4,.8,-.6,Math.PI+.6,true);g.stroke();
- // head: a smooth porcelain mask covers the whole face (owner's pick, option C, dev 0.5.9): pale blue-white with a soft shade on one side,
- // narrow golden eye slits that glow faintly, a blue water swirl on the left cheek and a thin closed mouth line
- g.fillStyle='#e8eef6';g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(3.05,-17.1,3.05,-20.6);g.quadraticCurveTo(3.05,-23.9,0,-23.9);g.quadraticCurveTo(-3.05,-23.9,-3.05,-20.6);g.fill();
- g.fillStyle='#c3cfdf';g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(-1.9,-17.6,-2.2,-20.6);g.quadraticCurveTo(-2.2,-23,0,-23.9);g.quadraticCurveTo(-3.05,-23.9,-3.05,-20.6);g.fill();// shaded side
- g.strokeStyle='#9fb0c6';g.lineWidth=.25;g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(3.05,-17.1,3.05,-20.6);g.stroke();// rim along the jaw
- if(!RM){g.shadowColor=eye;g.shadowBlur=2}
- g.fillStyle=eye;for(const k of[-1,1]){g.beginPath();g.moveTo(k*.5,-20.1);g.quadraticCurveTo(k*1.3,-20.85,k*2.2,-20.55);g.quadraticCurveTo(k*1.4,-20,k*.5,-20.1);g.closePath();g.fill()}g.shadowBlur=0;// eye slits
- g.strokeStyle='#5aa8d8';g.lineWidth=.32;g.lineCap='round';g.beginPath();g.moveTo(1.4,-17.6);g.quadraticCurveTo(2.6,-18,2.5,-19.1);g.quadraticCurveTo(2.3,-19.9,1.6,-19.5);g.quadraticCurveTo(1.2,-19.1,1.7,-18.8);g.stroke();g.lineCap='butt';// cheek swirl
- g.strokeStyle='#9fb0c6';g.lineWidth=.25;g.beginPath();g.moveTo(-.6,-17.5);g.lineTo(.6,-17.5);g.stroke();// closed mouth line
- // front hair: soft bangs and long face-framing locks over the coat
- g.fillStyle=hair;g.beginPath();g.moveTo(-3.4,-19.6);g.quadraticCurveTo(-3.3,-25,.2,-24.9);g.quadraticCurveTo(3.6,-24.7,3.5,-19.6);g.quadraticCurveTo(2.7,-21.4,1.8,-22.2);g.quadraticCurveTo(1.6,-20.8,.9,-20.6);g.quadraticCurveTo(.4,-22.2,-.4,-22.6);g.quadraticCurveTo(-.9,-21,-1.8,-20.9);g.quadraticCurveTo(-2.2,-22,-2.4,-22.2);g.quadraticCurveTo(-2.9,-21,-3.4,-19.6);g.closePath();g.fill();
- for(const k of[-1,1])poly(hair,k*2.8,-21.6,k*3.7,-21,k*4.2+hs*.6,-8.6,k*3+hs*.6,-9.8);
- g.strokeStyle=hairHi;g.lineWidth=.35;g.beginPath();g.moveTo(-1.8,-24.2);g.quadraticCurveTo(0,-24.9,1.8,-24.2);g.moveTo(-3.3,-19);g.quadraticCurveTo(-3.8,-14,-3.6+hs*.6,-10);g.moveTo(3.3,-19);g.quadraticCurveTo(3.8,-14,3.6+hs*.6,-10);g.stroke();
- g.restore()}
+// THE AZURE WANDERER (remodel, dev 0.9.13; replaced the front-facing one): three-quarter view, a calm young wanderer with long azure hair and golden slit eyes. Open black
+// T-shaped robe with a small turned-up collar over a fitted long-sleeved top with a fur ruff, near hand in his pocket, a small slime in a ring of water over his far palm.
+// He walks on the ground. Hair and robe hang while he stands and blow back while he moves. Three looks (LOOKS.wanderer): '' = porcelain mask pushed up on his head,
+// 'mask' = mask on his face, 'wings' = mask on his face and wide open dragon wings. Drawn at ten times size, then scaled down
+const drawWanderer=(()=>{
+const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d)),
+ fold=(x0,y0,cx,cy,x1,y1,w)=>{const d=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/d*w,ny=(x1-x0)/d*w;return`M${x0} ${y0}Q${(cx+nx).toFixed(1)} ${(cy+ny).toFixed(1)} ${x1} ${y1}Q${(cx-nx).toFixed(1)} ${(cy-ny).toFixed(1)} ${x0} ${y0}z`},
+ // fur: rows of small curved tufts laid along a line round his neck (edge, middle and light rows), all brushed outward and down
+ fur=(a,b,c,d,w,n)=>{const q=u=>{const v=1-u;return[0,1].map(i=>v*v*v*a[i]+3*v*v*u*b[i]+3*v*u*u*c[i]+u*u*u*d[i])},R=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)},f=(x,y)=>x.toFixed(1)+' '+y.toFixed(1),
+   row=(off,o,tn,len,wd,m,k)=>{let p='';for(let i=0;i<=m;i++){const u=Math.min(1,Math.max(0,(i+(R(i,k)-.5)*.5)/m)),[x,y]=q(u),[x1,y1]=q(Math.min(1,u+.01)),[x0,y0]=q(Math.max(0,u-.01)),h=Math.hypot(x1-x0,y1-y0),tx=(x1-x0)/h,ty=(y1-y0)/h;let nx=-ty,ny=tx;if(nx*(x-12)+ny*(y+170)<0){nx=-nx;ny=-ny}
+     let dx=nx*o+tx*tn,dy=ny*o+ty*tn;const l=Math.hypot(dx,dy);dx/=l;dy/=l;const L=len*(.8+R(i,k+3)*.45),X=x+nx*off,Y=y+ny*off,px=-dy*wd/2,py=dx*wd/2,bx=tx*L*.22,by=ty*L*.22;
+     p+=`M${f(X-dx*L*.3,Y-dy*L*.3)}Q${f(X+px*.9-dx*L*.05,Y+py*.9-dy*L*.05)} ${f(X+px,Y+py)}Q${f(X+px*1.3+dx*L*.55-bx*.4,Y+py*1.3+dy*L*.55-by*.4)} ${f(X+dx*L+bx,Y+dy*L+by)}Q${f(X-px*1.3+dx*L*.5,Y-py*1.3+dy*L*.5)} ${f(X-px,Y-py)}Q${f(X-px*.9-dx*L*.05,Y-py*.9-dy*L*.05)} ${f(X-dx*L*.3,Y-dy*L*.3)}z`}return p};
+  return{line:`M${f(...a)}C${f(...b)} ${f(...c)} ${f(...d)}`,w,edge:row(w*.34,1,.6,18,9,n+4,1)+row(-w*.36,-.5,.95,12,7,n+2,2),in1:row(w*.24,.8,.7,15,4.6,n+3,5)+row(-w*.14,.8,.7,13,4,n+2,15),in2:row(-w*.02,.8,.7,14,3.2,n+2,7)+row(-w*.4,.8,.6,13,3.4,n+1,13),in3:row(w*.02,.6,1,11,1.700,n-4,11)}},
+ F1=fur([-18,-188],[-20,-152],[36,-150],[37,-184],24,8);
+// wind: 0 standing (hair and robe hang down), 1 moving (both blown back); in between, every shape is drawn part way from one to the other
+// wings (skin 'wings'): wide open dragon wings made from a few joints: shoulder, elbow, wrist, three finger tips, and where the skin joins his back.
+// Each side has a standing pose and a raised pose (moving) with the same number of points, so mix() can go between them
+const WG=(()=>{const f=(x,y)=>x.toFixed(1)+' '+y.toFixed(1),bow=(a,b,k)=>[(a[0]+b[0])/2-(b[1]-a[1])*k,(a[1]+b[1])/2+(b[0]-a[0])*k],
+ tap=(a,b,k,w)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d,[cx,cy]=bow(a,b,k);return`M${f(a[0]+nx*w,a[1]+ny*w)}Q${f(cx+nx*w*.62,cy+ny*w*.62)} ${f(...b)}Q${f(cx-nx*w*.62,cy-ny*w*.62)} ${f(a[0]-nx*w,a[1]-ny*w)}z`},
+ mk=(o,[S,E,W,...T])=>{const B=T.pop(),n=T.length,kk=i=>[-.13,-.05,.05][i]*o,sc=(a,b,k)=>{const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;return[x+(W[0]-x)*k,y+(W[1]-y)*k]};
+  let m=`M${f(...S)}Q${f(E[0],E[1])} ${f(...W)}Q${f(...bow(W,T[0],kk(0)))} ${f(...T[0])}`;for(let i=1;i<n;i++)m+=`Q${f(...sc(T[i-1],T[i],.34))} ${f(...T[i])}`;m+=`Q${f(...sc(T[n-1],B,.3))} ${f(...B)}z`;
+  const pt=(t,i,u)=>{const c=bow(W,t,kk(i));return[0,1].map(j=>(1-u)*(1-u)*W[j]+2*u*(1-u)*c[j]+u*u*t[j])};
+  return{m,bones:T.map((t,i)=>tap(W,t,kk(i),[8,6,6][i])).join(''),shine:T.map((t,i)=>`M${f(...pt(t,i,.16))}L${[.3,.45,.6,.75,.88].map(u=>f(...pt(t,i,u))).join(' ')}`).join(''),arm:`M${f(...S)}Q${f(E[0],E[1])} ${f(...W)}`,
+   // soft dark folds of skin fanning out from the wrist beside each bone
+   folds:T.map((t,i)=>{const e=pt(t,i,.62),h=[W[0],W[1]+3];return tap(h,[e[0]-o*(i?16:-4),e[1]+(i?6:26)],kk(i),i?10:12)}).join(''),
+   claw:`M${f(W[0]-o*1,W[1]-9)}Q${f(W[0]-o*20,W[1]-13)} ${f(W[0]-o*34,W[1]-4)}Q${f(W[0]-o*20,W[1]+3)} ${f(W[0]-o*1,W[1]+8)}z`}};
+ const rest=[[-14,-160],[-104,-206],[-128,-344],[-442,-318],[-338,-186],[-184,-100],[-22,-128]],up=[[-14,-160],[-100,-214],[-126,-356],[-446,-378],[-362,-232],[-206,-128],[-22,-124]],
+  flip=p=>p.map(([x,y])=>[22-x,y]);// the right wing is an exact mirror of the left, around the middle of his chest (x = 11)
+ return[[-1,mk(-1,up),mk(-1,rest)],[1,mk(1,flip(up)),mk(1,flip(rest))]]})();
+let WV=0,WT=0;const NR=/-?\d*\.?\d+/g,MC={};
+// drawn at ten times size, then scaled down
+return function(s,walk,look=''){// look: '' = mask pushed up on his head, 'mask' = mask on his face, 'wings' = mask on his face and dragon wings
+ const masked=look==='mask'||look==='wings';
+ const t=RM?0:ct(),A0=g.globalAlpha,OL='#080a16',RIM='#4d5c86',GD='#d9ae4f',GL='#ffe9ae',GS='#7a5518',AZ='#59c8f5',sn=(k,o=0)=>RM?0:Math.sin(t*k+o),wk=walk&&!RM,ph=wk?R.t*9:0,
+ lg=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q},
+ F=(f,d)=>{g.fillStyle=f;g.fill(P(d))},S=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(P(d))},
+ pl=(d,q,w=2,c=RIM,o=5)=>{const p=P(d);g.strokeStyle=OL;g.lineWidth=o*2;g.stroke(p);g.fillStyle=q;g.fill(p);if(w){g.save();g.clip(p);g.strokeStyle=c;g.lineWidth=w*2;g.stroke(p);g.restore()}},
+ ob=(d,q,w=5)=>{S(OL,w,d);F(q,d)},
+ sb=(d,w=2.6)=>{S(OL,w+4,d);S('#8593b4',w,d);S('#eef3fb',w*.6,d)},UN=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#7083ae','#4c5d87','#2c3859'),BK=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#343d5e','#1b2038','#0d1020'),
+ at=(x,y,a,k,fn)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(k,Math.abs(k));fn();g.restore()},
+ sway=(y0,k,fn)=>{g.save();g.transform(1,0,k,1,-k*y0,0);fn();g.restore()},
+ halo=(x,y,r,c,a=1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+ dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+ cw=s*.03+sn(1.7)*.02+(wk?Math.sin(ph)*.03:0),hw=s*.04+sn(1.9,.8)*.03,SK='#fdeadf',SD='#e0aea4';
+ if(walk===undefined||RM)WV=walk?1:0;else{const now=ct();WV+=((walk?1:0)-WV)*Math.min(1,Math.max(0,Math.min(.1,now-WT))*7);WT=now}
+ const wd=Math.round(WV*16)/16,ml=(a,b)=>b+(a-b)*wd,mix=(a,b)=>{if(wd===1)return a;if(!wd)return b;const k=wd+a;if(MC[k])return MC[k];const n=b.match(NR);let i=0;return MC[k]=a.replace(NR,v=>' '+ml(+v,+n[i++]).toFixed(1))};
+ g.save();g.translate(0,(walk===undefined?0:6)+(wk?-Math.abs(Math.cos(ph))*.8:0));g.scale(.1,.1);g.lineJoin='round';g.lineCap='round';
+ // ---- dragon wings behind everything: held wide open while he stands, raised with slow beats while he moves
+ if(look==='wings')for(const[o,a,b]of WG){const m=(k)=>mix(a[k],b[k]),bt=wk?Math.sin(ph*.5)*.07:sn(1.4)*.014,X=o<0?-16:38;g.save();g.translate(X,-150);g.rotate(o*bt);g.scale(1+bt*.6,1);g.translate(-X,150);
+  const M=m('m'),q=g.createRadialGradient(11+o*60,-190,30,11+o*60,-190,420);q.addColorStop(0,'#0c1440');q.addColorStop(.35,'#142468');q.addColorStop(.75,'#1f3a9c');q.addColorStop(1,'#2d58c8');pl(M,q,1.700,'#6fc4f5',5);
+  g.save();g.clip(new Path2D(M));F('rgba(5,9,34,.5)',m('folds'));g.restore();
+  const w=m('claw'),BN=lg(0,-380,0,-100,'#3c4a80','#1d2650','#0f1430'),ar=m('arm'),bo=m('bones');S(OL,8,w);F('#c9cfec',w);
+  S(OL,6,bo);S(OL,25,ar);F(BN,bo);S(BN,17,ar);S('rgba(130,160,226,.55)',1.500,m('shine'));g.save();g.translate(o*3.500,-2);S('rgba(130,160,226,.42)',2.600,ar);g.restore();
+g.restore()}
+ // ---- long hair streaming back in the wind
+ sway(-250,hw,()=>{
+  const BH=mix('M20-310C-24-312-53-276-54-232-62-206-92-204-122-206-152-208-180-198-206-176-182-184-164-180-150-170-172-166-192-152-206-128-182-142-160-142-140-132-154-120-164-104-168-82-150-98-134-102-118-96-124-76-126-56-118-34-104-60-84-90-52-116L10-180z','M20-310C-24-312-58-278-60-232-66-204-82-184-98-160-116-132-128-102-130-62-122-74-117-80-112-84-112-62-112-42-118-18-104-34-97-46-92-58-92-36-91-18-96 8-82-12-75-28-70-44-68-26-67-12-72 10-56-24-46-70-40-116L10-180z');pl(BH,lg(-10,-300,ml(-150,-90),ml(-50,-4),'#b4e4f9','#7cc8ee','#55a9dc','#3a86c8','#2c69b0'),1.600,'#c6efff',3.600);g.save();g.clip(P(BH));
+  F('rgba(28,86,150,.5)',mix(fold(-24,-286,-56,-240,-150,-190,4)+fold(-32,-264,-52,-210,-140,-140,4.500)+fold(-44,-216,-100,-190,-196,-174,7)+fold(-44,-200,-100,-172,-192,-136,8)+fold(-44,-186,-110,-150,-160,-92,8)+fold(-40,-176,-90,-120,-116,-46,8),fold(-24,-286,-54,-240,-92,-166,4)+fold(-32,-264,-48,-214,-86,-126,4)+fold(-46,-216,-88,-160,-124,-76,6)+fold(-44,-200,-92,-140,-114,-34,7)+fold(-44,-186,-84,-110,-94,-6,6)+fold(-40,-176,-66,-100,-71,-2,5)));
+  F('rgba(240,252,255,.6)',mix(fold(-30,-280,-54,-226,-128,-160,2.600)+fold(-52,-214,-104,-198,-170,-187,4)+fold(-46,-206,-104,-178,-172,-146,3.5)+fold(-44,-194,-100,-160,-146,-116,3.5),fold(-30,-280,-52,-228,-84,-146,2.600)+fold(-58,-214,-98,-160,-122,-96,4)+fold(-48,-206,-98,-136,-112,-56,3.5)+fold(-46,-194,-84,-120,-92,-28,3.5)));g.restore()});
+ // ---- coat behind the legs: azure lining, blown back into points
+ sway(-90,cw,()=>{
+  pl(mix('M-34-92C-58-20-108 46-170 88-158 100-148 104-138 104-144 122-148 136-156 150-136 148-118 142-104 132-106 146-106 158-110 170-78 158-48 138-18 116L22 122C42 134 62 138 86 134 80 96 62 20 36-92z','M-34-92C-62-20-84 50-94 112-88 122-82 126-76 126-76 132-75 138-75 146-64 146-54 144-46 140-45 144-43 148-42 153-28 150-14 146 0 142L22 142C40 144 58 142 76 136 74 96 60 20 36-92z'),lg(-20,-60,-90,160,'#1c5f9c','#2f8fcb','#174a80'),0);
+  F('rgba(8,20,50,.5)',mix(fold(-26,-60,-70,40,-124,128,10)+fold(-10,-50,-30,50,-84,154,12)+fold(26,-40,48,50,74,134,9),fold(-26,-60,-48,40,-66,134,9)+fold(-6,-50,-10,50,-14,142,10)+fold(26,-40,44,50,62,134,8)));F(lg(0,-40,0,70,'rgba(8,16,40,.85)','rgba(8,16,40,0)'),'M-34-90L38-90 60 70-60 70z');F('rgba(170,232,255,.35)',mix(fold(-30,-50,-84,40,-140,114,5)+fold(-14,-40,-48,60,-98,146,4),fold(-30,-50,-60,40,-82,114,4)+fold(6,-40,8,60,8,138,4)))});
+ // ---- legs in an easy stride: slate trousers rolled over tall laced boots
+ const leg=(hx,a,fn)=>{g.save();g.translate(hx,-46);g.rotate(a);g.translate(-hx,46);fn();g.restore()},q=wk?Math.sin(ph)*.2:0,TR=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#66779f','#46557b','#2d3856'),BO=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#4b4260','#2a2438','#14111e');
+ leg(20,-q,()=>{pl('M4-44C10-4 17 34 21 74L55 72C57 30 54-10 44-46z',lg(10,-40,56,60,'#4f5f86','#39466a','#242d48'),1.600,'#7286b4');F('rgba(8,12,30,.45)',fold(16,-20,26,20,36,62,5)+fold(46,-24,50,10,44,50,4)+fold(24,40,34,50,50,52,3));
+  pl('M20 82C23 108 27 128 25 146 23 158 19 168 19 179L78 181C89 180 89 169 79 163 66 157 55 150 52 138 52 118 55 100 57 82z',BO(22,80,70,184),1.600,'#7d7299');
+  ob('M17 177L18 189 35 189 37 184 82 188C91 187 92 180 88 176 68 182 40 182 17 177z','#0e0b16',4);S('rgba(170,158,200,.75)',1.600,'M40 185.500L82 185');F('rgba(200,190,230,.35)',fold(60,160,72,162,80,170,2.500)+fold(29,96,33,120,31,144,2.500));
+  S('#0c0a14',4,'M36 101L50 97M36 112L50 108M36 123L49 120M36 134L49 132M39 146L54 145');S('#a99cc6',2,'M36 101L50 97M36 112L50 108M36 123L49 120M36 134L49 132M39 146L54 145');
+  pl('M14 64C28 73 46 72 60 62L60 84C48 93 30 94 16 86z',TR(16,62,58,92),1.600,'#7f93c0',4)});
+ leg(-14,q,()=>{pl('M-34-46C-42 4-46 36-48 72L-6 76C2 34 10-6 14-46z',TR(-40,-40,8,70),1.800,'#8194c0');F('rgba(8,12,30,.45)',fold(-8,-24,-18,20,-20,62,5)+fold(-30,-10,-38,24,-36,58,4)+fold(-44,44,-30,56,-10,54,3));
+  pl('M-52 82C-54 108-61 130-68 146-73 158-79 169-79 181L-22 183C-11 182-11 171-20 166-32 159-41 150-38 137-30 120-14 104-9 86z',BO(-60,80,-26,186),1.800,'#8d81ab');
+  ob('M-81 179L-80 191-62 191-60 186-18 190C-9 189-8 182-12 178-32 184-58 184-81 179z','#0e0b16',4);S('rgba(180,168,210,.8)',1.600,'M-57 187.500L-18 187');F('rgba(210,200,240,.4)',fold(-40,162,-28,166,-18,173,2.500)+fold(-46,96,-52,118,-60,140,2.500));
+  S('#0c0a14',4,'M-40 103L-20 106M-44 114L-25 117M-49 125L-32 128M-53 136L-38 139M-55 148L-38 150');S('#b4a7d0',2,'M-40 103L-20 106M-44 114L-25 117M-49 125L-32 128M-53 136L-38 139M-55 148L-38 150');
+  pl('M-55 62C-40 74-16 77 0 68L-4 91C-22 98-42 96-58 85z',TR(-54,62,-2,96),1.800,'#8ea2ce',4)});
+ // ---- the fitted long-sleeved top: pale yoke, dark front, gold Y, short split tail under the belt
+ pl('M-30-60C-34-36-38-14-42 8-30 14-16 16-2 14L8-20 20 13C32 12 42 8 50 2 46-20 42-42 38-62z',lg(-30,-60,30,16,'#36436a','#273152','#1a2039'),1.500,'#5b6c98');F('rgba(6,8,22,.45)',fold(-18,-46,-24,-18,-24,10,4)+fold(28,-46,34,-20,34,6,4));S(GS,3.600,'M9-56L8-20-2 14M8-20L20 13');S(GD,2.600,'M9-56L8-20-2 14M8-20L20 13');
+ pl('M-42-166C-40-132-34-100-32-56L40-58C42-100 52-132 56-166z',lg(-30,-160,30,-60,'#8193bd','#5a6b96','#3c4a70'),0);
+ F(lg(-20,-140,30,-56,'#3d4b74','#2a3557','#1c2340'),'M-40-152L12-112 54-152C48-120 42-90 40-56L-32-54C-34-90-38-122-40-152z');F('rgba(6,8,22,.4)',fold(-22,-120,-16,-90,-24,-62,4)+fold(30,-118,26,-90,30,-64,4));F('rgba(150,176,226,.28)',fold(0,-104,-4,-84,0,-64,3));
+ S(OL,5.500,'M-34-148L12-112 50-148M12-112L9-58');S(GS,4.200,'M-34-148L12-112 50-148M12-112L9-58');S(GD,3.200,'M-34-148L12-112 50-148M12-112L9-58');S(GL,1.100,'M-34-149L12-113 50-149M11.500-112L8.500-58');
+ // the back of the robe's collar, then his neck and the fur of the top
+ {const IN='M-55-200C-44-209-32-214-20-216L38-216C48-214 58-209 68-198 55-184 43-168 35-146L-16-146C-24-168-39-186-55-200z';pl(IN,lg(0,-236,0,-150,'#34508a','#22365f','#0e1730'),1.600,'#5f7fbe',5);F('rgba(4,8,24,.5)',fold(-44,-202,-32,-188,-19,-164,3)+fold(57,-200,46,-186,37,-164,3))}
+ F('#1b4680','M-28-252C-34-206-30-186-20-172L38-174C52-196 56-220 54-254z');pl('M-14-206L-12-172C0-160 20-160 30-172L30-206z',lg(0,-206,0,-172,'#c98f86','#e9c0b3'),0);
+ {const f=F1;g.lineCap='round';S(OL,f.w+7,f.line);S(OL,7,f.edge);S('#453f66',f.w,f.line);F('#453f66',f.edge);g.save();g.translate(-.6,-1.400);S('#524b76',f.w*.76,f.line);S('#5f5886',f.w*.5,f.line);S('#6b6494',f.w*.24,f.line);g.restore();F('rgba(38,32,64,.6)',f.in1);F('rgba(160,152,198,.55)',f.in2);F('rgba(214,208,238,.55)',f.in3)}
+ // ---- far arm: held out in front, palm up
+ ob('M116-116C122-96 108-76 84-68 98-84 110-100 116-116z',lg(116,-116,86,-68,'#2f8fcb','#123c6a'),4);
+ pl('M80-132C92-122 104-122 114-129L131-141C141-131 147-120 148-108 134-97 120-87 106-80 94-76 84-84 78-98z',lg(90,-130,130,-84,'#7488b4','#4f608a','#303c5e'),1.600,'#8ea2ce');F('rgba(8,12,30,.45)',fold(102,-118,112,-106,108,-86,4)+fold(112,-124,124,-112,122,-94,3));
+ const palm=()=>{const TH='M720 650C700 610 660 596 604 594 566 598 520 588 500 562 484 536 490 504 518 490 556 478 622 485 680 487 716 472 780 460 840 465 890 474 930 496 956 514 990 530 1020 550 1050 580L1080 660 900 680z',HL='M470 650C540 636 590 624 616 602 660 584 690 560 730 530L920 530 920 700 540 770z',IX='M560 652C480 630 424 634 374 636 334 622 304 604 274 586 248 566 222 544 194 540 174 542 168 560 178 576L300 690 540 740z',MD='M540 666C450 652 384 648 340 636 300 620 262 598 228 576 196 552 162 528 130 530 104 536 94 558 104 580 130 606 180 640 230 676L400 750 540 750z',RG='M530 706C420 694 336 684 290 668 250 650 212 624 176 598 146 578 112 570 94 586 80 604 86 628 106 646 136 670 176 698 212 718 270 750 330 792 400 802L530 806z',PK='M540 664C480 670 436 688 398 687 368 685 344 681 316 675 280 664 246 650 214 650 190 654 180 674 188 696 198 716 240 730 290 746 330 760 380 776 420 784 460 792 500 802 560 814z',HM='M505 672C536 646 592 628 640 612 700 590 780 556 850 545 900 538 940 548 975 560 1020 572 1060 590 1090 610L1110 768C1070 768 1030 776 980 782 900 784 820 786 760 798 700 810 640 830 580 832 544 830 516 816 498 802 470 772 474 706 505 672z';
+  g.save();g.translate(137,-124);g.scale(-1,1);g.rotate(.14);g.scale(.084,.084);g.translate(-1050,-665);for(const d of[TH,HL,IX,MD,RG,PK,HM])S(OL,70,d);
+  const tp=(d,c)=>{S('#8a5a5c',16,d);F(c,d)};F('#d59c92',HL);tp(TH,'#f6d9cc');tp(IX,'#ecc4b8');tp(MD,'#f3d0c4');tp(RG,'#f8dccf');tp(PK,'#fde8dc');F(lg(700,540,700,830,'#fff0e6','#f8d9cc','#e2b0a4'),HM);
+  S('rgba(150,90,88,.6)',12,'M604 488C592 520 594 560 604 592M512 666C540 645 592 628 640 612 700 590 780 556 850 545M505 676C524 692 532 712 528 734');g.restore()};
+ {const im=()=>{g.save();g.clip(P('M133-143C142-132 148-120 149-108L300-60 300-260 120-260z'));palm();g.restore()};im()}
+ pl('M124-138C130-143 134-147 139-151 151-138 157-122 157-104 150-103 144-101 138-99 138-112 132-127 124-138z',UN(126,-146,152,-100),1.400,'#7286b4',4);
+ // the robe's straight short sleeve
+ pl('M58-169C67-168 75-162 81-155 93-141 105-128 116-116 112-98 100-82 84-69 72-86 62-104 54-122 50-134 52-152 58-169z',BK(44,-166,100,-80));F('rgba(4,6,18,.55)',fold(56,-146,72,-122,84,-84,5)+fold(74,-146,92,-124,98,-98,4));S(OL,8,'M52-171C74-164 92-142 107-124');S('#eef3fb',4,'M52-171C74-164 92-142 107-124');sb('M116-116C112-98 100-82 84-69');
+ // ---- the little slime, floating over his palm with a ring of water
+ {const sy=-186+sn(2.2)*4,sx=186,b=1+sn(2.2,1.2)*.05;halo(sx,sy,58,'90,200,255',.5);
+  const ring=(a,e)=>{for(const[c,w]of[['rgba(20,80,150,.8)',7],['#7fdcff',4.4],['#f0fcff',1.6]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(sx,sy+6,42,11,-.2,a,e);g.stroke()}};ring(Math.PI*1.08,Math.PI*1.92);
+  at(sx,sy,0,1,()=>{g.scale(b,2-b);const B='M-27 9C-30-9-14-20-3-28-1-30 2-30 4-28 14-20 30-9 27 9 24 23-24 23-27 9z';S('#0c2c5c',7,B);const q=g.createRadialGradient(-8,-10,2,0,2,32);q.addColorStop(0,'#eafcff');q.addColorStop(.35,'#7fdcff');q.addColorStop(1,'#2282cc');g.fillStyle=q;g.fill(P(B));F('rgba(16,80,150,.35)','M-27 9C-24 23 24 23 27 9 18 16-18 16-27 9z');F('rgba(255,255,255,.9)','M-15-9C-11-15-7-18-3-20-3-15-8-9-13-5z');S('#0c2c5c',3,'M-12 3L-3 5M14 3L6 5')});ring(-.1,Math.PI*1.02);
+  for(let i=0;i<6;i++){const u=RM?(i*.37)%1:(t*.4+i*.37)%1,x=sx+Math.sin(i*2.4+u*2)*36;g.globalAlpha=A0*(1-u);dot(x,sy+14-u*70,2.6-u,'#c8f4ff')}g.globalAlpha=A0}
+ // ---- belt with a plain silver buckle
+ pl('M-34-66C-12-56 16-56 42-68L43-52C18-41-12-41-36-49z',lg(0,-66,0,-42,'#5d4d68','#2f2638'),1.200,'#8677a0',4);ob('M-4-66L19-67.500 21-43 -2-41z',lg(-4,-66,20,-42,'#ffffff','#b9c4da','#6f7d9c'),4);F('#3d3148','M2-60L14.500-61 15.500-49 3.500-48z');
+ // ---- robe fronts: plain black, hanging open, pale edge, faint runes above the hem
+ sway(-150,cw,()=>{
+  pl(mix('M58-158C56-130 48-96 46-66 50-30 60 14 84 56 94 72 100 82 104 92 88 104 70 108 54 100 52 60 44 8 34-40 29-66 29-106 34-143z','M58-158C56-130 48-96 46-66 50-30 60 20 74 66 80 84 84 102 86 118 74 126 60 128 46 122 46 72 42 10 34-40 29-66 29-106 34-143z'),BK(30,-150,96,100));F('rgba(4,6,18,.6)',mix(fold(44,-60,52,20,70,100,6),fold(44,-60,50,20,60,116,5))+fold(46,-140,42,-110,40,-76,4));F('rgba(120,150,210,.28)',mix(fold(50,-40,64,20,88,84,3.500),fold(50,-40,62,30,76,108,3)));sb(mix('M34-143C29-106 29-66 34-40 44 8 52 60 54 100 70 108 88 104 104 92','M34-143C29-106 29-66 34-40 42 10 46 72 46 122 60 128 74 126 86 118'));
+  pl(mix('M-48-160C-50-124-48-98-56-74-64-58-74-46-79-26-92 14-120 52-164 80-152 92-142 97-130 97-136 114-140 128-150 142-120 137-94 122-74 102-48 66-24 8-18-50-14-86-14-120-16-158z','M-48-160C-50-124-48-98-56-74-64-58-74-46-79-26-86 20-94 66-100 112-93 119-86 122-78 122-79 130-80 136-82 144-67 142-52 136-38 126-34 80-22 12-18-50-14-86-14-120-16-158z'),BK(-30,-150,-120,120));
+  F('rgba(4,6,18,.65)',mix(fold(-42,-50,-74,30,-128,90,8)+fold(-30,-50,-54,40,-92,112,9),fold(-46,-40,-72,30,-86,108,6)+fold(-30,-40,-40,40,-50,122,6))+fold(-38,-140,-40,-100,-34,-60,5));F('rgba(120,150,210,.3)',mix(fold(-46,-44,-86,30,-144,80,4)+fold(-26,-40,-46,40,-82,98,4),fold(-56,-30,-80,30,-94,98,3.500)+fold(-26,-40,-34,40,-42,112,3)));
+  sb(mix('M-15.500-143C-14-118-14-86-18-50-24 8-48 66-74 102-94 122-120 137-150 142-140 128-136 114-130 97-142 97-152 92-164 80','M-15.500-143C-14-118-14-86-18-50-22 12-34 80-38 126-52 136-67 142-82 144-80 136-79 130-78 122-86 122-93 119-100 112'));
+  g.globalAlpha=A0*(RM?.8:.65+.35*Math.sin(t*2));for(const[x,y,k,X,Y]of[[-104,96,0,-64,106],[-88,78,1,-62,83],[-74,57,2,-59,60],[-62,34,0,-55,37],[-52,10,1,-50,14]])at(ml(x,X),ml(y,Y),ml(.5,.12),1,()=>S(AZ,2.2,['M0-7L5 0 0 7-5 0z','M-4-6V6M-4-6L4 0-4 1','M0-7V7M-5-2L0 3 5-2'][k]));g.globalAlpha=A0});
+ // ---- near arm: elbow out, hand tucked in the coat pocket
+ sway(-150,cw,()=>{
+  F(lg(-52,-48,-28,-14,'rgba(96,118,176,.34)','rgba(96,118,176,0)'),'M-64-22L-27-70C-24-50-26-22-38-6-48 0-58-8-64-22z'); // his hand rounds out the cloth
+  F('rgba(4,6,18,.6)',fold(-27,-56,-22,-32,-38,-2,3.500)+fold(-62,-18,-52,-2,-36,2,3.500));S('rgba(130,158,214,.35)',1.800,'M-30-54C-26-38-31-20-42-8');
+  S(OL,4,'M-65-20L-26-71');
+  pl('M-80-54L-62-76C-54-70-47-64-38-56L-54-35C-62-41-70-46-80-54z',lg(-74,-62,-48,-44,'#fde6da','#f0c8bb','#a8706c'),0,RIM,3);
+  F(lg(-60,-20,-20,-66,'#2c3556','#39436a'),'M-66-20L-26-72-19-67-59-14z');S('rgba(6,8,20,.8)',1.700,'M-59-14L-19-67');S(OL,2.800,'M-66-20L-26-72');S('#8593b4',2.200,'M-65-19.500L-25.500-71');S('#eef3fb',1.300,'M-65-19.500L-25.500-71')});
+ ob('M-114-114C-116-90-92-68-68-74-88-84-102-98-114-114z',lg(-114,-114,-68,-72,'#2f8fcb','#123c6a'),4);
+ pl('M-84-132C-100-120-110-108-111-96-108-80-94-62-78-46L-56-70C-66-80-74-88-80-98L-60-120z',lg(-104,-116,-66,-56,'#7f93c0','#566892','#344166'),1.600,'#93a7d2');F('rgba(8,12,30,.45)',fold(-108,-90,-94,-92,-80,-95,4)+fold(-98,-72,-86,-80,-77,-92,3.500));
+ pl('M-89-56L-64-82C-57-78-51-73-46-67L-74-35C-80-41-85-48-89-56z',lg(-84,-72,-58,-44,'#7f93c0','#566892','#3a486e'),1.400,'#93a7d2',4);
+ pl('M-38-168C-50-172-61-168-72-157-88-141-102-128-114-114-103-97-88-83-68-73-60-92-53-110-44-126-39-138-37-152-38-168z',BK(-104,-150,-46,-86));F('rgba(4,6,18,.55)',fold(-46,-148,-66,-124,-74,-86,5)+fold(-62,-154,-86,-132,-94,-104,4.500));F('rgba(120,150,210,.3)',fold(-52,-152,-74,-130,-84,-98,2.500));S(OL,8,'M-42-171C-64-163-88-138-106-119');S('#eef3fb',4,'M-42-171C-64-163-88-138-106-119');sb('M-114-114C-103-97-88-83-68-73');
+ // ---- the robe's collar: two tall points standing open round the fur
+ for(const[c,e,l,x]of[['M68-198C55-184 43-168 35-146 44-147 53-151 61-158 65-170 68-184 68-198z','M68-198C55-184 43-168 35-146',fold(64,-187,58,-172,48,-157,1.800),66],['M-55-200C-39-186-24-168-16-146-27-147-39-152-49-160-54-172-56-186-55-200z','M-55-200C-39-186-24-168-16-146',fold(-51,-188,-44,-172,-32,-157,2),-54]]){pl(c,lg(x,-216,x*.5,-150,'#465182','#2a3252','#1d233d'),1.500,'#6b7bab',4);F('rgba(140,168,226,.35)',l);sb(e,3)}
+ g.lineCap='butt';for(const j of['M40-158C37.500-152 35.500-147 34-139','M-20.500-157C-18-151-16.200-146-15-138']){S('#8593b4',2.600,j);S('#eef3fb',1.560,j)}g.lineCap='round';
+ g.save();g.translate(13,-238);g.rotate(.03+sn(1.2)*.012);g.scale(.8,.8);
+ const FA='M-44-30C-45-6-44 12-38 27-31 40-12 52 8 59 13 61 18 60 22 57 33 48 41 38 44 26 47 18 48 10 47 2 45-4 44-10 45-16 47-26 46-40 40-54L-36-54z';S(OL,7,FA);F(lg(-40,-20,44,40,SK,SK,'#f6d6c9'),FA);g.save();g.clip(P(FA));
+ F('rgba(214,150,140,.32)','M-50-60H60V-14C46-8 32-12 16-3 2 3-14-4-30 1L-38 8C-40 20-36 32-28 42L-50 44z');F('rgba(214,150,140,.36)','M48 10C45 27 35 44 15 61L30 66 58 40z');halo(-22,31,11,'255,140,135',.34);halo(42,30,8,'255,140,135',.32);g.restore();
+ const TP='M55 30C54 10 52-6 45-22 46-12 46-4 43 5 41-10 36-24 28-36 29-24 28-15 24-7 23-18 20-28 15-36 17-18 16 0 7 17 8 0 5-18-3-32-5-18-12-7-23 0-18-10-17-20-18-30-24-16-32-3-44 7-41-4-42-14-43-22-46-8-50 5-58 15-65-24-61-64-36-83-12-101 30-101 50-78 67-58 66-10 55 30z';
+ g.save();g.clip(P(FA));g.translate(2,8);F('rgba(178,96,104,.38)',TP);g.restore();
+ if(!masked){// eyes: large, calm and golden with a slit pupil, under a tapered lash line
+ const eye=(d,x,y,rx,ry,l)=>{F('#fdfeff',d);g.save();g.clip(P(d));const q=g.createLinearGradient(0,y-ry,0,y+ry);q.addColorStop(0,'#8f4e08');q.addColorStop(.42,'#e39a18');q.addColorStop(.75,'#ffcf4a');q.addColorStop(1,'#fff0a8');g.fillStyle=q;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.strokeStyle='#5f3206';g.lineWidth=1.500;g.stroke();
+  g.fillStyle='#2a1204';g.beginPath();g.ellipse(x,y,rx*.24,ry*.6,0,0,7);g.fill();F('rgba(70,50,110,.28)','M-40-10H60V3.500C40 1 0 1-40 5z');dot(x-rx*.38,y-ry*.38,rx*.3,'#fff');dot(x+rx*.42,y+ry*.42,rx*.17,'#fffbe6');g.restore();F('#18223f',l)};
+ eye('M-27 9.500C-22 3.500-12 1.500-4 4 0 5.500 3 8.500 4 12.500 3 19.500-3 24-11 24.500-19 24.500-25 19-27 9.500z',-10,12.500,8.800,12.200,'M-34 5C-30 6-28 4.500-25 2.500-18-2-10-2-3 1 1 3 4 7.500 5.500 13 2 8.500-1 6.500-5 5.200-13 2.800-21 4.500-26 11-29 12.500-32 10-34 5z');
+ eye('M21.500 13C23 8 27 4 32 3.300 38 2.700 42.500 5.500 43.500 10.500 43 17.500 39.500 23.500 33 24 26.500 24 22.500 19.500 21.500 13z',33,12.800,7,11.800,'M20 13.500C21.500 6.500 26 1 32 0 39-.5 45 2.500 48.500 6.500L45 11C42.500 7 38 4.600 32 4.600 27 5 23.500 8 20 13.500z');
+ S('rgba(150,84,80,.5)',1.100,'M-24 19.500C-21 23.500-16 25-11 25-7 25-4 24-1.500 21.500M24.500 20.500C26.500 23.500 30 24.700 33 24.600 36.500 24.500 39 22.500 41 19');S('rgba(176,104,100,.5)',1.200,'M-20-4.500C-14-8-6-7.500 0-3.500M26-4C31-7.500 38-7.500 43-3.500');
+ F('#2f72b0','M-31-15C-22-20.500-9-18.500 2.500-9-9-13.500-20-15.500-31-13zM22-9.500C29-17 37-19.500 45-17L45-15C38-15.500 30-13.500 22-9.500z');
+ S('#bd7d74',1.400,'M17.300 31C18.700 33 18.500 34.700 16.200 35.300');S('#914c48',2,'M4 44.200C9 47.400 16.500 47.300 21.500 43.400');S('rgba(170,100,96,.4)',1.300,'M10 51.700C12 52.500 14.500 52.500 16.500 51.600');
+ }else{// the porcelain mask worn on his face, his golden eyes glowing through the slits
+  const W='M-46-34C-47-6-46 14-39 30-31 44-11 57 8 64 13 66 19 65 24 61 36 51 44 40 47 27 50 18 51 8 49-2 47-10 47-26 43-40 41-56L-38-58z';S(OL,7,W);F('#8293b4',W);g.save();g.clip(P(W));g.translate(-1.500,-4);F(lg(-30,-30,40,58,'#ffffff','#fbfcff','#eaf0f8','#c3cfe2'),W);S('#ffffff',1.600,W);
+  g.translate(1.500,4);F('rgba(120,144,184,.32)','M50-14C51 20 39 42 17 60L40 70 62 30z');F('rgba(255,255,255,.95)','M-29 25C-25 37-15 45-4 50-14 49-26 42-31 31z');g.translate(2,9);F('rgba(66,100,160,.34)',TP);g.restore();
+  for(const[d,l]of[['M-28 8C-20 1-5 3 5 14.500-7 18.500-21 16.500-28 8z','M-28 8C-20 1-5 3 5 14.500'],['M20.500 15C26 5 36 1.500 45.500 7 41 15 31 18.500 20.500 15z','M20.500 15C26 5 36 1.500 45.500 7']]){S('#5b6b8c',4.500,d);F(lg(0,3,0,18,'#e09a1c','#ffc23a','#ffe58a'),d);S('#27314f',2.600,l)}
+  S('rgba(110,132,170,.7)',1.500,'M15.500 22C17.500 27 18.500 30 17.500 33 16.800 34.500 15 34.500 14 34');S('rgba(110,132,170,.8)',1.700,'M7 46C10.500 47.500 15 47.500 18.500 45.500');
+  S('#3a93d6',3.200,'M24 48C33 45 41 38 41 30 40 23 31 22 29 28 28 33 34 36 36 31')}
+ // hair over the brow, with long locks down both sides
+ sway(-60,hw*.7,()=>{pl('M50-38C64-10 63 26 59 54 58 74 63 90 74 104 54 98 42 82 42 60 44 36 49 6 46-18z',lg(46,-30,36,110,'#b4e4f9','#7cc8ee','#4fa6da','#2c69b0'),1.600,'#c6efff',3);
+  pl('M-39-24C-43 16-38 50-33 78-31 94-32 108-38 122-21 104-20 80-25 56-30 32-32 6-29-16z',lg(-30,-20,-20,110,'#b4e4f9','#7cc8ee','#4fa6da','#2c69b0'),1.400,'#c6efff',2.800);const LK='M-42-50C-60-20-58 18-52 50-48 76-52 100-68 126-46 114-33 92-33 66-35 42-39 12-31-24z';g.save();g.clip(P('M-300-300H300V300H-300zM-130-70L-46-70-54 18-52 26-130 26z'),'evenodd');S(OL,6,LK);g.restore();F(lg(-46,-40,-34,130,'#b4e4f9','#7cc8ee','#4fa6da','#2c69b0'),LK);S('#d6f4ff',1.600,'M-31-24C-39 12-35 42-33 66-33 90-44 110-64 123');S('rgba(34,98,166,.85)',2,'M-52-30C-58-10-57 10-54.500 26');S('rgba(28,80,140,.55)',1.800,'M-46-10C-48 22-42 50-42 74-42 88-46 100-52 110M54-6C55 24 50 46 50 64 51 78 56 88 62 95')});
+ {const X='M-300-300H300V300H-300zM-130-88L-31-88-44-72-53-34-43-22-44.800-10-47 5-50 20-58 25-130 25z';g.save();g.clip(P(X),'evenodd');S(OL,6.400,TP);g.restore();F(lg(-10,-100,6,22,'#e9f9ff','#aee2f8','#66bbe8','#3a86c8'),TP);
+  g.save();g.clip(P(TP));g.clip(P(X),'evenodd');S('#e6f8ff',3.200,TP);g.restore();S('rgba(34,98,166,.6)',1.500,'M-58 15C-64-18-62-40-57-54');S('#2a6cab',2.200,'M-58 15C-50 5-46-8-43-22');
+  sway(-60,hw*.4,()=>{F('rgba(28,86,150,.45)',fold(-34,-76,-62,-50,-70,2,2.600));F('rgba(240,252,255,.6)',fold(-28,-82,-60,-62,-76,-14,2))})}
+ g.save();g.clip(P(TP));F('rgba(28,86,150,.5)',fold(12,-86,-6,-66,-3,-31,2.600)+fold(8,-87,-18,-70,-18,-29,2.600)+fold(4,-88,-38,-70,-43,-21,3)+fold(18,-86,20,-60,15,-35,2.200)+fold(21,-86,32,-62,28,-35,2.400)+fold(25,-86,46,-62,45,-21,2.600));
+ F('rgba(255,255,255,.6)',fold(10,-82,-8,-50,2,-6,2)+fold(2,-84,-28,-62,-28,-14,2.200)+fold(-6,-86,-48,-66,-52,-6,2.400)+fold(20,-82,28,-56,24,-18,1.800)+fold(28,-82,42,-58,41,-8,2)+fold(34,-82,58,-56,54,10,2));
+ S('rgba(255,255,255,.92)',4.500,'M-46-52C-43-59-38-65-32-69M-19-71C-14-74-8-76-3-77M34-70C40-65 44-60 47-54');g.restore();
+ // the porcelain mask, pushed up on the side of his head
+ const M='M3-37C19-37 28-22 27-2 26 15 15 31 2 38.500-3 41-8 39-12 34-20 24-25 12-25-4-25-24-13-37 3-37z',mask=f=>at(-37,-56,.36,1.27,f);
+ if(!masked){g.save();g.clip(P(TP));g.save();g.translate(5,8);mask(()=>F('rgba(18,58,118,.42)',M));g.restore();g.restore();
+ mask(()=>{S(OL,6,M);F('#7f91b2',M);g.save();g.clip(P(M));g.translate(-2,-1.300);F(lg(-24,-20,26,16,'#ffffff','#f4f7fc','#d8e2ef','#aebdd6'),M);
+  F('rgba(120,144,184,.32)','M-10 37C0 33 10 24 16 12 22-2 22-18 14-32L36-34 32 26 2 46z');F('rgba(255,255,255,.95)','M-20-14C-17-26-9-32 0-32-8-27-14-20-15-10z');g.restore();
+  F('#eeb02a','M-3-2C3-8.500 14-9.500 21-4.500 14 .5 4 1.500-3-2zM-22-4C-19-8-14-8-11-3.500-14-1-19-1-22-4z');S('#3a4560',1.700,'M-3-2C3-8.500 14-9.500 21-4.500M-22-4C-19-8-14-8-11-3.500');S('rgba(150,96,16,.8)',.9,'M-3-2C4 1.500 14 .5 21-4.500M-22-4C-19-1-14-1-11-3.500');
+  S('rgba(110,132,170,.75)',1.300,'M-10 1C-12 6-14 9-12 11.500-11 12.500-9 12.500-8 12M-11 22.500C-8 23.500-5 23.500-2 22.500');
+  S('#3a93d6',2.400,'M3 25C13 23 19 15 15 9 11 4 4 8 6 13 8 17 13 15 12 12')})}
+ g.restore();g.restore();
+}})();
 // The Dread Revenant skin, an original design inspired by a reference the user supplied: a black knight in spiked plate with skull-faced pauldrons,
 // a horned helm with a slit of cyan soul light for a visor, and two huge jagged greatswords studded with glowing skull eyes: one carried on his right-side shoulder,
 // blade laid back behind the helm, one held on his left, forward and low, over a faint rotating rune circle. Drawn side-on so he walks with a front-to-back stride
@@ -3721,9 +3826,9 @@ function menuScene(now){
  const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(3,6,18,.7)');g.fillStyle=vg;g.fillRect(0,0,W,H);
  const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'rgba(14,6,14,.35)');q.addColorStop(.6,'rgba(14,6,14,.1)');q.addColorStop(1,'rgba(10,5,10,.75)');g.fillStyle=q;g.fillRect(0,0,W,H);
  if(!ok)return;
- const fy=r.bottom-c.top,m=Math.min(r.height/64,r.width/50),gl=g.createRadialGradient(hx,fy-m*28,0,hx,fy-m*28,m*56);gl.addColorStop(0,'rgba(150,190,255,.34)');gl.addColorStop(1,'rgba(150,190,255,0)');g.fillStyle=gl;g.fillRect(hx-m*56,fy-m*84,m*112,m*112);
+ const sk=box.closest('#skins')?shownSkin():save.skin,fy=r.bottom-c.top,m=Math.min(r.height/64,r.width/50,lookOf(sk)==='wings'?Math.min(hx,W-hx)/48:99),gl=g.createRadialGradient(hx,fy-m*28,0,hx,fy-m*28,m*56);gl.addColorStop(0,'rgba(150,190,255,.34)');gl.addColorStop(1,'rgba(150,190,255,0)');g.fillStyle=gl;g.fillRect(hx-m*56,fy-m*84,m*112,m*112);
  g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.ellipse(hx,fy,m*17,m*4.2,0,0,7);g.fill();
- g.save();g.translate(hx,fy-m*19+(RM?0:Math.sin(now*2)*.5*m));g.scale(m,m);drawSkin(0,box.closest('#skins')?shownSkin():save.skin);g.restore();
+ g.save();g.translate(hx,fy-m*19+(RM?0:Math.sin(now*2)*.5*m));g.scale(m,m);drawSkin(0,sk);g.restore();
 }
 // CAVE FLOOR CACHE: the still floor art (ground, haze, pool beds, rocks, light) is drawn once per 320-unit cell into a tile
 // and stamped each frame (it used to be rebuilt from gradients every frame). Tiles overlap by 1 unit so no seams show.
