@@ -409,7 +409,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=44;const GAME_LABEL='0.8.2';
+const GAME_VER=45;const GAME_LABEL='0.8.3';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -544,7 +544,10 @@ const SHOP=[
 const EN={
  drone:{hp:8,spd:85,r:11,dmg:8,xp:1},walker:{hp:24,spd:58,r:15,dmg:12,xp:2},bike:{hp:16,spd:160,r:13,dmg:14,xp:2,lunge:1},
  gunner:{hp:16,spd:42,r:15,dmg:10,xp:3,caster:1},tank:{hp:30,spd:41,r:24,dmg:20,xp:6,elite:1},
- apc:{hp:1000,spd:60,r:40,dmg:30,xp:40,boss:'Troll warlord',say:'A troll warlord approaches'},jug:{hp:9000,spd:56,r:56,dmg:40,xp:120,boss:'Beast King',fin:1},
+ apc:{hp:1000,spd:60,r:40,dmg:30,xp:40,boss:'Troll warlord',say:'A troll warlord approaches',und:1},
+ ratking:{hp:1000,spd:74,r:42,dmg:30,xp:40,boss:'Plague Rat',say:'A plague rat approaches',und:1},ooze:{hp:1000,spd:50,r:42,dmg:30,xp:40,boss:'Acid Ooze',say:'An acid ooze approaches',und:1},
+ brood:{hp:1000,spd:58,r:42,dmg:30,xp:40,boss:'Broodmother',say:'The Broodmother approaches',und:1},spid:{hp:7,spd:112,r:9,dmg:7,xp:1,und:1},
+ hydra:{hp:9000,spd:54,r:56,dmg:40,xp:120,boss:'Toxic Hydra',fin:1,und:1},
  // graveyard undead (dev 0.8.2). Base numbers; MAPS.grave.hard then adds 50% health and damage. und:1 = drawn by paintUndead
  skel:{hp:8,spd:85,r:11,dmg:8,xp:1,und:1},zomb:{hp:28,spd:48,r:15,dmg:13,xp:2,und:1},dog:{hp:16,spd:160,r:13,dmg:14,xp:2,lunge:1,und:1},
  ulich:{hp:18,spd:46,r:16,dmg:10,xp:3,caster:1,und:1},golem:{hp:32,spd:40,r:24,dmg:20,xp:6,elite:1,und:1},
@@ -553,14 +556,14 @@ const EN={
  keeper:{hp:18000,spd:52,r:56,dmg:40,xp:120,boss:'Gravekeeper',fin:1,und:1},dragon:{hp:18000,spd:52,r:56,dmg:40,xp:120,boss:'Bone Dragon',fin:1,und:1},
 };
 // MAPS: who plays each role (keys are the cave's own monsters), how much harder the map is, and the texts that name its bosses
-const MAPS={cave:{name:'Toxic Cave',d:'Goblins, orcs and rat riders between boulders and acid pools.',lv:'Normal',hard:1,mob:{},fins:['jug'],minis:['apc']},
+const MAPS={cave:{name:'Toxic Cave',d:'Goblins, orcs and rat riders between boulders and acid pools.',lv:'Normal',hard:1,mob:{},fins:['hydra'],minis:['apc','ratking','ooze','brood']},
  grave:{name:'Graveyard',d:'The undead rise. Liches shoot from afar and empower the dead.',lv:'Hard: +50% monster health and damage, better chest prizes',hard:1.5,
-  mob:{drone:'skel',walker:'zomb',bike:'dog',gunner:'ulich',tank:'golem',apc:'dknight',jug:'keeper'},fins:['keeper','dragon'],minis:['dknight','banshee','abom','horse']}};
+  mob:{drone:'skel',walker:'zomb',bike:'dog',gunner:'ulich',tank:'golem',apc:'dknight'},fins:['keeper','dragon'],minis:['dknight','banshee','abom','horse']}};
 let MAP='cave';// map being played (save.map remembers the last pick)
 const mob=k=>MAPS[MAP].mob[k]||k;
 const SLAM_R=205,SLAM_W=1.15,RISE=.9;// Gravekeeper: slam radius, wind-up time (the warning circle), how long a zombie takes to climb out
-// internal keys kept so old saves and tuning still line up: drone=goblin, walker=orc, bike=rat rider, gunner=shaman, tank=ogre, apc=troll warlord, jug=Beast King
-const COL={drone:'#7a9a32',walker:'#6e8a34',bike:'#6e6a3e',gunner:'#5dff6a',tank:'#b9b8b2',apc:'#7a3a2c',jug:'#efe0b0',skel:'#ddd4b8',zomb:'#7f9a72',dog:'#7d6f62',ulich:'#7cc4ee',golem:'#cbc2a4',dknight:'#59627a',keeper:'#78e0a0',banshee:'#a9d6d6',abom:'#8a9870',horse:'#46e08c',dragon:'#ded4b4'};// death-spark colors
+// internal keys kept so old saves and tuning still line up: drone=goblin, walker=orc, bike=rat rider, gunner=shaman, tank=ogre, apc=troll warlord
+const COL={drone:'#7a9a32',walker:'#6e8a34',bike:'#6e6a3e',gunner:'#5dff6a',tank:'#b9b8b2',apc:'#8f412d',ratking:'#7a6959',ooze:'#86e256',brood:'#654684',spid:'#654684',hydra:'#57ab8c',skel:'#ddd4b8',zomb:'#7f9a72',dog:'#7d6f62',ulich:'#7cc4ee',golem:'#cbc2a4',dknight:'#59627a',keeper:'#78e0a0',banshee:'#a9d6d6',abom:'#8a9870',horse:'#46e08c',dragon:'#ded4b4'};// death-spark colors
 const ICON={
  missiles:'<path d="M20 4c4 7 10 10 10 18a10 10 0 01-20 0c0-5 3-7 4-11 2 3 3 4 6 4-2-4-2-7 0-11z"/>',
  blades:'<circle cx="20" cy="20" r="10"/><circle cx="20" cy="20" r="3"/><path d="M20 4l4 6 M31.3 8.7l-1 7 M36 20l-6 4 M31.3 31.3l-7-1 M20 36l-4-6 M8.7 31.3l1-7 M4 20l6-4 M8.7 8.7l7 1"/>',
@@ -882,7 +885,7 @@ function calc(){const p=k=>R.p[k]||0;
  const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
 function newRun(){setMap(save.map);
  R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost==='wpn'?2:1},p:{},boost:save.boost,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
-  x:0,y:0,hp:0,inv:0,face:1,moving:0,pu:{},en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smq:0,db:[],shots:[],nn:0,
+  x:0,y:0,hp:0,inv:0,face:1,moving:0,pu:{},en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smq:0,db:[],shots:[],acid:[],globs:[],web:0,nn:0,
   acc:0,bossAt:[120,240,360,480],jug:0,rerolls:U('luck'),revived:0,blade:0,auraT:0,cds:{},queue:0,shake:0,toast:null};
  calc();R.hp=S.maxhp;
  if(R.boost){delete save.boost;store();toast('Boost: '+BOOSTS[R.boost][0])}// a boost is spent by the run it starts
@@ -897,11 +900,32 @@ function spawn(type,a0){
 }
 function pickType(){const t=R.t,p=['drone','drone'];if(t>50)p.push('walker','walker');if(t>140)p.push('bike');if(t>290)p.push('tank');if(t>420)p.push('tank');return p[Math.random()*p.length|0]}// shamans come in batches instead (shamanBatch)
 // from 3:20 a group of shamans arrives together from one side every 20 s: 3 at first, 4 from 5:00, 5 from 7:00, never more than 8 alive (each one shoots)
-// GRAVEYARD BOSS ATTACKS (dev 0.8.2). Each boss walks at you, stops for `wind` seconds with a warning drawn on the ground (bossWarn), then attacks.
+// BOSS ATTACKS (graveyard dev 0.8.2, cave dev 0.8.3). Each boss walks at you, stops for `wind` seconds with a warning drawn on the ground (bossWarn), then attacks.
 // rng: how close you must be for it to start; cd: seconds between attacks; pose: sprite pose while winding up / attacking; go: the attack; run: every frame while e.post lasts
 const DR_R=340,DR_A=.42,HK_R=440,CH_V=780,CH_T=.85;// dragon breath reach and half angle, hook reach, horseman charge speed and time
 const spark=(x,y,vx,vy,col,L=.45)=>{if(R.fx.length<FXMAX)R.fx.push({k:'sp',x,y,vx,vy,life:L,L,col})};
+const SMASH_R=125,RD_V=760,RD_T=.36;// troll's smash radius, rat's dash speed and time
 const BOSS_ACT={
+ // ---- Toxic Cave (dev 0.8.3) ----
+ // Troll warlord: club smash on a marked spot between him and you
+ apc:{rng:330,cd:5,wind:.9,aim(e,dist){const q=Math.min(150,dist);e.tg=[[e.x+Math.cos(e.aa)*q,e.y+Math.sin(e.aa)*q]]},go(e){e.post=.45;R.shake=.35;sfx('boom');const[x,y]=e.tg[0];R.fx.push({k:'ring',x,y,max:SMASH_R,life:.4,L:.4,col:'#ffb060'});
+  for(let i=0;i<20;i++){const a=Math.random()*7,v=80+Math.random()*220;spark(x+Math.cos(a)*40,y+Math.sin(a)*30,Math.cos(a)*v,Math.sin(a)*v,i%3?'#6b5a48':'#ffb060',.45)}
+  if(Math.hypot(R.x-x,R.y-y)<SMASH_R+8&&R.inv<=0){R.inv=.5;hurt(e.dmg*.5)}}},
+ // Plague Rat: three dashes, each aimed again with a short warning, leaving acid behind
+ ratking:{rng:460,cd:5.4,wind:.75,go(e){e.post=RD_T;e.chg=1;e.acd=0;sfx('atk')},
+  run(e,dt){e.x+=Math.cos(e.aa)*RD_V*dt;e.y+=Math.sin(e.aa)*RD_V*dt;if((e.acd-=dt)<=0){e.acd=.1;acidPool(e.x,e.y+e.r*.5,26,3.5)}},
+  end(e){e.chg=0;e.n=(e.n||0)+1;if(e.n<3){e.wind=.45;e.aa=Math.atan2(R.y-e.y,R.x-e.x);e.fx=R.x<e.x?-1:1}else e.n=0}},
+ // Acid Ooze: lobs acid at five marked spots, one of them under you; each leaves a pool
+ ooze:{rng:520,cd:5.6,wind:1,aim(e){const a0=Math.random()*7;e.tg=[[R.x,R.y]];for(let i=0;i<4;i++){const a=a0+i*Math.PI/2,q=105+Math.random()*75;e.tg.push([R.x+Math.cos(a)*q,R.y+Math.sin(a)*q])}},
+  go(e){e.post=.5;sfx('hole');for(const[x,y]of e.tg)R.globs.push({x0:e.x,y0:e.y-e.r,x,y,t:0,T:.45,r:50,d:e.dmg*.4})}},
+ // Broodmother: a web in a line that slows you, and five spiderlings hatch around her
+ brood:{rng:440,cd:6,wind:.85,go(e){e.post=.5;sfx('icec');R.shots.push({x:e.x+Math.cos(e.aa)*30,y:e.y+Math.sin(e.aa)*30,vx:Math.cos(e.aa)*430,vy:Math.sin(e.aa)*430,life:1.05,d:e.dmg*.2,r:28,web:1});
+  R.fx.push({k:'ring',x:e.x,y:e.y,max:90,life:.4,L:.4,col:'#a8f04a'});const a0=Math.random()*7;for(let i=0;i<5&&R.en.length<300;i++){const a=a0+i*Math.PI*.4;spawn('spid');const z=R.en[R.en.length-1];z.x=e.x+Math.cos(a)*70;z.y=e.y+Math.sin(a)*70;z.stun=.6}}},
+ // Toxic Hydra: the heads spit in turn, three volleys, each a fan of bolts and a lob that lands where you stand
+ hydra:{rng:520,cd:5.4,wind:1,go(e){e.post=1.35;e.n=0;R.shake=.2;sfx('met')},
+  run(e){if(e.n>2||1.35-e.post<e.n*.45)return;const k=e.n++,hx=e.x+[-1.4,.3,1.5][k]*e.r*e.fx*SPRITE_SCALE,hy=e.y-[.8,1.2,.6][k]*e.r*SPRITE_SCALE,a=Math.atan2(R.y-hy,R.x-hx);sfx('shoot');
+   for(const q of[-.3,0,.3])R.shots.push({x:hx,y:hy,vx:Math.cos(a+q)*200,vy:Math.sin(a+q)*200,life:3,d:12*MAPS[MAP].hard,b:3});
+   R.globs.push({x0:hx,y0:hy,x:R.x,y:R.y,t:0,T:.8,r:58,d:e.dmg*.35})}},
  // Death knight: three sword waves in a fan
  dknight:{rng:480,cd:5,wind:.75,go(e){e.post=.4;sfx('cleave');for(const q of[-.34,0,.34])R.shots.push({x:e.x,y:e.y-6,vx:Math.cos(e.aa+q)*310,vy:Math.sin(e.aa+q)*310,life:1.7,d:14*MAPS[MAP].hard,r:27,w:1})}},
  // Banshee: a ring of ghost bolts with two open gaps on opposite sides
@@ -931,20 +955,37 @@ function bossAct(e,dist,ax,ay,dt){const B=BOSS_ACT[e.type];if(!B)return;
  const ps=k=>{if(B.pose)e.pose=B.pose[k]};
  if(e.wind>0){if((e.wind-=dt)<=0){ps(1);B.go(e,dist)}}
  else if(e.post>0){B.run?.(e,dt);if((e.post-=dt)<=0){e.pose=0;e.hk=null;B.end?.(e)}}
- else if((e.slam=(e.slam??2.5)-dt)<=0&&dist<B.rng){e.slam=B.cd;e.wind=B.wind;ps(0);e.aa=Math.atan2(ay,ax);e.fx=ax<0?-1:1;e.gap=Math.random()*7;sfx('boss')}}
+ else if((e.slam=(e.slam??2.5)-dt)<=0&&dist<B.rng){e.slam=B.cd;e.wind=B.wind;ps(0);e.aa=Math.atan2(ay,ax);e.fx=ax<0?-1:1;e.gap=Math.random()*7;B.aim?.(e,dist);sfx('boss')}}
+// acid: pools burn you while you stand in them; globs are lobbed at a marked spot, splash there and leave a pool
+function acidPool(x,y,r,life){if(R.acid.length>=40)R.acid.shift();R.acid.push({x,y,r,life,L:life,s:Math.random()*7})}
+function hazards(dt){R.web-=dt;
+ for(const p of R.globs){if((p.t+=dt)<p.T)continue;p.done=1;acidPool(p.x,p.y,p.r*.8,4.5);sfx('boom');R.fx.push({k:'ring',x:p.x,y:p.y,max:p.r,life:.3,L:.3,col:'#a8f04a'});for(let i=0;i<8;i++){const a=Math.random()*7,v=60+Math.random()*130;spark(p.x,p.y,Math.cos(a)*v,Math.sin(a)*v,'#86e256',.4)}
+  if(Math.hypot(R.x-p.x,R.y-p.y)<p.r+8&&R.inv<=0){R.inv=.5;hurt(p.d)}}
+ R.globs=R.globs.filter(p=>!p.done);
+ for(const p of R.acid){p.life-=dt;if(R.inv<=0&&p.life>.3&&Math.hypot(R.x-p.x,(R.y+14-p.y)/.62)<p.r+4){R.inv=.5;hurt(6*(1+R.t/400)*MAPS[MAP].hard)}}
+ R.acid=R.acid.filter(p=>p.life>0)}
+function drawAcid(vis){for(const p of R.acid)if(vis(p.x,p.y,p.r*1.3)){const k=Math.min(1,p.life/.8,(p.L-p.life)*6+.2);g.globalAlpha=k;g.save();g.translate(p.x,p.y);g.scale(1,.62);const bl=(q,col)=>{g.fillStyle=col;g.beginPath();for(let i=0;i<=14;i++){const a=i/14*Math.PI*2,z=p.r*q*(1+.1*Math.sin(a*3+p.s)+.06*Math.sin(a*5+p.s*2));g.lineTo(Math.cos(a)*z,Math.sin(a)*z)}g.fill()};
+  bl(1.1,'rgba(10,30,8,.75)');bl(1,'#4fae2c');bl(.72,'#8fe04a');g.fillStyle='#e4ffb8';const u=RM?0:R.t*1.6+p.s;for(let i=0;i<3;i++){const f=(u+i*.37)%1;g.beginPath();g.arc(Math.cos(p.s+i*2.2)*p.r*.45,Math.sin(p.s+i*2.2)*p.r*.45,p.r*.1*Math.sin(f*Math.PI),0,7);g.fill()}g.restore()}g.globalAlpha=1;
+ for(const p of R.globs){warnRing(p.x,p.y,p.r,p.t/p.T)}}
+function drawGlobs(){for(const p of R.globs){const f=p.t/p.T,x=p.x0+(p.x-p.x0)*f,y=p.y0+(p.y-p.y0)*f-Math.sin(f*Math.PI)*90;g.fillStyle='rgba(8,20,6,.9)';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.fillStyle='#7fe04a';g.beginPath();g.arc(x,y,10.5,0,7);g.fill();g.fillStyle='#e4ffb8';g.beginPath();g.arc(x-3,y-3,3.6,0,7);g.fill()}}
+function drawWeb(){// caught in the Broodmother's web
+ if(R.web>0){g.strokeStyle='rgba(235,240,245,.85)';g.lineWidth=1.5;g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;g.moveTo(R.x,R.y-8);g.lineTo(R.x+Math.cos(a)*27,R.y-8+Math.sin(a)*27)}for(const q of[11,20])for(let i=0;i<=8;i++){const a=i*Math.PI/4;i?g.lineTo(R.x+Math.cos(a)*q,R.y-8+Math.sin(a)*q):g.moveTo(R.x+q,R.y-8)}g.stroke()}}
+function warnRing(x,y,r,f){g.fillStyle='rgba(255,90,40,.13)';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='rgba(255,110,50,.24)';g.beginPath();g.arc(x,y,r*Math.min(1,f),0,7);g.fill();g.strokeStyle='rgba(255,150,80,.95)';g.lineWidth=2.5;g.setLineDash([10,7]);g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.setLineDash([])}
 // mini bosses come in the map's own order during the ten minutes and at random (never the same twice in a row) in Endless; the last boss is picked at random once per run
 const finBoss=()=>R.fin||(R.fin=MAPS[MAP].fins[Math.random()*MAPS[MAP].fins.length|0]),finName=()=>EN[finBoss()].boss;
 function bossIn(k){spawn(k);sfx('boss');R.lastB=k}
 function miniBoss(){const L=MAPS[MAP].minis,n=R.nb=(R.nb||0)+1;let k=L[(n-1)%L.length];if(R.endless){const c=L.length>1?L.filter(q=>q!==R.lastB):L;k=c[Math.random()*c.length|0]}bossIn(k);toast(EN[k].say)}
 function endlessFin(){const L=MAPS[MAP].fins,k=L[Math.random()*L.length|0],again=k===finBoss()||R.seenF===k;bossIn(k);R.seenF=k;toast((again?'Another ':'The ')+EN[k].boss+' rises')}
 // ground warnings, drawn under the monsters: they fill up while the boss winds up; be outside when full
-function bossWarn(e){const B=BOSS_ACT[e.type];if(!B)return;const f=Math.max(0,1-e.wind/B.wind),a=e.aa,A='rgba(255,90,40,.13)',F='rgba(255,110,50,.24)',S='rgba(255,150,80,.95)';
+function bossWarn(e){const B=BOSS_ACT[e.type];if(!B)return;const f=Math.max(0,1-e.wind/B.wind),a=e.aa;
+ if(e.type==='apc'||e.type==='ooze'){for(const[x,y]of e.tg)warnRing(x,y,e.type==='apc'?SMASH_R:50,f);return}const A='rgba(255,90,40,.13)',F='rgba(255,110,50,.24)',S='rgba(255,150,80,.95)';
  g.save();g.translate(e.x,e.y);g.lineWidth=3;g.strokeStyle=S;g.setLineDash([14,9]);
  if(e.type==='keeper'){g.translate(0,20);g.fillStyle=A;g.beginPath();g.arc(0,0,SLAM_R,0,7);g.fill();g.stroke();g.fillStyle=F;g.beginPath();g.arc(0,0,SLAM_R*f,0,7);g.fill()}
  else if(e.type==='dragon'){const c=q=>{g.beginPath();g.moveTo(0,0);g.arc(0,0,q,a-DR_A,a+DR_A);g.closePath()};g.fillStyle=A;c(DR_R);g.fill();g.stroke();g.fillStyle=F;c(DR_R*f);g.fill()}
+ else if(e.type==='hydra'){g.setLineDash([]);g.lineWidth=10;g.strokeStyle='rgba(143,224,74,.25)';g.beginPath();g.arc(0,0,105,0,7);g.stroke();g.strokeStyle='rgba(168,240,74,.85)';g.beginPath();g.arc(0,0,105,-Math.PI/2,-Math.PI/2+Math.PI*2*f);g.stroke()}// charging up: the marked spots follow
  else if(e.type==='banshee'){g.setLineDash([]);g.lineWidth=16;for(const k of[0,1]){const s=e.gap+k*Math.PI+Math.PI*.25,t=e.gap+k*Math.PI+Math.PI*.95;g.strokeStyle='rgba(120,235,235,.2)';g.beginPath();g.arc(0,0,110,s,t);g.stroke();g.strokeStyle='rgba(150,245,245,.55)';g.beginPath();g.arc(0,0,40+70*f,s,t);g.stroke()}}// the gaps in the ring are the way out
  else{const lane=(q,len,w)=>{g.save();g.rotate(q);g.fillStyle=A;g.fillRect(0,-w,len,w*2);g.fillStyle=F;g.fillRect(0,-w,len*f,w*2);g.strokeRect(0,-w,len,w*2);g.restore()};
-  if(e.type==='horse')lane(a,CH_V*CH_T,e.r+12);else if(e.type==='abom')lane(a,HK_R,24);else for(const q of[-.34,0,.34])lane(a+q,430,20)}
+  if(e.type==='horse')lane(a,CH_V*CH_T,e.r+12);else if(e.type==='ratking')lane(a,RD_V*RD_T,e.r+10);else if(e.type==='brood')lane(a,440,28);else if(e.type==='abom')lane(a,HK_R,24);else for(const q of[-.34,0,.34])lane(a+q,430,20)}
  g.restore()}
 // dragon's breath, under the monsters
 function dragonFire(e){const k=Math.min(1,(1.3-e.post)*5,e.post*5),t=RM?0:R.t;g.save();g.translate(e.x,e.y);g.rotate(e.aa);
@@ -1147,7 +1188,7 @@ function update(dt){
  let mx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),my=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
  if(joy.on){mx=joy.dx;my=joy.dy}
  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
- R.x+=mx*S.spd*dt;R.y+=my*S.spd*dt;collide(R,12);if(mx)R.face=mx>0?1:-1;R.moving=m>.1;
+ const ws=R.web>0?.5:1;R.x+=mx*S.spd*ws*dt;R.y+=my*S.spd*ws*dt;collide(R,12);if(mx)R.face=mx>0?1:-1;R.moving=m>.1;
  R.regenAcc=(R.regenAcc||0)+S.regen*dt;
  if(R.regenAcc>=1){const rh=Math.floor(R.regenAcc);R.regenAcc-=rh;const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+rh);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<FXMAX)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.75,L:.75})}
  R.acc+=dt*(1.1+R.t/32+Math.max(0,R.t-150)/16)*(1+.1*U('horde'));
@@ -1177,8 +1218,8 @@ function update(dt){
   if(dist>far&&!d.boss){e.x=R.x+ax*.9;e.y=R.y+ay*.9}
   if(dist<e.r+12&&R.inv<=0&&!(e.rise>0)){R.inv=.5;hurt(e.dmg*(e.buff>0?1.5:e.chg?.6:1))}
  }
- for(const s of R.shots){s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-R.x,s.y-R.y)<(s.r||17)){s.life=0;if(R.inv<=0){R.inv=.5;hurt(s.d||11)}}}
- R.shots=R.shots.filter(s=>s.life>0);
+ for(const s of R.shots){s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-R.x,s.y-R.y)<(s.r||17)){s.life=0;if(R.inv<=0){R.inv=.5;hurt(s.d||11);if(s.web&&!(R.pu.shield>0))R.web=1.8}}}
+ R.shots=R.shots.filter(s=>s.life>0);hazards(dt);
  separate();for(const e of R.en)if(!e.chg)collide(e,e.r,dt);/* a charging horseman gallops over everything */
  weapons(dt);
  SRC='missiles';for(const mi of R.mis){
@@ -1418,7 +1459,7 @@ function pause(){if(state!=='play')return;state='pause';
 function resume(){state='play';show(null);hold=HOLD;musVol()}
 function end(win){
  if(state==='over')return;state='over';
- win=win||!!R.endless;// slaying the Beast King already won the run; endless only adds time
+ win=win||!!R.endless;// slaying the final boss already won the run; endless only adds time
  musStop(1.2);sfx(win?'win':'over');
  const t=R.endless?R.t:Math.min(600,R.t),earned=Math.floor(R.coins)+(win?100:0),chests=t>=300?[openChest(false)]:[],chest=chests.length;if(win||t>=600)chests.push(openChest(true));// reward is rolled and saved now, so skipping the reveal loses nothing
  const best=save.best>0&&t>save.best;save.coins+=earned;save.best=Math.max(save.best,t);store();
@@ -1601,46 +1642,9 @@ function paintEnemy(g,type,r,t){
    L('#6a705a',r*.07,[[-.18,-.75],[.18,-.75]]);C('#ff4a3a',-.1,-.69,.045);C('#ff4a3a',.1,-.69,.045);
    P('#f2ead0',[[-.15,-.5],[-.11,-.62],[-.07,-.5]]);P('#f2ead0',[[.07,-.5],[.11,-.62],[.15,-.5]]);
    break}
-  case'apc':{// troll warlord: horned red-brown brute, skull trophies, a maw on the belly, spiked club
-   for(const k of[-1,1]){P('#5a2620',[[k*.15,.45],[k*.5,.45],[k*.5,.92+k*b*.5],[k*.15,.92+k*b*.5]]);E('#2a1410',k*.33,.95+k*b*.5,.22,.08)}
-   E('#6a2e24',-.85,.05,.25,.45);
-   g.beginPath();g.arc(0,0,.85*r,0,7);g.fillStyle='#7a3a2c';g.fill();O();
-   C('#5a2a22',-.4,-.35,.3);C('#6a3a30',.35,.3,.32);C('rgba(110,100,96,.35)',.3,-.4,.28);C('rgba(110,100,96,.3)',-.35,.35,.25);
-   for(const k of[-1,1])for(const j of[0,1,2])P('#d8c48a',[[k*(.45+j*.15),-.62+j*.12],[k*(.6+j*.18),-.98+j*.15],[k*(.58+j*.15),-.58+j*.14]]);
-   E('#2a0a0a',0,.3,.36,.17);for(let k=-3;k<=3;k++){P('#f2ead0',[[k*.09-.035,.16],[k*.09,.27],[k*.09+.035,.16]]);P('#f2ead0',[[k*.09-.035,.44],[k*.09,.34],[k*.09+.035,.44]])}
-   for(let k=0;k<5;k++){const x=(k-2)*.17,y=-.12+Math.abs(k-2)*.05;C('#e6dcbf',x,y,.075);C('#2a1a14',x-.025,y,.018);C('#2a1a14',x+.025,y,.018)}
-   C('rgba(125,255,74,.55)',-.5,-.62,.12);
-   g.save();g.translate(.82*r,.1*r);g.rotate(-.5+s*.1);g.fillStyle='#5a3a22';g.fillRect(-.06*r,-.1*r,.12*r,.9*r);L('#c8a86a',2,[[-.07,.6],[.07,.66]]);
-   g.beginPath();g.ellipse(0,r,.2*r,.32*r,0,0,7);g.fillStyle='#6a4a2a';g.fill();O();
-   for(let k=0;k<8;k++){const a=k/8*Math.PI*2,cx=Math.cos(a),sy=Math.sin(a);L('#c8c0a8',3,[[cx*.17,1+sy*.28],[cx*.3,1+sy*.44]])}
-   g.restore();
-   E('#6a2e24',.85,.1,.25,.45);
-   g.beginPath();g.arc(0,-.55*r,.3*r,0,7);g.fillStyle='#6a2e24';g.fill();O();
-   for(const k of[-1,1]){g.fillStyle='#d8c48a';g.beginPath();g.moveTo(k*.2*r,-.7*r);g.quadraticCurveTo(k*.75*r,-.85*r,k*.6*r,-1.3*r);g.lineTo(k*.12*r,-.78*r);g.fill()}
-   const ec=Math.sin(t*6)>0?'#ffdf3a':'#ff9a3a';C(ec,-.11,-.6,.05);C(ec,.11,-.6,.05);
-   E('#2a0a0a',0,-.42,.16,.08);P('#f2ead0',[[-.12,-.46],[-.08,-.36],[-.04,-.46]]);P('#f2ead0',[[.04,-.46],[.08,-.36],[.12,-.46]]);
-   break}
-  case'jug':{// Beast King: lion-man with a huge mane, roaring, chain and lion medallion, leopard skirt, gold cuffs
-   L('#c89a64',r*.08,[[-.3,.6],[-.75,.75+Math.sin(t*3)*.1],[-.95,.6]]);C('#efe0b0',-.95,.6,.1);
-   for(const k of[-1,1]){P('#c89a64',[[k*.12,.55],[k*.42,.55],[k*.42,.93+k*b*.5],[k*.12,.93+k*b*.5]]);g.fillStyle='#d9c27a';g.fillRect(Math.min(k*.12,k*.42)*r,(.78+k*b*.5)*r,.3*r,.08*r)}
-   P('#8a2a24',[[-.4,.5],[.4,.5],[.3,.82],[.15,.7],[0,.85],[-.15,.7],[-.3,.82]]);
-   P('#d9a83a',[[-.45,.15],[.45,.15],[.58,.62],[-.58,.62]]);g.fillStyle='#2a2014';for(const[x,y]of[[-.3,.3],[0,.42],[.28,.28],[-.15,.52],[.35,.5],[.12,.22]]){g.beginPath();g.ellipse(x*r,y*r,.06*r,.04*r,0,0,7);g.fill()}
-   g.fillStyle='#1e1c1e';g.fillRect(-.58*r,.58*r,1.16*r,.07*r);
-   g.beginPath();for(const p of[[-.6,-.4],[.6,-.4],[.42,.2],[-.42,.2]])g.lineTo(p[0]*r,p[1]*r);g.closePath();g.fillStyle='#3c3f48';g.fill();O();
-   L('#2c2e36',1.5,[[0,-.25],[0,.12]]);L('#2c2e36',1.5,[[-.2,-.05],[.2,-.05]]);
-   g.fillStyle='#e0b040';g.fillRect(-.45*r,.12*r,.9*r,.1*r);
-   for(const k of[-1,1]){E('#c89a64',k*.78,-.1,.16,.35);g.fillStyle='#c8ccd2';g.fillRect((k*.78-.14)*r,-.05*r,.28*r,.06*r);C('#c89a64',k*.88,.25-k*b,.13);for(const d of[-1,0,1])L('#f0e6c8',1.5,[[k*.88+d*.06,.33-k*b],[k*.92+d*.08,.45-k*b]])}
-   shag('#1e1c22',0,-.42,.58,10,.18);
-   for(let k=0;k<=6;k++){const u=k/6;C('#9a9ea6',-.4+u*.8,-.35+Math.sin(u*Math.PI)*.35,.035)}C('#e0b040',0,.02,.09);
-   shag('#efe0b0',0,-.72,.55,11,.22);shag('#d8c48a',0,-.68,.4,9,.18);
-   g.beginPath();g.arc(0,-.66*r,.26*r,0,7);g.fillStyle='#c8955a';g.fill();O();
-   C('#c8955a',-.2,-.9,.07);C('#c8955a',.2,-.9,.07);
-   C('#ff3a2a',-.1,-.72,.04);C('#ff3a2a',.1,-.72,.04);E('#3a2418',0,-.62,.06,.04);
-   E('#5a1414',0,-.5,.12,.09);P('#f2ead0',[[-.1,-.57],[-.07,-.47],[-.04,-.57]]);P('#f2ead0',[[.04,-.57],[.07,-.47],[.1,-.57]]);
-   break}
  }
 }
-// graveyard monsters (dev 0.8.2): same rules as paintEnemy, shapes in units of the enemy radius r, drawn facing right.
+// graveyard monsters (dev 0.8.2) and the cave's bosses (dev 0.8.3): same rules as paintEnemy, shapes in units of the enemy radius r, drawn facing right.
 // pose is only used by the Gravekeeper: 0 walking, 1 shovel raised, 2 shovel slammed into the ground
 function paintUndead(g,type,r,t,pose=0){
  const s=Math.sin(t*10),b=s*.06,c='rgba(8,6,12,.9)';
@@ -1821,6 +1825,106 @@ function paintUndead(g,type,r,t,pose=0){
     P(bone,[[-.28,-.1],[-.04,-.26],[.24,-.24],[.42,-.1],[.8,-.08],[.94,.02],[.88,.14],[.3,.16],[-.06,.22],[-.28,.12]],1);E('rgba(255,255,255,.35)',.02,-.17,.16,.05);
     for(let k=0;k<5;k++)P('#fff8e4',[[.3+k*.12,.13],[.38+k*.12,.13],[.34+k*.12,k===4||k===0?.34:.25]]);P('#141018',[[.74,-.03],[.86,.03],[.74,.06]]);
     P('#141018',[[.02,-.1],[.26,-.1],[.2,.06],[.04,.05]]);G('110,215,255',.13,-.02,.22);C('#e2f8ff',.13,-.02,.055)});
+   break}
+  case'ratking':{// plague rat: hulking hunched rat with glowing boils, a scrap crown, huge incisors and a bald tail
+   const fur='#54483f',fur2='#3b322c',lit='#7a6959',pink='#b8757c',q=Math.sin(t*10)*.14,
+    boil=(x,y,w)=>{G('150,255,70',x,y,w*2.6);C('#6fbf2f',x,y,w,1);C('#b6f06a',x-w*.15,y-w*.15,w*.6);C('#f0ffc4',x-w*.3,y-w*.35,w*.25)};
+   B(pink,.15,[[-.85,.5],[-1.25,.82],[-1.62,.74],[-1.86,.36-q],[-1.76,.02-q]]);for(const[x,y]of[[-1.12,.72],[-1.42,.8],[-1.7,.62]])L('#8f525a',.04,[[x-.03,y-.07],[x+.03,y+.07]]);
+   B(fur2,.24,[[-.42,.4],[-.62-q,.66],[-.36-q,.9]]);B(fur2,.19,[[.4,.3],[.72+q,.62],[.84+q,.9]]);E(pink,-.28-q,.93,.2,.08,1);E(pink,.92+q,.93,.17,.07,1);
+   P(fur,[[-1.0,.55],[-1.16,.1],[-1.0,-.42],[-.62,-.86],[-.1,-1.02],[.38,-.86],[.78,-.5],[.94,-.1],[.8,.3],[.42,.56],[-.2,.66],[-.7,.76]],1);
+   P(lit,[[-.98,-.3],[-.6,-.76],[-.1,-.91],[.34,-.76],[.6,-.52],[.1,-.58],[-.46,-.46]]);E('#8d7663',.06,.42,.56,.17);
+   for(let k=0;k<7;k++){const a=k/6,x=-1.02+a*1.5,y=-.36-Math.sin(a*2.5)*.62;P(fur2,[[x-.09,y+.1],[x-.12,y-.17],[x+.1,y+.05]],1)}
+   boil(-.62,-.42,.2);boil(-.2,-.72,.16);boil(-.86,.02,.13);boil(.1,-.42,.12);boil(-.32,-.16,.1);
+   P('#7a2028',[[.02,-.06],[.34,-.12],[.28,.0],[.06,.05]]);L('#caa58f',.03,[[.1,-.12],[.12,.08]]);L('#caa58f',.03,[[.22,-.14],[.23,.05]]);
+   E(fur,-.56,.42,.4,.35,1);E(lit,-.6,.3,.24,.12);B(fur,.2,[[-.68,.66],[-.44+q,.88]]);E(pink,-.34+q,.93,.24,.09,1);
+   B(fur,.22,[[.42,.16],[.46-q,.56],[.62-q,.86]]);E(pink,.7-q,.92,.2,.08,1);for(const[x,y]of[[-.34+q,.94],[.7-q,.93],[-.28-q,.94],[.92+q,.94]])for(let k=0;k<3;k++)P('#f0e8d0',[[x+.02+k*.08,y-.03],[x+.1+k*.08,y-.02],[x+.13+k*.08,y+.08]],1);
+   at(.86,-.42+b,.12+s*.03,()=>{C(fur2,-.3,-.34,.25,1);C('#8f525a',-.3,-.34,.15);
+    P('#2a0f16',[[.2,.14],[.82,.16],[.7,.5],[.3,.52]]);P('#c86470',[[.32,.36],[.6,.34],[.56,.48],[.34,.5]]);P(fur2,[[.0,.2],[.3,.44],[.7,.44],[.66,.58],[.2,.58],[-.14,.36]],1);P('#fff3c4',[[.54,.46],[.66,.46],[.62,.28],[.56,.28]],1);
+    P(fur,[[-.46,-.12],[-.24,-.4],[.12,-.44],[.42,-.26],[.86,-.04],[.98,.1],[.9,.22],[.4,.24],[.06,.34],[-.34,.3]],1);P(lit,[[-.24,-.32],[.1,-.36],[.4,-.2],[.78,-.02],[.3,-.08],[-.1,-.16]]);
+    P('#fff3c4',[[.66,.2],[.86,.2],[.82,.54],[.7,.54]],1);L('#a89a70',.03,[[.76,.24],[.76,.5]]);C('#e09aa0',.95,.07,.1,1);
+    P('#7fe04a',[[.42,.24],[.5,.24],[.47,.5+b]]);for(const y of[-.02,.08,.17])L('#c8bca8',.022,[[.68,.1],[1.12,y*2.4-.12]]);
+    G('190,255,60',.24,-.1,.3);C('#1a1016',.24,-.1,.12);C('#d8ff5a',.25,-.1,.08);L(fur2,.07,[[.08,-.26],[.38,-.16]]);
+    C(fur,.0,-.42,.25,1);C(pink,.01,-.41,.16);
+    P('#b8913a',[[-.24,-.5],[-.34,-.84],[-.16,-.68],[-.04,-.96],[.08,-.68],[.26,-.86],[.2,-.5]],1);P('#e6c468',[[-.2,-.56],[-.26,-.7],[-.14,-.62],[-.04,-.8],[-.02,-.56]]);C('#8fe04a',-.02,-.6,.055,1)});
+   break}
+  case'ooze':{// acid ooze: a wobbling heap of glowing slime with half-dissolved victims inside
+   const w=Math.sin(t*10),S=(col,pts,o)=>{g.fillStyle=col;g.beginPath();const n=pts.length;for(let i=0;i<n;i++){const p=pts[i],z=pts[(i+1)%n],m=[(p[0]+z[0])/2*r,(p[1]+z[1])/2*r];if(!i){const l=pts[n-1];g.moveTo((l[0]+p[0])/2*r,(l[1]+p[1])/2*r)}g.quadraticCurveTo(p[0]*r,p[1]*r,m[0],m[1])}g.closePath();g.fill();if(o)O()};
+   G('130,255,80',0,-.05,1.75);S('#2f7a22',[[-1.7,.9],[-1.3,.62],[1.3,.62],[1.72,.92],[1.2,1.2],[0,1.26],[-1.2,1.2]],1);S('#58b834',[[-1.4,.88],[-1,.74],[1,.74],[1.42,.9],[.9,1.06],[-.9,1.06]]);
+   S('#3a9128',[[-.8,.2],[-1.22,-.1],[-1.5,-.62-w*.08],[-1.72,-.92-w*.08],[-1.42,-1.12-w*.08],[-1.16,-.8-w*.05],[-.8,-.42],[-.5,.1]],1);S('#3a9128',[[.8,.2],[1.26,.02],[1.5,-.4+w*.08],[1.8,-.56+w*.08],[1.72,-.88+w*.08],[1.36,-.76+w*.05],[.92,-.42],[.5,.1]],1);
+   S('#3a9128',[[-1.3,1.06],[-1.36,.44],[-1.02-w*.03,-.2],[-.92,-.84],[-.46,-1.4-w*.05],[.14,-1.52-w*.05],[.72,-1.26-w*.03],[.98,-.62],[1.1+w*.03,-.08],[1.4,.5],[1.3,1.06],[.4,1.16],[-.4,1.16]],1);
+   S('#5cc23a',[[-1.02,.9],[-1.08,.4],[-.8,-.18],[-.72,-.76],[-.36,-1.2-w*.05],[.12,-1.3-w*.05],[.56,-1.08],[.76,-.56],[.86,-.06],[1.1,.46],[1.0,.9],[.3,1.0],[-.4,1.0]]);S('#86e256',[[-.74,.5],[-.6,-.1],[-.54,-.7],[-.2,-1.08],[.2,-1.1],[.46,-.8],[.5,-.2],[.72,.4],[.2,.7],[-.4,.7]]);
+   g.globalAlpha=.8;skull(-.5,.5,.2,'#3a7a22','#e8f0c4');B('#dfe8b8',.06,[[.3,.72],[.78,.5]]);C('#dfe8b8',.8,.46,.06);C('#dfe8b8',.83,.54,.06);at(.72,.06,.5,()=>{P('#a8b8a0',[[-.05,.1],[-.05,-.5],[0,-.6],[.05,-.5],[.05,.1]],1);L('#6a5030',.07,[[-.13,.12],[.13,.12]]);L('#6a5030',.07,[[0,.12],[0,.28]])});g.globalAlpha=1;// the last adventurers
+   for(const[x,y,q]of[[-.86,.1,.1],[-.7,-.36,.07],[.28,.92,.08],[.98,.62,.09],[-.12,.86,.06],[.5,-.98,.07],[-.44,-1.0,.05]]){C('rgba(220,255,170,.55)',x,y-w*.03,q);C('rgba(255,255,255,.8)',x-q*.3,y-q*.3-w*.03,q*.3)}
+   S('rgba(245,255,215,.6)',[[-.56,-.6],[-.42,-1.0],[-.14,-1.2],[-.2,-1.04],[-.4,-.84]]);
+   for(const[x,y,q,a]of[[-.28,-.58,.23,.35],[.34,-.6,.27,-.35]]){E('#1d4a14',x,y,q+.05,q+.03);E('#fff6b0',x,y,q,q*.92,1);C('#d8a020',x+.05,y+.03,q*.58);E('#120a04',x+.06,y+.03,q*.16,q*.48);C('#fff',x-.03,y-.07,q*.16);at(x,y-q*.72,a,()=>P('#2f7a22',[[-q*1.2,-.09],[q*1.2,-.09],[q*1.1,.09],[-q*1.1,.09]],1))}C('#fff6b0',.04,-.98,.11,1);C('#7a1a10',.06,-.97,.055);
+   S('#123a0c',[[-.56,-.16],[-.2,-.26],[.3,-.26],[.68,-.18],[.62,.22+w*.04],[.1,.4+w*.04],[-.42,.24+w*.04]],1);for(let k=0;k<5;k++)P('#a6f078',[[-.4+k*.2,-.2],[-.28+k*.2,-.2],[-.34+k*.2,(k%2?.14:.04)+w*.03]]);for(let k=0;k<4;k++)P('#a6f078',[[-.26+k*.2,.32],[-.12+k*.2,.33],[-.19+k*.2,.14]]);
+   for(const[x,y,l]of[[-1.58,-.86,.4],[1.66,-.6,.34],[1.34,-.44,.24]]){L('#5cc23a',.09,[[x,y],[x,y+l+w*.05]]);C('#86e256',x,y+l+w*.05,.075)}
+   break}
+  case'brood':{// broodmother: giant venomous cave spider seen from the front, abdomen raised, eight green eyes and dripping fangs
+   const leg='#3d2a4c',leg2='#5b4270',w=Math.sin(t*10)*.05;G('150,255,70',0,-.72,1.25);
+   const LG=[[[.3,-.12],[.86,-1.02],[1.42,-.7],[1.7,.12]],[[.34,.02],[1.06,-.64],[1.72,-.02],[1.94,.78]],[[.34,.14],[.92,-.2],[1.34,.42],[1.44,1.0]],[[.26,.26],[.6,.12],[.84,.62],[.74,1.12]]];
+   for(const k of[-1,1])LG.forEach((l,i)=>{const o=(i%2?1:-1)*k*w,p=l.map(([x,y],n)=>[k*x,y+(n===1||n===2?o:0)]);if(i>1)return;B(leg,.15,p.slice(0,3));B(leg,.1,p.slice(2));for(const n of[1,2])C(leg2,p[n][0],p[n][1],.1,1);P('#1a1016',[[p[3][0]-.06,p[3][1]-.04],[p[3][0]+.06,p[3][1]-.04],[p[3][0]+k*.05,p[3][1]+.17]],1);for(let q=1;q<4;q++){const x=p[1][0]+(p[2][0]-p[1][0])*q/4,y=p[1][1]+(p[2][1]-p[1][1])*q/4;L(leg2,.03,[[x,y-.05],[x+k*.06,y-.18]])}});
+   E('#2e1d3a',0,-.86,.98,.86,1);E('#4a3160',-.1,-1.0,.74,.6);E('#654684',-.24,-1.22,.4,.26);
+   P('#8fe04a',[[0,-1.46],[.2,-1.2],[.08,-.98],[.26,-.7],[0,-.44],[-.26,-.7],[-.08,-.98],[-.2,-1.2]],1);P('#dcff9a',[[0,-1.34],[.09,-1.2],[0,-1.06],[-.09,-1.2]]);P('#dcff9a',[[0,-.88],[.12,-.7],[0,-.56],[-.12,-.7]]);for(const k of[-1,1]){E('#8fe04a',k*.52,-1.02,.09,.17,0,k*.4);E('#8fe04a',k*.6,-.62,.08,.14,0,-k*.3)}
+   for(let i=0;i<11;i++){const a=Math.PI*(1+i/10),x=Math.cos(a)*.97,y=-.86+Math.sin(a)*.85;L('#654684',.035,[[x,y],[x*1.12,y-.1]])}
+   E(leg,0,.02,.56,.42,1);E(leg2,-.08,-.1,.38,.2);
+   for(const k of[-1,1])LG.forEach((l,i)=>{if(i<2)return;const o=(i%2?1:-1)*k*w,p=l.map(([x,y],n)=>[k*x,y+(n===1||n===2?o:0)]);B(leg,.16,p.slice(0,3));B(leg,.11,p.slice(2));for(const n of[1,2])C(leg2,p[n][0],p[n][1],.1,1);P('#1a1016',[[p[3][0]-.06,p[3][1]-.04],[p[3][0]+.06,p[3][1]-.04],[p[3][0]+k*.05,p[3][1]+.15]],1)});
+   E('#4a3160',0,.34,.5,.38,1);E('#654684',-.08,.18,.32,.14);
+   for(const k of[-1,1]){B('#5b4270',.13,[[k*.36,.5],[k*.52,.76],[k*.38,.98]]);P('#4a3160',[[k*.05,.52],[k*.28,.5],[k*.3,.78],[k*.08,.78]],1);P('#f0e8d0',[[k*.08,.74],[k*.28,.74],[k*.12,1.16]],1);P('#8fe04a',[[k*.08,1.0],[k*.15,1.02],[k*.115,1.2+w]]);C('#b6f06a',k*.115,1.28+w*2,.05)}
+   for(const[x,y,q]of[[.13,.3,.125],[.35,.24,.09],[.17,.06,.075],[.4,.44,.055]])for(const k of[-1,1]){G('170,255,70',k*x,y,q*2.1);C('#1a1016',k*x,y,q+.03);C('#a8f04a',k*x,y,q);C('#f4ffd0',k*x-q*.3,y-q*.35,q*.34)}
+   break}
+  case'hydra':{// toxic hydra (final boss): three-headed swamp serpent, acid boiling in every throat
+   const sc='#2f7d6b',sc2='#1f574d',lt='#57ab8c',bl='#d8cf8a',w=Math.sin(t*10)*.05,
+    tube=(col,li,p,w0,w1)=>{const N=22,at2=q=>{const u=1-q;return[u*u*u*p[0][0]+3*u*u*q*p[1][0]+3*u*q*q*p[2][0]+q*q*q*p[3][0],u*u*u*p[0][1]+3*u*u*q*p[1][1]+3*u*q*q*p[2][1]+q*q*q*p[3][1]]};for(const[cc,e,d]of[[c,.045,0],[col,0,0],[li,-.62,.32]])for(let i=0;i<=N;i++){const q=i/N,[x,y]=at2(q),z=w0+(w1-w0)*q,R0=e<-.1?z*.45:z+e;C(cc,x+z*d,y+z*d*.4,R0)}},
+    head=(x,y,a,f,z)=>at(x,y,a,()=>{g.scale(f*z,z);for(const[k,h]of[[0,.34],[1,.42],[2,.3]])P('#8f3a5a',[[-.2-k*.02,-.2+k*.2],[-.36-h*.8,-.36+k*.3],[-.22,.0+k*.16]],1);
+     G('150,255,70',.5,.16,.55);P('#1a2a10',[[-.06,.04],[.78,.02],[.68,.42],[0,.36]]);P('#8fe04a',[[.0,.2],[.5,.12],[.6,.3],[.1,.32]]);P('#e8ffb0',[[.06,.22],[.34,.17],[.38,.26],[.1,.29]]);
+     P(sc2,[[-.24,.14],[.04,.34],[.62,.4],[.72,.5],[.5,.58],[-.02,.54],[-.28,.34]],1);for(let k=0;k<3;k++)P('#fff8e4',[[.24+k*.15,.42],[.34+k*.15,.42],[.3+k*.15,.26]],1);
+     P(sc,[[-.36,.1],[-.3,-.24],[-.02,-.36],[.3,-.26],[.72,-.16],[.9,-.02],[.86,.12],[.3,.14],[-.04,.26],[-.28,.28]],1);P(lt,[[-.2,-.2],[0,-.28],[.28,-.18],[.7,-.09],[.3,-.06],[-.06,-.1]]);for(let k=0;k<4;k++)P('#fff8e4',[[.28+k*.15,.11],[.39+k*.15,.11],[.335+k*.15,k===3?.38:.26]],1);
+     P(bone,[[-.16,-.26],[-.42,-.62],[.02,-.33]],1);P(bone,[[.04,-.32],[-.06,-.6],[.17,-.28]],1);G('255,190,40',.2,-.06,.22);P('#1a1016',[[.06,-.1],[.32,-.12],[.27,.03],[.1,.03]]);C('#ffd84a',.2,-.05,.062);L('#1a1016',.03,[[.2,-.1],[.2,.0]]);C('#12302a',.78,-.04,.035);
+     P('#8fe04a',[[.5,.5],[.58,.5],[.54,.74+w]])});
+   G('130,255,80',0,.2,1.5);tube(sc2,'#2f7d6b',[[-.5,.5],[-1.2,1.05],[-1.6,.85],[-1.84,.2+w]],.3,.07);P('#8f3a5a',[[-1.8,.3+w],[-1.97,.04+w],[-1.84,-.12+w],[-1.7,.12+w]],1);
+   for(const k of[-1,1]){E(k<0?sc2:sc,k*.62,.55,.38,.42,1);B(k<0?sc2:sc,.26,[[k*.68,.68],[k*.76,.92]]);E(k<0?sc2:sc,k*.84,.98,.32,.12,1);for(let q=0;q<3;q++)P('#f0e8d0',[[k*.84-.2+q*.15,.98],[k*.84-.08+q*.15,.98],[k*.84-.14+q*.15,1.12]],1)}
+   tube(sc2,sc,[[-.3,-.05],[-.75,-.35],[-.55,-.85],[-1.02,-.92-w]],.27,.17);tube(sc2,sc,[[.3,-.05],[.85,-.2],[.62,-.72],[1.08,-.66+w]],.27,.17);
+   P(sc,[[-.62,.8],[-.74,.3],[-.6,-.2],[-.3,-.42],[.3,-.42],[.6,-.2],[.74,.3],[.62,.8],[.2,.96],[-.2,.96]],1);P(lt,[[-.62,.3],[-.5,-.16],[-.28,-.32],[-.36,.2],[-.46,.7]]);
+   P(bl,[[-.3,.86],[-.38,.3],[-.28,-.3],[.28,-.3],[.38,.3],[.3,.86],[0,.94]],1);for(let k=0;k<6;k++)L('#a3965a',.035,[[-.34+Math.abs(k-2)*.02,-.14+k*.18],[.34-Math.abs(k-2)*.02,-.14+k*.18]]);
+   for(const[x,y]of[[-.54,.02],[-.56,.52],[.54,.06],[.56,.5],[.5,.28]])L(sc2,.035,[[x-.06,y-.05],[x,y+.03],[x+.06,y-.05]]);
+   tube(sc,lt,[[0,-.1],[-.3,-.55],[.26,-.85],[.04,-1.13+w]],.3,.19);
+   for(const[x,y]of[[-.16,-.62],[-.02,-.88]])P('#8f3a5a',[[x-.1,y+.08],[x-.32,y-.08],[x-.06,y-.12]],1);
+   head(-1.06,-.98-w,.12,-1,.78);head(1.14,-.72+w,.1,1,.78);head(.1,-1.25+w,-.02,1,.9);
+   break}
+  case'apc':{// troll warlord (remodel, dev 0.8.3): hunched red-hided giant, ram horns, tusks, a maw in his belly, skull trophies and a spiked log club over the shoulder
+   const hd='#8f412d',hd2='#672a1e',lt='#b8674a',ir='#59616e',ir2='#8b95a3',iv='#e2d3a4',iv2='#b39c66',
+    S=(col,pts,o)=>{g.fillStyle=col;g.beginPath();const n=pts.length;for(let i=0;i<n;i++){const p=pts[i],z=pts[(i+1)%n];if(!i){const l=pts[n-1];g.moveTo((l[0]+p[0])/2*r,(l[1]+p[1])/2*r)}g.quadraticCurveTo(p[0]*r,p[1]*r,(p[0]+z[0])/2*r,(p[1]+z[1])/2*r)}g.closePath();g.fill();if(o)O()};
+   at(1.12,-.07,.23+s*.03,()=>{B('#5a3a24',.17,[[0,.62],[0,-.5]]);for(const y of[.3,.42,.54])L('#c0a070',.04,[[-.09,y],[.09,y-.05]]);
+    for(const[x,y,a]of[[-.3,-.72,-1.4],[-.35,-1.06,-1.3],[-.33,-1.38,-1.0],[.3,-.72,1.4],[.35,-1.06,1.3],[.33,-1.38,1.0],[-.02,-1.6,0]])at(x,y,a,()=>P(iv,[[-.09,.06],[0,-.22],[.09,.06]],1));
+    P('#6f4c2f',[[-.17,-.44],[-.3,-.74],[-.36,-1.3],[-.22,-1.56],[.2,-1.6],[.37,-1.32],[.31,-.74],[.17,-.44]],1);P('#8d6540',[[-.2,-.7],[-.27,-1.26],[-.16,-1.47],[-.04,-1.48],[-.08,-.66]]);L('#4b3220',.04,[[.12,-.62],[.18,-1.42]]);L('#4b3220',.035,[[.02,-.94],[.05,-1.34]]);
+    P(ir,[[-.33,-.86],[.33,-.9],[.36,-1.06],[-.35,-1.02]],1);for(const x of[-.2,0,.2])C(ir2,x,-.96,.045,1);P('#7a2028',[[.1,-1.58],[.2,-1.6],[.37,-1.32],[.35,-1.14],[.24,-1.3]])});
+   for(const k of[-1,1]){P(k<0?hd2:hd,[[k*.2,.44],[k*.66,.4],[k*.7,.86+k*b*.5],[k*.26,.9+k*b*.5]],1);E(k<0?hd2:hd,k*.5,.92+k*b*.5,.36,.14,1);for(let q=0;q<3;q++)E(iv,k*.5-.2+q*.2,.98+k*b*.5,.07,.055,1);P('#4a3524',[[k*.22,.6],[k*.69,.58],[k*.69,.7],[k*.24,.73]],1)}
+   S(hd2,[[-1.0,.1],[-1.12,-.42],[-.82,-.86],[-.3,-1.0],[.34,-1.0],[.86,-.84],[1.1,-.4],[.98,.12],[.78,.56],[.2,.78],[-.24,.78],[-.8,.56]],1);
+   S(hd,[[-.86,.12],[-.96,-.36],[-.7,-.76],[-.2,-.9],[.36,-.92],[.84,-.72],[.98,-.34],[.86,.14],[.64,.5],[.14,.66],[-.24,.66],[-.68,.5]]);
+   S(lt,[[-.72,-.1],[-.74,-.46],[-.44,-.7],[-.06,-.62],[-.16,-.36],[-.5,-.12]]);S(lt,[[.16,-.6],[.5,-.68],[.68,-.44],[.5,-.2],[.2,-.32]]);
+   for(const[x,y]of[[-.78,.1],[-.7,.3],[.8,.02],[.74,.24]])E(hd2,x,y,.055,.04);L('#d8a088',.035,[[.56,-.02],[.8,-.16]]);L('#d8a088',.035,[[.58,.08],[.82,-.05]]);
+   P('#5c4129',[[-.7,.44],[.7,.44],[.62,.76],[.44,.66],[.3,.92],[.1,.74],[-.08,.96],[-.26,.74],[-.44,.88],[-.58,.68]],1);P('#7c5a3a',[[-.6,.48],[-.1,.48],[-.12,.76],[-.26,.62],[-.42,.74]]);
+   S('#260b0c',[[-.62,.12],[-.4,-.12],[0,-.18],[.42,-.12],[.62,.12],[.42,.4],[0,.48],[-.42,.4]],1);S('#a83242',[[-.26,.3],[0,.2],[.28,.3],[.2,.44],[-.18,.44]]);G('150,255,70',0,.18,.4);
+   for(let k=0;k<6;k++){const x=-.4+k*.16,y=-.1+Math.abs(k-2.5)*.035;P('#fff3cf',[[x-.075,y-.03],[x+.075,y-.03],[x,y+(k%2?.17:.24)]],1)}for(let k=0;k<5;k++){const x=-.32+k*.16,y=.42-Math.abs(k-2)*.035;P('#fff3cf',[[x-.07,y+.02],[x+.07,y+.02],[x,y-(k%2?.21:.14)]],1)}
+   L('#2e2016',.09,[[-.72,.47],[-.3,.57],[.3,.57],[.72,.47]]);for(const x of[-.56,.56])P(ir2,[[x-.07,.47],[x+.07,.47],[x+.07,.6],[x-.07,.6]],1);skull(0,.56,.13,'#8fe04a');
+   L('#2e2016',.05,[[-.56,-.6],[-.34,-.4],[0,-.32],[.34,-.4],[.56,-.6]]);for(const[x,y]of[[-.42,-.46],[.42,-.46],[-.2,-.34],[.22,-.34]])skull(x,y,.105,'#ff5a3a');
+   B(hd2,.36,[[-.92,-.5],[-1.26,-.02]]);B(hd2,.33,[[-1.26,-.02],[-1.2,.42-b]]);L(lt,.1,[[-1.02,-.42],[-1.34,-.04]]);P(ir,[[-1.43,.04-b],[-1.02,.02-b],[-.99,.32-b],[-1.4,.35-b]],1);for(const y of[.1,.22])P(iv,[[-1.4,y-.05-b],[-1.63,y-.02-b],[-1.4,y+.06-b]],1);
+   C(hd,-1.2,.54-b,.25,1);for(let q=0;q<3;q++)E(lt,-1.34+q*.13,.64-b,.07,.09,1);
+   for(const[x,y,a]of[[-1.04,-.98,-.5],[-.82,-1.12,-.25],[-1.22,-.76,-.85]])at(x,y,a,()=>P(iv,[[-.1,.14],[0,-.34],[.1,.14]],1));S(ir,[[-1.32,-.42],[-1.28,-.86],[-.92,-1.1],[-.54,-.94],[-.52,-.56],[-.86,-.42]],1);S(ir2,[[-1.18,-.62],[-1.12,-.84],[-.88,-.98],[-.68,-.88],[-.84,-.78]]);skull(-.9,-.72,.15,'#8fe04a');// iron shoulder plate
+   B(hd,.36,[[.9,-.52],[1.22,-.18]]);C(hd,.94,-.58,.29,1);S(lt,[[.78,-.62],[.92,-.8],[1.1,-.72],[1.0,-.58]]);B(hd,.31,[[1.22,-.18],[1.14,.1]]);P('#4a3524',[[.96,-.12],[1.36,-.1],[1.34,.04],[.95,.02]],1);C(hd,1.13,.18,.24,1);for(let q=0;q<3;q++)E(lt,1.0+q*.13,.25,.07,.1,1);
+   at(.08,-.86+b*.7,.03,()=>{
+    for(const k of[-1,1]){const h=[[.28,-.16],[.62,-.24],[.86,-.5],[.8,-.82],[.56,-.94]],w0=[.17,.155,.125,.085,.03];for(const[cc,e]of[[c,.045],[iv,0]])for(let i=0;i<4;i++)for(let q=0;q<=6;q++){const u=q/6;C(cc,k*(h[i][0]+(h[i+1][0]-h[i][0])*u),h[i][1]+(h[i+1][1]-h[i][1])*u,w0[i]+(w0[i+1]-w0[i])*u+e)}for(const[x,y,q,a]of[[.46,-.2,.13,.2],[.68,-.32,.12,.75],[.84,-.52,.1,1.4]])at(k*x,y,k*a,()=>L(iv2,.035,[[0,-q],[0,q]]));P(hd,[[k*.36,.04],[k*.74,-.02],[k*.62,.14],[k*.38,.2]],1)}
+    S(hd,[[-.46,.1],[-.44,-.26],[-.2,-.44],[.2,-.44],[.44,-.26],[.46,.1],[.4,.42],[.14,.54],[-.14,.54],[-.4,.42]],1);S(lt,[[-.32,-.12],[-.26,-.32],[.02,-.38],[.14,-.26],[-.1,-.14]]);
+    P('#8fe04a',[[-.08,-.4],[.08,-.4],[.03,-.12],[-.03,-.12]]);for(const k of[-1,1])P('#8fe04a',[[k*.4,.12],[k*.2,.2],[k*.38,.22]]);// toxic war paint
+    for(const k of[-1,1]){G('255,210,60',k*.2,-.02,.24);E('#1a0a08',k*.2,-.02,.13,.095);C('#ffd84a',k*.2,-.01,.07);C('#7a1a10',k*.19,-.01,.03);P(hd2,[[k*.02,-.02],[k*.38,-.18],[k*.4,-.06],[k*.08,.06]].map(([x,y])=>[x,y-.09]),1)}
+    S(hd2,[[-.15,.16],[-.09,.0],[.09,.0],[.15,.16],[.06,.22],[-.06,.22]],1);g.strokeStyle='#d9b24a';g.lineWidth=.045*r;g.beginPath();g.arc(0,.23*r,.075*r,-.3,Math.PI+.3);g.stroke();
+    S('#260b0c',[[-.32,.3],[0,.24],[.32,.3],[.26,.44],[0,.48],[-.26,.44]],1);S(hd,[[-.4,.4],[-.1,.42],[.1,.42],[.4,.4],[.32,.6],[0,.66],[-.32,.6]],1);for(const x of[-.1,0,.1])P('#fff3cf',[[x-.045,.44],[x+.045,.44],[x,.34]],1);
+    for(const k of[-1,1])P(iv,[[k*.17,.47],[k*.32,.46],[k*.4,.08],[k*.26,.24]],1)});
+   break}
+  case'spid':{// spiderling (hatched by the Broodmother)
+   for(const k of[-1,1])for(let i=0;i<4;i++){const y=-.25+i*.2,o=(i%2?1:-1)*k*s*.12;L(c,.2,[[k*.3,y],[k*(.95+i*.05),y-.55+i*.16+o],[k*(1.35-i*.08),y+.3+i*.1+o]]);L('#5b4270',.12,[[k*.3,y],[k*(.95+i*.05),y-.55+i*.16+o],[k*(1.35-i*.08),y+.3+i*.1+o]])}
+   E('#3d2a4c',0,-.35,.72,.66,1);P('#8fe04a',[[0,-.8],[.2,-.45],[0,-.1],[-.2,-.45]]);E('#4a3160',0,.36,.46,.38,1);for(const k of[-1,1]){C('#a8f04a',k*.18,.36,.13);C('#a8f04a',k*.36,.22,.08);P('#f0e8d0',[[k*.06,.62],[k*.22,.62],[k*.12,.92]])}
    break}
   case'keeper':{// the Gravekeeper (boss): hooded giant, coffin chained to his back, soul lantern in one hand, grave-digger's shovel in the other
    const lean=pose===2?.12:pose===1?-.08:0,sw=pose?0:s*.03;
@@ -2671,16 +2775,16 @@ function world(px,py){
   c1=e.bl?'90,190,255':'93,255,106';bg.addColorStop(0,`rgba(${c1},0)`);bg.addColorStop(.6,`rgba(${c1},.22)`);bg.addColorStop(.86,e.bl?'rgba(170,228,255,.6)':'rgba(170,255,120,.6)');bg.addColorStop(1,`rgba(${c1},0)`);
   g.globalAlpha=Math.min(1,e.buff*2);g.fillStyle=bg;g.beginPath();g.arc(e.x,e.y,rr,0,7);g.fill()}
  g.globalAlpha=1;
- for(const e of R.en)if(e.wind>0&&e.aa!==undefined)bossWarn(e);else if(e.type==='dragon'&&e.post>0)dragonFire(e);
+ drawAcid(vis);for(const e of R.en)if(e.wind>0&&e.aa!==undefined)bossWarn(e);else if(e.type==='dragon'&&e.post>0)dragonFire(e);
  {const M=g.getTransform();for(const e of R.en)if(vis(e.x,e.y,e.r*3))drawEnemy(e,M);g.setTransform(M)}
- for(const e of R.en)if(e.hk)drawHook(e);
+ for(const e of R.en)if(e.hk)drawHook(e);drawGlobs();
  for(const e of R.en)if(e.mark&&vis(e.x,e.y,e.r*3)){const s=Math.max(5,e.r*.42),y=e.y-s*.2;// skull on the body = marked
   g.globalAlpha=Math.min(1,e.mark.t*2);g.fillStyle='#e4ffd6';g.beginPath();g.arc(e.x,y,s,0,7);g.fill();g.fillRect(e.x-s*.55,y+s*.6,s*1.1,s*.6);
   g.fillStyle='#1a3a14';g.beginPath();g.arc(e.x-s*.38,y,s*.28,0,7);g.moveTo(e.x+s*.66,y);g.arc(e.x+s*.38,y,s*.28,0,7);g.fill();g.fillRect(e.x-s*.08,y+s*.35,s*.16,s*.25)}
  g.globalAlpha=1;
  for(const e of R.en)if(e.hp<e.max&&!EN[e.type].boss&&vis(e.x,e.y,e.r*3)){const bw=Math.max(18,e.r*2),y=e.y-e.r-8; // bosses use the top HUD bar
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(e.x-bw/2-1,y-1,bw+2,5);g.fillStyle='#d8344a';g.fillRect(e.x-bw/2,y,bw*Math.max(0,e.hp/e.max),3)}
- drawPlayer();
+ drawPlayer();drawWeb();
  if(R.pu.shield>0){const a=R.pu.shield<1.2&&!RM?(Math.sin(R.t*20)>0?.25:.6):.55;g.globalAlpha=a;g.strokeStyle='#e6e0d8';g.lineWidth=2;g.beginPath();g.arc(R.x,R.y-14,30,0,7);g.stroke();
   g.globalAlpha=a*.25;g.fillStyle='#bfd8ff';g.fill();g.globalAlpha=1}// shield power-up bubble; flickers in its last second
  {const hbw=36,hby=R.y+38;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(R.x-hbw/2-1,hby-1,hbw+2,6);g.fillStyle=R.hp/S.maxhp<.3?'#ff3040':'#d8344a';g.fillRect(R.x-hbw/2,hby,hbw*Math.max(0,R.hp)/S.maxhp,4)}
@@ -2816,7 +2920,8 @@ function world(px,py){
   g.strokeStyle='#4a1f7a';g.lineWidth=5;g.stroke();g.strokeStyle='#e6dcff';g.lineWidth=1.5;g.stroke()}
  g.lineWidth=2;g.strokeStyle='#fff3e8';for(const s of R.shots)if(vis(s.x,s.y,30)){
   if(s.w){g.save();g.translate(s.x,s.y);g.rotate(Math.atan2(s.vy,s.vx));g.fillStyle='rgba(70,150,255,.35)';g.beginPath();g.arc(-10,0,31,-1.25,1.25);g.quadraticCurveTo(14,0,0,-29.4);g.fill();g.fillStyle='#8fdcff';g.beginPath();g.arc(-10,0,27,-1.15,1.15);g.quadraticCurveTo(12,0,1,-24.6);g.fill();g.stroke();g.restore();continue}// death knight's sword wave
-  g.fillStyle=s.b===2?'#1fa39a':s.b?'#2f7dff':'#e0202e';g.beginPath();g.arc(s.x,s.y,7,0,7);g.fill();g.stroke();g.fillStyle=s.b?'#c8ecff':'#ffb0b0';g.beginPath();g.arc(s.x,s.y,2.8,0,7);g.fill()}// shaman bolts: red with a light outline so they stand out on the dark floor
+  if(s.web){g.save();g.translate(s.x,s.y);g.rotate(R.t*5);g.strokeStyle='rgba(8,6,12,.7)';for(const w of[4,1.7]){g.lineWidth=w;g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;g.moveTo(0,0);g.lineTo(Math.cos(a)*24,Math.sin(a)*24)}for(const q of[9,17,23])for(let i=0;i<=8;i++){const a=i*Math.PI/4;i?g.lineTo(Math.cos(a)*q,Math.sin(a)*q):g.moveTo(q,0)}g.stroke();g.strokeStyle='#f2f6fa'}g.restore();continue}// broodmother's web
+  g.fillStyle=s.b===3?'#4fae2c':s.b===2?'#1fa39a':s.b?'#2f7dff':'#e0202e';g.beginPath();g.arc(s.x,s.y,7,0,7);g.fill();g.stroke();g.fillStyle=s.b===3?'#e4ffb8':s.b?'#c8ecff':'#ffb0b0';g.beginPath();g.arc(s.x,s.y,2.8,0,7);g.fill()}// shaman bolts: red with a light outline so they stand out on the dark floor
  for(const f of R.fx){if(!vis(f.x,f.y,(f.max||0)+40))continue;g.globalAlpha=Math.max(0,f.life/f.L);
   if(f.k==='sp'){g.fillStyle=f.col;g.fillRect(f.x-2,f.y-2,4,4)}
   else if(f.k==='num'){g.font=f.c?'800 17px "Alegreya Sans",sans-serif':'700 13px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#120a0e';g.strokeText(f.v,f.x,f.y);g.fillStyle=f.c?'#ffc83a':'#fff3d6';g.fillText(f.v,f.x,f.y)}
