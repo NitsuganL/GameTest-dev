@@ -375,7 +375,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=53;const GAME_LABEL='0.9.3';
+const GAME_VER=54;const GAME_LABEL='0.9.4';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -1233,8 +1233,8 @@ function update(dt){
   if(touch||(mi.life<=0&&!mi.hit)){if(!mi.hit)mi.life=0;
    if(mi.r>0){const rr=mi.r*S.area;// level 5+: explodes on impact
     for(const e of R.en)if(!mi.hit?.has(e)&&Math.hypot(e.x-mi.x,e.y-mi.y)<rr+e.r){dmg(e,mi.dmg);mi.hit?.add(e)}
-    R.fx.push({k:'ring',x:mi.x,y:mi.y,max:rr,life:.3,L:.3,col:'#a98bff'})}
-   else if(touch){dmg(hit,mi.dmg);R.fx.push({k:'ring',x:mi.x,y:mi.y,max:hit.r+6,life:.2,L:.2,col:'#a98bff'})}}// before level 5: single-target hit, no explosion
+    R.fx.push({k:'soul',x:mi.x,y:mi.y,max:rr,life:.42,L:.42,a:mi.a,n:7})}
+   else if(touch){dmg(hit,mi.dmg);R.fx.push({k:'soul',x:mi.x,y:mi.y,max:hit.r+10,life:.28,L:.28,a:mi.a,n:4})}}// before level 5: single-target hit, no explosion
  }
  R.mis=R.mis.filter(mi=>mi.life>0);
  // fire swords: follow you while aiming (if the target died, take the nearest enemy not already full of aiming swords), then fly straight; each enemy is hit once, and the sword burns out after s.hits enemies
@@ -2949,8 +2949,7 @@ function world(px,py){
  if(R.pu.shield>0){const a=R.pu.shield<1.2&&!RM?(Math.sin(R.t*20)>0?.25:.6):.55;g.globalAlpha=a;g.strokeStyle='#e6e0d8';g.lineWidth=2;g.beginPath();g.arc(R.x,R.y-14,30,0,7);g.stroke();
   g.globalAlpha=a*.25;g.fillStyle='#bfd8ff';g.fill();g.globalAlpha=1}// shield power-up bubble; flickers in its last second
  {const hbw=36,hby=R.y+38;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(R.x-hbw/2-1,hby-1,hbw+2,6);g.fillStyle=R.hp/S.maxhp<.3?'#ff3040':'#d8344a';g.fillRect(R.x-hbw/2,hby,hbw*Math.max(0,R.hp)/S.maxhp,4)}
- for(const mi of R.mis){g.save();g.translate(mi.x,mi.y);g.rotate(mi.a);g.fillStyle='rgba(169,139,255,.3)';g.beginPath();g.arc(-6,0,mi.hit?10:6,0,7);g.fill();
-  g.fillStyle='#a98bff';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.fillStyle='#efe6ff';g.beginPath();g.arc(1,0,2,0,7);g.fill();g.restore()}
+ for(const mi of R.mis){const z=mi.hit?1.35:mi.r>0?1.15:1;g.save();g.translate(mi.x,mi.y);g.rotate(mi.a);g.scale(z,z);g.drawImage(soulSpr(RM?0:(R.t*16+mi.a*7|0)%6),-26,-11,38,22);g.restore()}// bigger once they explode, biggest once they pierce
  for(const h of R.heads){g.save();g.translate(h.x,h.y);
   // rotate toward target direction, flipping vertically when facing left so the skull stays upright
   g.rotate(h.a);if(Math.cos(h.a)<0)g.scale(1,-1);
@@ -3087,6 +3086,7 @@ function world(px,py){
   if(f.k==='sp'){g.fillStyle=f.col;g.fillRect(f.x-2,f.y-2,4,4)}
   else if(f.k==='num'){g.font=f.c?'800 17px "Alegreya Sans",sans-serif':'700 13px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#120a0e';g.strokeText(f.v,f.x,f.y);g.fillStyle=f.c?'#ffc83a':'#fff3d6';g.fillText(f.v,f.x,f.y)}
   else if(f.k==='heal'){g.font='700 14px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#0c1a10';g.strokeText('+'+f.v,f.x,f.y);g.fillStyle='#7ef58a';g.fillText('+'+f.v,f.x,f.y)}
+  else if(f.k==='soul')soulBurst(f);
   else{g.strokeStyle=f.col;g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,f.max*(1-f.life/f.L)+2,0,7);g.stroke()}}
  g.globalAlpha=1;
 }
@@ -3187,6 +3187,22 @@ function menuBake(w,h){
   for(const d of[-4,3]){F('#3a2a18',cx+d-1,pt-7,4,1);F('#d8c8a0',cx+d,pt-13,2,6);F('#fff2d0',cx+d,pt-13,1,6);tors.push([cx+d,pt-13])}}
  return{c,h,tors};
 }
+// SOUL BOLTS (remodel, dev 0.9.4): a violet soul comet matching its icon, white-hot core and a three-tongued tail. Six flicker frames are drawn once, then stamped
+const SOUL=[];
+function soulSpr(i){if(SOUL[i])return SOUL[i];const c=SOUL[i]=document.createElement('canvas');c.width=152;c.height=88;const x=c.getContext('2d'),q=k=>Math.sin(i*Math.PI/3+k*2.1);x.setTransform(4,0,0,4,104,44);x.lineJoin='round';
+ const gd=x.createRadialGradient(-2,0,1,-2,0,11);gd.addColorStop(0,'rgba(150,110,255,.6)');gd.addColorStop(1,'rgba(110,70,230,0)');x.fillStyle=gd;x.fillRect(-14,-11,26,22);
+ const fl=(k,l)=>{x.beginPath();x.moveTo(7.5*k,0);x.bezierCurveTo(7.5*k,-4.8*k,3*k,-6.8*k,-2*k,-6*k);x.bezierCurveTo(-6*k,-5.6*k,-10*l,-3.4*k,(-17+q(0)*2)*l,(-5.6+q(1))*k);x.quadraticCurveTo(-12*l,-2.6*k,-10.5*l,-1.6*k);x.quadraticCurveTo(-16*l,-.8*k,(-23+q(2)*2.4)*l,q(3)*1.4*k);
+  x.quadraticCurveTo(-15*l,1.8*k,-10.5*l,1.9*k);x.quadraticCurveTo(-12*l,3*k,(-16+q(4)*2)*l,(5.8+q(5))*k);x.bezierCurveTo(-9*l,4.6*k,-6*k,5.8*k,-2*k,6*k);x.bezierCurveTo(3*k,6.8*k,7.5*k,4.8*k,7.5*k,0);x.closePath()};
+ fl(1,1);x.strokeStyle='#1d1040';x.lineWidth=1.6;x.stroke();x.fillStyle='#6a41d8';x.fill();fl(.76,.78);x.fillStyle='#a98bff';x.fill();fl(.46,.5);x.fillStyle='#ddd0ff';x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(2,0,2.7,0,7);x.fill();return c}
+// their hit: a flash, a ring out to the true reach and soul wisps curling outward (f.n of them; 7 for the level 5+ explosion)
+function soulBurst(f){const p=1-f.life/f.L,e=1-(1-p)*(1-p)*(1-p),M=f.max,a0=g.globalAlpha=Math.min(1,(1-p)*1.8),r=M*(.25+.75*e);g.save();g.translate(f.x,f.y);
+ if(!GFX_LOW){const d=r*2.7;g.drawImage(xpGlow('#a98bff'),-d/2,-d/2,d,d)}
+ g.strokeStyle='#6a41d8';g.lineWidth=5*(1-p)+1;g.beginPath();g.arc(0,0,r,0,7);g.stroke();g.strokeStyle='#e4d9ff';g.lineWidth=1.8*(1-p)+.5;g.beginPath();g.arc(0,0,r,0,7);g.stroke();
+ const k=M/62*.95+.55;for(let i=0;i<f.n;i++){g.save();g.rotate(f.a+i*Math.PI*2/f.n+(RM?0:e*.9));g.translate(r*.8,0);g.rotate(-.7);g.scale(k*(1-p*.35),k*(1-p*.35));
+  for(const[z,c]of[[1,'#7a4fe8'],[.55,'#f1eaff']]){g.fillStyle=c;g.beginPath();g.moveTo(7*z,0);g.bezierCurveTo(6*z,-5.5*z,-1*z,-6*z,-5*z,-3*z);g.quadraticCurveTo(-10*z,0,-17*z,-5*z);g.quadraticCurveTo(-13*z,4*z,-4*z,5*z);g.bezierCurveTo(1*z,6*z,6*z,5*z,7*z,0);g.fill()}g.restore()}
+ if(p<.45){const w=M*.5*(1-p/.45);g.fillStyle='#fff';g.rotate(f.a);g.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,v=i%2?w*.32:w;g.lineTo(Math.cos(q)*v,Math.sin(q)*v)}g.fill()}
+ g.restore();g.globalAlpha=a0}
 // crypt behind the menus. If the open screen has a .hero box, the archway is centred on it and the skin stands in it, feet on its lower edge
 function menuScene(now){
  if(!W||!H)return; // before the first resize the canvas is 0x0
