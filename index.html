@@ -23,6 +23,7 @@
 html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .cab{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#070405}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#pcv{inset:auto;left:0;top:0;width:0;height:0;display:none;pointer-events:none}
 h1,h2,h3{margin:0;font-family:"Cinzel",Georgia,serif;font-weight:700;color:var(--ink);line-height:1.05;text-wrap:balance}
 h2{font-size:clamp(24px,5.6vh,42px)}h3{font-size:clamp(16px,2.8vh,20px)}
 p{margin:0}
@@ -302,7 +303,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 @media (hover:none) and (pointer:coarse){.tc .key{display:none}}
 </style></head><body>
 <div class="cab">
-  <canvas id="cv" aria-label="Game area"></canvas>
+  <canvas id="cv" aria-label="Game area"></canvas><canvas id="pcv" aria-hidden="true"></canvas>
   <div id="hudbtn" class="row"><button id="bPause" aria-label="Pause" title="Pause (P)">Pause</button><button id="bGear" aria-label="Settings" aria-expanded="false" aria-controls="hudmenu">⚙</button>
    <div id="hudmenu" hidden><div class="row"><button class="zb" id="bZoomOut" aria-label="Zoom out">−</button><button class="zb" id="bZoomIn" aria-label="Zoom in">+</button></div><button id="bFs" aria-pressed="false">Fullscreen</button><button id="bDps" aria-pressed="false">DPS off</button><button id="bMute" aria-pressed="false">Sound on</button><button id="bMusic" aria-pressed="false">Music on</button><button id="bGfx" aria-pressed="false">Graphics high</button><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div></div>
   <section class="ov on" id="menu"><div class="hero" aria-hidden="true"></div>
@@ -375,7 +376,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=59;const GAME_LABEL='0.9.9';
+const GAME_VER=60;const GAME_LABEL='0.9.10';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -420,14 +421,14 @@ if(location.protocol!=='file:'){const b=document.getElementById('bDl');b.hidden=
 const $=s=>document.querySelector(s);
 const cv=$('#cv');let g=cv.getContext('2d');// let: drawPlayer points g at an offscreen canvas for a moment to outline the hero
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W=0,H=0,DPR=1,Z=1,zoomT=0,GFX_LOW=0,FXMAX=400;// GFX_LOW: Graphics: Low (setGfx); FXMAX: cap on effect particles// Z = camera zoom (0.6 to 1.8), kept in the save
+let W=0,H=0,DPR=1,Z=1,zoomT=0,GFX_LOW=0,HQ=0,FXMAX=400;// GFX_LOW: Graphics: Low (setGfx); FXMAX: cap on effect particles// Z = camera zoom (0.6 to 1.8), kept in the save
 const setZoom=z=>{Z=Math.min(1.8,Math.max(.6,Math.round(z*100)/100));save.zoom=Z;zoomT=1.3;store()};
 let SA={t:0,r:0,b:0,l:0};// safe-area insets in CSS px for notches/home bars in landscape
 const readSA=()=>{const cs=getComputedStyle(document.documentElement),p=v=>parseFloat(cs.getPropertyValue(v))||0;SA={t:p('--sat'),r:p('--sar'),b:p('--sab'),l:p('--sal')}};
 const resize=()=>{readSA();const vv=window.visualViewport,cab=$('.cab');
  if(vv&&cab&&!document.fullscreenElement){cab.style.width=vv.width+'px';cab.style.height=vv.height+'px';cab.style.left=vv.offsetLeft+'px';cab.style.top=vv.offsetTop+'px'}
  else if(cab){cab.style.width='';cab.style.height='';cab.style.left='';cab.style.top=''}
- const r=cv.getBoundingClientRect();DPR=Math.min(GFX_LOW?1:2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);MS=null};
+ const r=cv.getBoundingClientRect();DPR=Math.min(GFX_LOW&&R?1:2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);MS=null};
 const ro=new ResizeObserver(resize);ro.observe(cv);
 addEventListener('orientationchange',()=>setTimeout(resize,120));
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
@@ -1587,10 +1588,11 @@ function importSave(file){const rd=new FileReader();rd.onload=()=>{let s;try{con
 const setMute=()=>{const b=$('#bMute');b.textContent=save.mute?'Sound off':'Sound on';b.setAttribute('aria-pressed',String(!!save.mute));musVol()};
 // music switch (save.nomus): silences only the stage music; sound effects keep playing. "Sound off" still silences everything
 // GRAPHICS: High / Low (save.gfx 'low'). Low turns off every blur glow (by switching off canvas shadowBlur), gem halos, and the
-// 2x resolution; fewer particles. Redraws the cached sprites and floor tiles in the new mode.
+// 2x resolution in a run (menus stay sharp); fewer particles. The player character is never low quality: drawSkin sets HQ, which lets
+// his own glows through, and playerPatch draws him at full resolution. Redraws the cached sprites and floor tiles in the new mode.
 const SB0=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');
 const setGfx=()=>{GFX_LOW=save.gfx==='low'?1:0;FXMAX=GFX_LOW?150:400;
- Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',GFX_LOW?{configurable:true,get(){return 0},set(){}}:SB0);
+ Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',GFX_LOW?{configurable:true,get(){return HQ?SB0.get.call(this):0},set(v){if(HQ)SB0.set.call(this,v)}}:SB0);
  for(const k in SPR)delete SPR[k];FLOOR.clear();resize();const b=$('#bGfx');b.textContent=GFX_LOW?'Graphics low':'Graphics high';b.setAttribute('aria-pressed',String(!!GFX_LOW))};const setMusic=()=>{const b=$('#bMusic');b.textContent=save.nomus?'Music off':'Music on';b.setAttribute('aria-pressed',String(!!save.nomus));musVol()};
 // both copies of each volume slider (gear menu + pause screen) show the same saved value
 const setVols=()=>document.querySelectorAll('[data-vol]').forEach(i=>{const p=Math.round(vset(i.dataset.vol)*100);i.value=p;i.setAttribute('aria-valuetext',p+'%')});
@@ -2029,17 +2031,35 @@ function drawPlayer(){
  for(let i=0;i<8;i++){const a=i*Math.PI/4;g.drawImage(t,x0+Math.cos(a)*w,y0+Math.sin(a)*w)}
  g.drawImage(o,x0,y0);g.restore();
 }
+// PLAYER PATCH (Graphics: Low): the game canvas runs at 1x, so the player gets his own small full-resolution canvas (#pcv) laid over it and moved with him.
+// Each frame it takes a copy of the ground and monsters behind him, then draws him and everything that passes in front of him (over), so the layering is
+// exactly the same as on High. PV = the patch's place on screen {x,y,w,h} in CSS px and its scale q, or null while it is not in use
+const PCV=$('#pcv'),PCX=PCV.getContext('2d');let PV=null;
+const patchOff=()=>{if(PV||PCV.style.display!=='none'){PV=null;PCV.style.display='none'}};
+const onPatch=fn=>{if(!PV)return;const g0=g;g=PCX;g.save();g.setTransform(PV.q,0,0,PV.q,-PV.x*PV.q,-PV.y*PV.q);try{fn()}finally{g.restore();g=g0}};
+function playerPatch(over){const q=Math.min(2,devicePixelRatio||1);if(!GFX_LOW||q<=DPR){patchOff();return false}
+ const m=g.getTransform(),u=PLAYER_SCALE*Z,cx=(m.a*R.x+m.e)/DPR,cy=(m.d*R.y+m.f)/DPR,w=Math.ceil(104*u),h=Math.ceil(114*u),x=Math.round(cx-w/2),y=Math.round(cy-70*u),
+  pw=Math.round(w*q),ph=Math.round(h*q);
+ if(PCV.width!==pw||PCV.height!==ph){PCV.width=pw;PCV.height=ph;PCV.style.width=w+'px';PCV.style.height=h+'px'}
+ PCV.style.transform=`translate(${x}px,${y}px)`;if(PCV.style.display!=='block')PCV.style.display='block';PV={x,y,w,h,q};
+ PCX.setTransform(1,0,0,1,0,0);PCX.globalAlpha=1;PCX.globalCompositeOperation='source-over';PCX.fillStyle='#0c1430';PCX.fillRect(0,0,pw,ph);
+ PCX.drawImage(cv,(x-1)*DPR,(y-1)*DPR,(w+2)*DPR,(h+2)*DPR,-q,-q,(w+2)*q,(h+2)*q);
+ // flickering effects use Math.random: both passes get the same rolls, so nothing breaks at the patch's edge
+ const rnd=Math.random,seed=rnd()*2147483647|0,roll=()=>{let k=seed;Math.random=()=>(k=(k*48271+1)%2147483647)/2147483647};
+ try{onPatch(()=>{g.transform(m.a/DPR,0,0,m.d/DPR,m.e/DPR,m.f/DPR);drawPlayer();roll();over()});roll();over()}finally{Math.random=rnd}
+ return true}
 let OUTLINE=1;const OL={};// hero outline on/off; OL holds its two reusable offscreen canvases
 // outline colour: a deep shade of the skin's own colour (30% of it over near-black), so the hero separates from the dark ground without a hard black line
 const outlineCol=k=>{const h=SKIN_COL[k]||'#c0304a',c=[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*.3+6));return`rgb(${c})`};
 // body of the selected skin at the origin; also used by the menu preview (R may be null there)
-function drawSkin(s,key,walk,look){
+function drawSkin(s,key,walk,look){const q=HQ;HQ=1;try{return skinBody(s,key,walk,look)}finally{HQ=q}}
+function skinBody(s,key,walk,look){
  key=key||save.skin;if(look===undefined)look=lookOf(key);
  if(key==='countess')return drawCountess(s,walk,look);
  if(key==='lich')return drawLich(s);
  if(key==='pyro')return drawPyro(s,walk);
  if(key==='fallen')return drawFallen(s);
- if(key==='archangel')return drawArchangel(s);
+ if(key==='archangel')return drawArchangel(s,walk);
  if(key==='wraith')return drawWraith(s,walk);
  if(key==='astral')return drawAstral(s,walk);
  if(key==='revenant')return look==='knight'?drawKnight(s,walk):drawRevenant(s,walk);
@@ -2350,10 +2370,11 @@ return function(s,walk){
   S('rgba(10,6,40,.5)',.42,'~M-1.4-1C-1.6 1-2 2.6 '+n(-2.8+a1*.4)+' 4.2M.6-1.2C.4.2-.2 1.6-1 2.8');S('rgba(10,6,40,.55)',.45,'M-5.1-3.4C-5.7-3-6.3-2.5-6.7-1.9M-4.7-2.9C-4.9-2.5-5.2-1.7-5.2-.9');S('rgba(143,230,255,.45)',.26,'M-6.6-7C-7.6-5.2-8.1-3.2-8.1-1.2');
   for(const[x,y,r,p]of[[-6.2,-5.4,.45,1],[-3,-1.6,.4,3.6]]){g.globalAlpha=A0*tw(p);star(x,y,r)}g.globalAlpha=A0}
   {const lip=cuff('M.9-5.6Q2.7-4 2.4-1.7.8-3.5.9-5.6z','M.9-5.6Q2.7-4 2.4-1.7',['M.9-5.6Q.8-3.5 2.4-1.7L1.2-1Q-.6-3-.5-5.25z','M.9-5.6Q.8-3.5 2.4-1.7','M-.5-5.25Q-.6-3 1.2-1'],lg(-2,-5,2,-1,'#5a4cc4','#33289a'));inCuff('M.9-5.6Q.8-3.5 2.4-1.7L3 10 20 10 20-16 1-16z',topHand);lip()}
- // ---- shoulders: folded blades of night, the near one larger
+ // ---- shoulders: two folded blades of night on each side, the near pair larger
+ pl('M3.2-10C6-10.2 9-10.5 12.9-11.3 11.4-9.3 9.6-7.3 6.6-6.2 5-6.8 3.8-8 3.2-10z',lg(3,-7,13,-11,'#1f1758','#4a3cb4','#8a9cec'),.28);
  pl('M3-10.2C5-11.4 7.4-12 10.4-14.2 9.8-11.4 8.4-9 5.6-7.8z',lg(3,-8,10,-14,'#231a62','#6a5cd4'),.28);
  pl('M-3-10.8C-6.4-11-9.4-12.4-13.6-12.2-11.4-10.4-9.6-8-6.4-6.8-5-7-3.6-8.4-3-10.8z',lg(-3,-8,-13,-12,'#2c2178','#5a4cc4','#a9dcff'),.32);
- pl('M-2.4-11.4C-5.4-12.4-7.4-14.4-10.8-16-9.8-13.2-8.4-10.2-5-8.6-3.6-9-2.6-10-2.4-11.4z',lg(-3,-9,-10,-16,'#372c92','#6a5cd4','#c8f2ff'),.32);star(-13.6,-12.2,.8);star(-10.8,-16,.8);star(10.4,-14.2,.7);
+ pl('M-2.4-11.4C-5.4-12.4-7.4-14.4-10.8-16-9.8-13.2-8.4-10.2-5-8.6-3.6-9-2.6-10-2.4-11.4z',lg(-3,-9,-10,-16,'#372c92','#6a5cd4','#c8f2ff'),.32);star(-13.6,-12.2,.8);star(-10.8,-16,.8);star(10.4,-14.2,.7);star(12.9,-11.3,.7);
  // ---- neck and tall collar
  pl('M-.8-13.8L3.4-13.4 3-10.4C1.8-9.6.2-9.8-.8-10.8z',lg(-1,-13,3,-10,'#4a3cb4','#171050'),.22);
  pl('M-3-10C-3.6-11.8-3.4-13.4-2.6-14.8-1.4-13-.2-11.6 1.8-10.6 3-11.2 4.2-12.2 5-13.4 5.4-11.8 5-10.4 4.2-9.4 2.2-8.6-.6-8.8-3-10z',lg(-3,-12,5,-10,'#5a4cc4','#231a62'),.3);
@@ -2437,97 +2458,145 @@ function drawLich(s){
  g.fillStyle='#ff6a6a';g.shadowColor='#ff3040';g.shadowBlur=6;g.beginPath();g.moveTo(px,py-1.6);g.lineTo(px+.9,py);g.lineTo(px,py+1.6);g.lineTo(px-.9,py);g.closePath();g.fill();g.shadowBlur=0;
  g.fillStyle='#ece2cc';g.beginPath();g.arc(12,-1,2.2,0,7);g.fill(); // hand
 }
-// Archangel skin, remodelled as a battle seraph: white-and-gold plate (sun-emblem breastplate, layered pauldrons with gold wing flourishes, fanned skirt plates, greaves),
-// long blonde hair, a winged gold circlet, glowing eyes; a turning sun halo; great gold-edged wings; a raised sword of light and an orb of holy light in the other hand. She hovers
-function drawArchangel(s){
- const t=RM?0:ct(),bob=Math.sin(t*3)*1.2,flap=Math.sin(t*2.2)*1.4,poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
-  skin='#f4d6bf',hair='#e2b85a',hairD='#c39a3e',gold='#e8b93a',goldL='#ffd866',goldD='#a8781e',pl='#eef0f5',plS='#c9ccd8',plD='#8e93a8',white='#f7f4ee';
- g.save();g.translate(0,-2+bob);g.translate(0,18);g.scale(.92,.92);g.translate(0,-18);
- // radiant sun halo behind her head: two gold rings and a crown of short rays turning slowly, glowing
- {const a0=g.globalAlpha,hx=.4,hy=-16;g.save();g.translate(hx,hy);g.shadowColor=goldL;g.shadowBlur=10;
-  g.globalAlpha=a0*.22;g.fillStyle=goldL;g.beginPath();g.arc(0,0,9.6,0,7);g.fill();g.globalAlpha=a0*(RM?.9:.75+.25*Math.sin(t*3));
-  g.strokeStyle=goldL;g.lineWidth=.9;g.beginPath();g.arc(0,0,9.6,0,7);g.stroke();g.lineWidth=.45;g.beginPath();g.arc(0,0,7.6,0,7);g.stroke();
-  g.rotate(RM?0:t*.3);g.lineWidth=.7;g.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,r1=10.6,r2=k%2?12:13.4;g.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);g.lineTo(Math.cos(a)*r2,Math.sin(a)*r2)}g.stroke();
-  g.restore();g.globalAlpha=a0;g.shadowBlur=0}
- // great wings raised high: the top edge sweeps from the upper back up and out to a high tip, four overlapping rows of feathers fan from pointing
- // down near the body to pointing out at the tip; the long primaries are tipped in gold and glow. Drawn as the right wing, mirrored for the left
- const arm=k=>{const a=(1-k)*(1-k),b=2*k*(1-k),c=k*k;return[a*3+b*9+c*21,a*-10+b*-25+c*-31]},
-  fe=(k,an,len,w,col)=>{const[x,y]=arm(k),cx=Math.cos(an),sy=Math.sin(an),px=-sy*w/2,py=cx*w/2;g.fillStyle=col;g.beginPath();g.moveTo(x,y);
-   g.lineTo(x+cx*len*.35+px,y+sy*len*.35+py);g.lineTo(x+cx*len*.8+px*.6,y+sy*len*.8+py*.6);g.lineTo(x+cx*len,y+sy*len);
-   g.lineTo(x+cx*len*.8-px*.6,y+sy*len*.8-py*.6);g.lineTo(x+cx*len*.35-px,y+sy*len*.35-py);g.closePath();g.fill();g.stroke()},
-  row=(n,k0,k1,a0,a1,l0,l1,w,col,alt)=>{for(let i=n-1;i>=0;i--){const f=i/(n-1);fe(k0+(k1-k0)*f,a0+(a1-a0)*f,l0+(l1-l0)*f,w,alt&&i%2?alt:col)}};
- for(const d of[-1,1]){g.save();g.scale(d,1);g.translate(3,-10);g.rotate(-flap*.04);g.translate(-3,10);
-  g.strokeStyle=gold;g.lineWidth=.55;g.shadowColor=goldL;g.shadowBlur=2.5;row(9,.3,1,1.35,.02,11,16,3.6,'#fffaf0','#f1ead8');g.shadowBlur=0; // gold-edged primaries, glowing
-  g.strokeStyle='#b9b3c9';g.lineWidth=.45;
-  row(8,.2,.92,1.4,.45,8,12,3.3,white,'#e9e5f0');                                   // secondaries
-  row(8,.15,1,1.2,.3,5,6.2,2.9,white);                                              // coverts
-  row(7,.1,.95,1,.2,3.2,3.8,2.4,white);
-  g.lineCap='round';g.strokeStyle=white;g.lineWidth=2.6;g.beginPath();g.moveTo(3,-10);g.quadraticCurveTo(9,-25,21,-31);g.stroke();     // smooth top edge
-  g.strokeStyle=gold;g.lineWidth=.6;g.beginPath();g.moveTo(4.2,-12.5);g.quadraticCurveTo(9.6,-24.4,20.4,-30.2);g.stroke();               // gold leading edge
-  g.restore()}
- // long hair streaming behind her, swaying as she moves
- poly(hair,-4.8,-17,4.8,-17,6+s*.4,-6,4.6+s*.8,1,2+s,-1,-2+s,-1,-4.6+s*.8,1,-6+s*.4,-6);
- g.strokeStyle=hairD;g.lineWidth=.4;g.beginPath();g.moveTo(-3,-12);g.lineTo(-3.4+s*.7,0);g.moveTo(3.2,-12);g.lineTo(3.6+s*.7,0);g.stroke();
- // legs in plate hanging below her (she hovers): white greaves, gold knee cops, pointed sabatons. Moving drags the lower legs back (tr)
- const tr=y=>s*.5*(y-2)/14,P=(c,...p)=>poly(c,...p.map((v,i)=>i%2?v:v+tr(p[i+1])));
- P(plS,-1,4,-.6,10,-1.2,15,-2.2,19.4,-3.6,17,-3.4,10,-3.4,4);                       // back leg, straight down, toes pointed
- P(goldD,-3.6,9,-.6,9,-.8,11,-3.4,11);
- P(pl,3.4,4,4.8,8,4.8,10.6,2.4,15,1.2,17.8,.4,15.6,2,10.6,1,7,.8,4);                // front leg, bent at the knee, shin folded back
- P(gold,1.2,8.2,4.8,8,5,10.2,1.8,10.6);P(goldL,2.6,8.6,3.6,8.4,3.2,9.8);
- // long white tabard hanging between the legs, gold border and a gold sun sigil, swaying
- poly(white,-2.4,1,2.4,1,3+s,14,0+s*1.1,16.4,-3+s,14);g.strokeStyle=gold;g.lineWidth=.6;g.beginPath();g.moveTo(-2.4,1);g.lineTo(-3+s,14);g.lineTo(s*1.1,16.4);g.lineTo(3+s,14);g.lineTo(2.4,1);g.stroke();
- g.fillStyle=gold;g.beginPath();g.arc(s*.6,8,1.1,0,7);g.fill();
- // armoured skirt: three fanned plates each side, white with gold rims
- for(const d of[-1,1])for(let k=2;k>=0;k--){const x0=d*(1.6+k*1.5),x1=d*(3.6+k*1.7);poly(k?plS:pl,x0,0,x1,0,x1+d*(1+k*.7)+s*.4,6.4-k*.6,x0+d*.4+s*.4,7-k*.6);
-  g.strokeStyle=gold;g.lineWidth=.45;g.beginPath();g.moveTo(x1+d*(1+k*.7)+s*.4,6.4-k*.6);g.lineTo(x0+d*.4+s*.4,7-k*.6);g.stroke()}
- // left arm reaching out, an orb of holy light cupped in the open gauntlet
- g.lineCap='round';g.strokeStyle=plS;g.lineWidth=2.4;g.beginPath();g.moveTo(-5.6,-7.4);g.lineTo(-8.8,-3);g.lineTo(-12,-1.2);g.stroke();
- g.strokeStyle=gold;g.lineWidth=.9;g.beginPath();g.moveTo(-9.6,-2.6);g.lineTo(-10.6,-1.9);g.stroke();             // gold vambrace band
- {const pr=RM?1.6:1.6+Math.sin(t*4)*.25,a0=g.globalAlpha;g.shadowColor=goldL;g.shadowBlur=12;g.globalAlpha=a0*.35;g.fillStyle=goldL;g.beginPath();g.arc(-13.4,-3.4,pr*1.9,0,7);g.fill();
-  g.globalAlpha=a0;g.fillStyle='#fffbe8';g.beginPath();g.arc(-13.4,-3.4,pr,0,7);g.fill();g.shadowBlur=0}
- poly(pl,-12.8,-.2,-11,-2.6,-11,-.2,-13.4,1.2);                                     // gauntlet, palm up
- // breastplate: white plate, a narrow gold-rimmed waist, a radiant sun emblem on the chest
- poly(pl,-4.8,-9.4,4.8,-9.4,5.2,-5,3.6,-1.2,4.4,1,-4.4,1,-3.6,-1.2,-5.2,-5);
- poly(plS,-4.8,-9.4,-1.4,-9.4,-1.8,-3,-3.6,-1.2,-5.2,-5);                            // shaded left side
- g.strokeStyle=gold;g.lineWidth=.6;g.beginPath();g.moveTo(-5.2,-5);g.lineTo(-3.6,-1.2);g.lineTo(-4.4,1);g.moveTo(5.2,-5);g.lineTo(3.6,-1.2);g.lineTo(4.4,1);g.stroke();
- g.fillStyle=gold;g.fillRect(-4.6,-.4,9.2,1.6);g.fillStyle='#5fc8ff';g.beginPath();g.arc(0,.4,.8,0,7);g.fill();   // gold belt, blue gem
- {g.save();g.translate(0,-5.6);g.rotate(RM?0:t*.5);g.fillStyle=goldL;g.shadowColor=goldL;g.shadowBlur=5;g.beginPath();
-  for(let k=0;k<16;k++){const a=k*Math.PI/8,r=k%2?.9:2.2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill();g.shadowBlur=0;g.restore()}   // sun emblem
- g.fillStyle=gold;g.fillRect(-2.2,-10.6,4.4,1.5);                                     // gold gorget
- // layered pauldrons with small gold wing flourishes
- for(const d of[-1,1]){g.save();g.scale(d,1);
-  poly(gold,3.4,-10.4,7.4,-11.4,9.6,-9,9.2,-6.4,6.6,-5.6,4,-7.6);poly(d<0?plS:pl,3.8,-9.8,7.2,-10.6,9,-8.6,8.6,-6.8,6.6,-6.4,4.4,-7.8);
-  poly(gold,5.4,-8.2,9,-8.4,10.6,-6,8.4,-4.8,6.2,-5.6);poly(d<0?plS:pl,5.8,-7.8,8.8,-7.9,10,-6.1,8.4,-5.3,6.4,-5.9);
-  poly(gold,7.2,-11.2,9.4,-15.4,10.2,-12.6,11.6,-14,10.6,-10.4);                    // wing flourish
-  g.restore()}
- // head: face, hair fringe and side locks, a winged gold circlet
- g.fillStyle=skin;g.fillRect(-1.2,-11.4,2.4,1.6);
- g.fillStyle=skin;g.beginPath();g.arc(.4,-14.4,4.2,0,7);g.fill();
- g.fillStyle=hair;g.beginPath();g.arc(.2,-15,4.8,Math.PI*1.02,Math.PI*1.98);g.fill();poly(hair,-4.8,-15.4,-2.2,-17.4,-2.6,-11,-5.2,-8);poly(hair,5,-15.6,3.6,-17.2,3.4,-12.6,5.6,-10.4);
- // face: almond eyes with glowing amber irises and a dark lash line, straight determined brows, a hint of nose, lips
- for(const ex of[-1.1,2.1]){g.fillStyle='#fffdf8';g.beginPath();g.ellipse(ex,-13.7,.95,.55,0,0,7);g.fill();
-  g.fillStyle='#e0a020';g.shadowColor=goldL;g.shadowBlur=3;g.beginPath();g.arc(ex+.1,-13.7,.46,0,7);g.fill();g.shadowBlur=0;
-  g.fillStyle='#2a1c10';g.beginPath();g.arc(ex+.1,-13.7,.2,0,7);g.fill();
-  g.strokeStyle='#3a2a3a';g.lineWidth=.38;g.beginPath();g.moveTo(ex-1.05,-13.6);g.quadraticCurveTo(ex,-14.45,ex+1.05,-13.75);g.stroke()}
- g.strokeStyle=hairD;g.lineWidth=.42;g.beginPath();g.moveTo(-2.1,-15.1);g.lineTo(-.2,-14.75);g.moveTo(1,-14.75);g.lineTo(3.1,-15.1);g.stroke();
- g.strokeStyle='#d9a688';g.lineWidth=.32;g.beginPath();g.moveTo(.55,-13.4);g.lineTo(.85,-12.35);g.lineTo(.45,-12.2);g.stroke();
- g.fillStyle='#c96a72';g.beginPath();g.ellipse(.55,-11.3,.85,.3,0,0,7);g.fill();g.fillStyle='#e08a90';g.fillRect(.1,-11.45,.9,.15);
- poly(gold,-4.4,-18.4,4.6,-18.4,4.2,-17.2,-4,-17.2);poly(goldL,-.6,-18.2,.4,-21.6,1.4,-18.2);                    // circlet with a centre spike
- for(const d of[-1,1]){const x=d*4.4+.2;poly(gold,x,-17.6,x+d*3.4,-22.6,x+d*2.2,-19.4,x+d*4.4,-21,x+d*2.4,-17.4,x+d*.8,-16.6)} // swept-back gold wings at the temples
- // sword of light raised in her right hand: winged gold crossguard, white-hot blade wrapped in a flickering gold aura
- {g.save();g.translate(10,-4.6);g.rotate(-.18);const fl=RM?0:Math.sin(t*14)*.3+Math.sin(t*9)*.2,a0=g.globalAlpha;
-  g.globalAlpha=a0*.35;g.fillStyle=goldL;g.shadowColor=goldL;g.shadowBlur=12;g.beginPath();g.moveTo(-2.6-fl,-1);g.quadraticCurveTo(-2.4,-16,0,-30-fl*2);g.quadraticCurveTo(2.4,-16,2.6+fl,-1);g.closePath();g.fill();
-  g.globalAlpha=a0;g.fillStyle='#fffbe8';g.beginPath();g.moveTo(-1.3,-1);g.lineTo(-1.1,-22);g.lineTo(0,-27);g.lineTo(1.1,-22);g.lineTo(1.3,-1);g.closePath();g.fill();g.shadowBlur=0;
-  g.strokeStyle=gold;g.lineWidth=.35;g.beginPath();g.moveTo(0,-1.4);g.lineTo(0,-24);g.stroke();
-  poly(gold,-1.4,-1.6,-3.4,-2.6,-5.2,-1,-3.2,-.6,-1.4,.6,1.4,.6,3.2,-.6,5.2,-1,3.4,-2.6,1.4,-1.6);               // winged crossguard
-  g.fillStyle=goldD;g.fillRect(-.55,.6,1.1,3.6);g.fillStyle='#5fc8ff';g.beginPath();g.arc(0,4.8,.75,0,7);g.fill();  // grip and blue pommel gem
-  g.restore()}
- g.strokeStyle=pl;g.lineWidth=2.4;g.beginPath();g.moveTo(5.6,-7.4);g.lineTo(8.2,-2.8);g.lineTo(10.2,-2.6);g.stroke();g.lineCap='butt';  // sword arm
- g.fillStyle=plS;g.beginPath();g.arc(10.4,-2.4,1.5,0,7);g.fill();g.fillStyle=gold;g.fillRect(8.4,-3.6,1.1,1.6);   // gauntlet on the grip, gold cuff
- // motes of light drifting up around her
- if(!RM){const a0=g.globalAlpha;g.fillStyle=goldL;for(let k=0;k<6;k++){const p=(t*.35+k/6)%1;g.globalAlpha=a0*Math.sin(p*Math.PI)*.8;g.beginPath();g.arc(Math.sin(k*2.3+t)*13,16-p*36,.5,0,7);g.fill()}g.globalAlpha=a0}
+// ARCHANGEL (remodel, dev 0.9.10; replaced the front-facing "battle seraph"): three-quarter view, white-and-gold plate, winged circlet over a blonde fringe and a
+// turning sun halo. Tall white wings arch above her head and hang past her hips; she drifts with her legs trailing and toes down, the sword of light held
+// out behind her in a closed fist and an orb of holy light over her open palm. Wing feathers are built once (WG) and only rotated after that
+const drawArchangel=(()=>{
+const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d));let WG=null;
+return function(s,walk){
+ const t=RM?0:ct(),A0=g.globalAlpha,OL='#2c1c38',GL='#ffe9a6',GD='#e9b93e',GS='#a06a1c',SK='#fbe6d8',n=v=>v.toFixed(2),sn=(k,o=0)=>RM?0:Math.sin(t*k+o),
+ lg=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q},
+ pa=d=>/~/.test(d)?new Path2D(d.replace(/~/g,'')):P(d),
+ F=(f,d)=>{g.fillStyle=f;g.fill(pa(d))},S=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(pa(d))},pl=(d,q,w=.42)=>{const p=pa(d);g.fillStyle=q;g.fill(p);g.strokeStyle=OL;g.lineWidth=w;g.stroke(p)},
+ // armour plate: dark outline, a gold rim inside it, then the white face of the plate
+ ar=(d,q)=>{const p=pa(d);g.save();g.fillStyle=q;g.fill(p);g.clip(p);g.strokeStyle=GD;g.lineWidth=1.15;g.stroke(p);g.restore();g.strokeStyle=OL;g.lineWidth=.42;g.stroke(p)},
+ at=(x,y,a,k,fn)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);fn();g.restore()},
+ halo=(x,y,r,c,a=1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+ sun=(x,y,r,a,c,m=8)=>{g.fillStyle=c;g.beginPath();for(let k=0;k<m*2;k++){const q=a+k*Math.PI/m,R=k%2?r*.45:r;g.lineTo(x+Math.cos(q)*R,y+Math.sin(q)*R)}g.closePath();g.fill()},
+ gold=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#fff3bd',GD,GS),steel=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#ffffff','#e4e8f6','#9aa3c8'),
+ // one plated finger: a rounded tube with its own outline, so every finger reads separately
+ fin=(d,w,c)=>{S(OL,w+.74,d);S(c,w,d)},
+ bob=RM?0:Math.sin(t*3)*.7,flap=sn(2.2)*.05+(walk&&!RM?Math.sin(t*7)*.05:0),w1=s*1.05+sn(1.6)*.6,w2=s*1.25+sn(1.4,1.2)*.8;
+ // ---- the wing, built once, root at 0,0 and sweeping left: it climbs to a high arch above her head, then long feathers hang from it down past her hips.
+ // Each feather runs from a point on the arm (B) to a point on the wing's hem (T); the shorter rows on top follow the same lines
+ if(!WG){const B=[[-2,-5],[-4,-9],[-6,-13],[-7.8,-16.5],[-9.6,-19.4],[-11.6,-21],[-13.8,-21],[-15.8,-20.4],[-17.4,-18.8],[-18.5,-16.8],[-19,-14.8]],
+   T=[[-5,8],[-8,12],[-11.4,16.4],[-15.2,20.4],[-19.6,24],[-24,24.4],[-27.8,21],[-31,15.8],[-33.4,9.8],[-35,3.6],[-35.4,-2.8]],
+   mix=(A,u)=>{const q=Math.min(A.length-1.001,Math.max(0,u*(A.length-1))),i=q|0,d=q-i;return[A[i][0]+(A[i+1][0]-A[i][0])*d,A[i][1]+(A[i+1][1]-A[i][1])*d]},
+   fe=(u,k0,k1,w)=>{const b=mix(B,u),t=mix(T,u),x0=b[0]+(t[0]-b[0])*k0,y0=b[1]+(t[1]-b[1])*k0,x1=b[0]+(t[0]-b[0])*k1,y1=b[1]+(t[1]-b[1])*k1,L=Math.hypot(x1-x0,y1-y0),c=(x1-x0)/L,q=(y1-y0)/L,h=.9*L/28,
+     X=(a,v)=>n(x0+c*a*L-q*(v*w+h*4*a*(1-a)))+' '+n(y0+q*a*L+c*(v*w+h*4*a*(1-a)));
+    return{p:new Path2D(`M${X(0,-.3)}C${X(.3,-.62)} ${X(.78,-.6)} ${X(1,.05)}C${X(.86,.5)} ${X(.4,.55)} ${X(0,.3)}z`),d:new Path2D(`M${X(.1,0)}C${X(.4,-.02)} ${X(.75,-.02)} ${X(1,.05)}C${X(.86,.5)} ${X(.4,.55)} ${X(.1,.28)}z`),e:new Path2D(`M${X(.45,-.62)}C${X(.7,-.62)} ${X(.88,-.4)} ${X(1,.05)}C${X(.86,.5)} ${X(.7,.55)} ${X(.45,.5)}`),q:new Path2D(`M${X(.14,0)}C${X(.4,-.02)} ${X(.7,-.02)} ${X(.93,.03)}`)}},
+   row=(m,k0,k1,w,j)=>Array.from({length:m},(_,i)=>fe(i/(m-1),k0,k1+((i*7+j*3)%5-2)*(j?.014:.026),w));
+  WG=[row(12,.16,1,4.5,0),row(11,.08,.64,4.3,1),row(10,.02,.38,4,2)];WG.up=row(12,-.01,.2,3.1,3);
+  // small soft feathers over the arch: one shape for the mass, one for the scallops drawn on it
+  const s=[];for(let r=0;r<2;r++)for(let i=0;i<11;i++){const u=(i+(r%2)*.5+.2)/11,b=mix(B,u),t=mix(T,u),L=Math.hypot(t[0]-b[0],t[1]-b[1]),c=(t[0]-b[0])/L,q=(t[1]-b[1])/L,a=.6+r*1.75,x=b[0]+c*a,y=b[1]+q*a;s.push(`M${n(x-q*1.05-c*.9)} ${n(y+c*1.05-q*.9)}Q${n(x+c*1.2)} ${n(y+q*1.2)} ${n(x+q*1.05-c*.9)} ${n(y-c*1.05-q*.9)}`)}
+  WG.sc=new Path2D(s.join(''))}
+ const wing=(x,y,sx,sy,a,far)=>{g.save();g.translate(x,y);g.scale(sx,sy);g.rotate(a);
+   const c=far?[lg(0,-14,0,22,'#8d92b4','#c3c6dc','#d8d4dc'),lg(0,-18,0,10,'#9ca1c0','#d2d5e6'),lg(0,-20,0,2,'#aeb2cc','#dcdeec')]:[lg(0,-14,0,22,'#a9afcc','#eef0f8','#fffaf0'),lg(0,-18,0,10,'#b4bad4','#fafbff'),lg(0,-20,0,2,'#c6cbe0','#ffffff')],ol=far?'#4c4c72':'#5a5c84';
+   WG.forEach((r,j)=>{for(const f of r){g.fillStyle=c[j];g.fill(f.p);g.fillStyle='rgba(92,98,150,.17)';g.fill(f.d);g.strokeStyle=j?ol:OL;g.lineWidth=j?.28:.38;g.stroke(f.p);if(!j){g.strokeStyle='rgba(92,98,150,.4)';g.lineWidth=.18;g.stroke(f.q)}}});
+   // the arch itself, rounded and downy
+   F(far?lg(0,-23,0,-4,'#d4d7e8','#b0b4ce'):lg(0,-23,0,-4,'#ffffff','#dfe2ef'),'M1.4 2C-.4-3-2.4-8.4-5.2-14.2-7.4-18.8-9.6-23.2-13.2-23.6-16.6-23.8-18.8-21.4-19.5-17.8-19.6-16-19.4-14.6-18.8-13.4-18.2-13.6-17.2-14-16-14.4-14.4-15.6-12.8-16-11.2-15-8.6-13.2-6.4-8.8-4.6-4.8-3-1.4-1.4.8.4 2.8z');
+   for(const f of WG.up){g.fillStyle=far?'#c4c8dc':'#eff1f8';g.fill(f.p);g.strokeStyle=ol;g.lineWidth=.26;g.stroke(f.e)}
+   S(OL,.42,'M1.4 2C-.4-3-2.4-8.4-5.2-14.2-7.4-18.8-9.6-23.2-13.2-23.6-16.2-23.8-18-22.2-18.9-19.8');
+   g.strokeStyle=far?'rgba(76,76,114,.6)':'rgba(92,98,150,.6)';g.lineWidth=.26;g.stroke(WG.sc);
+   S('rgba(255,255,255,.9)',.4,'M-7.6-18.4C-9.4-21.6-11.4-22.9-13.4-22.9-15.8-22.8-17.8-21.2-18.9-18.8');g.restore()};
+ g.save();g.translate(.6,-3.6+bob);g.scale(.95,.95);g.rotate(.09);g.lineJoin='round';g.lineCap='round';
+ // ---- turning sun halo behind her head
+ g.save();g.translate(-.6,-19.4);g.scale(.88,1);halo(0,0,13,'255,216,102',.34+.08*sn(3));g.strokeStyle='#ffdf80';g.lineWidth=.85;g.beginPath();g.arc(0,0,9.6,0,7);g.stroke();g.lineWidth=.35;g.beginPath();g.arc(0,0,8.2,0,7);g.stroke();
+ g.rotate(RM?0:t*.3);g.fillStyle='#ffdf80';for(let k=0;k<16;k++){g.rotate(Math.PI/8);g.beginPath();g.moveTo(10.6,-.55);g.lineTo(k%2?12.4:14.8,0);g.lineTo(10.6,.55);g.fill()}g.restore();
+ // ---- wings: the far one foreshortened behind her, the near one broad
+ wing(2.4,-8,-.84,.97,flap*.8-.05,1);wing(-2.4,-7.6,.98,1,-flap,0);
+ // ---- hair streaming behind her
+ pl('~M-1-25C-6.6-24.6-7.6-19.6-7.6-15.4-7.6-11.4-9-9.2-10.4-6.6-11.6-4.2 '+n(-12.4+w1)+'-1.8 '+n(-15.4+w2)+'-.6 '+n(-13.6+w2)+' .9 '+n(-11.6+w2)+' .4 '+n(-10.2+w1)+'-.7 '+n(-10.6+w1)+' 1.6 '+n(-11.8+w2)+' 3.2 '+n(-13.6+w2)+' 4.4 '+n(-9.4+w2)+' 4.8 '+n(-7.2+w1)+' 2.4 -6-1-5-4.4-3.4-8-2.4-11L1-20z',lg(-3,-24,-11,4,'#fbe6a2','#e8bd58','#b67a2a'),.4);
+ S('rgba(140,84,24,.55)',.28,'~M-5.4-18C-5.8-12.6-7-9.6-8.6-6.4-9.8-4 '+n(-10.8+w1)+'-2 '+n(-12.8+w2)+'-.6M-4.4-14C-5-10-6-7-7.2-4.2-8-2 '+n(-8.8+w1)+' .6 '+n(-10.4+w2)+' 3.2');S('rgba(255,250,214,.75)',.3,'~M-6.4-16C-6.6-12-7.8-9.4-9.4-6.4');
+ // ---- far arm, raised: armoured upper arm and forearm, open gauntlet palm up beneath an orb of holy light
+ ar('M3.2-10.6C5.6-9.8 7.8-8.4 9.9-6.8L8.7-4C6.4-4.8 4.6-6 3-7.4z',steel(4,-10,8,-4));
+ ar('M8-4.9C8.2-7 10.50 -10.90 11.80 -12.50L13.70 -11.40C13.30 -9.30 11.7-5 10.4-3.7 9.4-3 8.2-3.6 8-4.9z',steel(8,-9,12,-4));pl('M7.8-6.4C8.8-6.8 10.2-6 10.6-4.8 10.4-3.4 9.2-2.8 8.2-3.4 7.4-4.2 7.2-5.6 7.8-6.4z',gold(8,-6,10,-3),.36);
+ {const ox=13.90,oy=-17.40+sn(2.4)*.4;halo(ox,oy,6.4,'255,220,120',.6);
+ // the open hand grows straight out of the cuff, the orb floats over the middle of its palm
+ at(12.85,-12.05,-.42,.6,()=>{const p=P('M1.1 1.9L-1.3-1.5C-.7-1.7-.1-1.6.3-1.9.6-2.5.9-3.1 1.4-3.5 2-3.8 2.4-3.3 2.2-2.7 2-2.1 1.9-1.6 2-1.2 2.8-.9 3.6-.9 4.3-1.2 4.95-1.5 5.05-2.6 5.5-3.3 5.9-3.9 6.7-3.6 6.5-2.9L6.2-2.1C6.7-2.8 7.5-2.4 7.2-1.7L6.8-.9C7.3-1.4 7.9-.9 7.6-.3L7 .4C7.4.2 7.7.8 7.2 1.2 6.4 1.8 5.4 2 4.4 2.1 3.3 2.2 2.1 2.3 1.1 1.9z');g.strokeStyle=OL;g.lineWidth=1.1;g.stroke(p);g.fillStyle=steel(1,-2,3,3);g.fill(p);S('#6c6a92',.2,'M6.2-2.1C5.8-1.3 5.2-.8 4.4-.6M6.8-.9C6.2-.3 5.5 0 4.6.1M7 .4C6.3.8 5.5 1 4.6 1M2-1.2C1.5-.8 1.1-.6.7-.5')});
+ pl('M11.50 -12.80L14.00 -11.35 13.50 -10.30 11.00 -11.75z',gold(10,-11,13,-8),.36);
+ sun(ox,oy,2.5,RM?0:t*.6,'rgba(255,226,130,.9)',6);g.fillStyle='#fffdf0';g.beginPath();g.arc(ox,oy,1.4,0,7);g.fill()}
+ // ---- drifting: the cloth blows out to both sides, her legs trail behind her, the far knee bent and both feet hanging toe-down
+ const lw=s*.35,cloth=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#ffffff','#e6e6f6','#b4b6dc');
+ pl('~M-3 0C-5 4-8 7.6 '+n(-11.4+w2)+' 11 '+n(-9+w2)+' 11.2 '+n(-7+w1)+' 13.4 '+n(-4.4+w1)+' 12.8 '+n(-1.6+w1)+' 12 '+n(.8+w1)+' 13.8 '+n(3.8+w1)+' 12.6 '+n(6+w1)+' 11.8 '+n(8.4+w1)+' 11.4 '+n(10.6+w1)+' 9.4 8 6 5 3 3 0z',lg(0,0,-1,13,'#1c2c6c','#3558b4'),.4);
+ // armoured boot hanging from the ankle: heel, arch, plated instep, gold toe cap
+ const boot=(x,y,a,k,far)=>at(x,y,a,k,()=>{const o='M-1.25-.8C-1.3.1-1.75.7-1.65 1.6-1.55 2.3-1 2.6-.5 2.85 0 3.3.4 4.1.7 4.9.95 5.7 1.3 6.7 1.95 7 2.6 6.7 2.8 5.5 2.7 4.5 2.55 3 1.95 1.6 1.45.5 1.3.1 1.25-.4 1.25-.8z',p=P(o);
+  pl('M-1.75 1.1L-.2 3-1.2 3.9C-1.8 3.5-2.4 2.9-2.7 2.3z',far?'#a8781e':gold(-2,1,-1,4),.42);
+  g.fillStyle=far?lg(-1,0,3,3,'#d3d8ec','#8790b8'):lg(-1,0,3,4,'#c6cce2','#ffffff');g.fill(p);g.save();g.clip(p);F(far?'#c0923a':gold(1,5,3,7),'M.6 5.4C1.3 4.9 2 4.8 3 4.9V8H0z');F('rgba(80,78,130,.25)','M-2 0L-1 1.6C.2 2.6 1.1 4.4 1.7 7.2L0 7-2 3z');g.restore();
+  S('#5c5a86',.22,'M1.85 1.5C1 1.5.3 1.8-.3 2.4M2.45 3.1C1.7 3.1 1 3.5.5 4');S(OL,.26,'M.8 5.4C1.3 5 2 4.8 2.7 4.95');g.strokeStyle=OL;g.lineWidth=.44;g.stroke(p)});
+ boot(1.5+lw,14.8,.42+sn(1.6,.8)*.06,.8,1);
+ ar('~M1.4 2.5C1.7 5 2 7 2.3 8.6 2.1 10.6 '+n(1+lw*.7)+' 12.4 '+n(.5+lw)+' 14L'+n(2.7+lw)+' 14.9C'+n(4.2+lw*.7)+' 13 5.7 11 5.8 8.8 5.8 6.4 5 4.2 4 2.5z',lg(1,6,5,14,'#dfe3f3','#99a2c8'));pl('~M'+n(.3+lw)+' 13.4L'+n(3.1+lw)+' 14.5 '+n(2.6+lw)+' 15.6 '+n(-.1+lw)+' 14.5z','#c0923a',.32);
+ pl('M2.2 7.6C3.4 6.8 4.8 7 5.9 8 6 9.4 5.4 10.6 4.2 11.2 3 10.4 2.3 9.2 2.2 7.6z',gold(2,7,5,11),.34);
+ boot(-3.3+lw*1.1,17.2,.16+sn(1.6)*.06,.9,0);
+ ar('~M-2.3 2.5C-3 5.5-3.1 7.8-3 9.6-3.3 12 '+n(-4.4+lw*.7)+' 14.2 '+n(-4.6+lw)+' 16.6L'+n(-2+lw)+' 17.1C'+n(-.8+lw*.7)+' 14.8.6 12.4.6 9.8 1.4 7.4 1.7 5 1.6 2.5z',steel(-3,8,2,14));pl('~M'+n(-4.9+lw)+' 15.8L'+n(-1.5+lw)+' 16.4 '+n(-1.8+lw)+' 17.7 '+n(-5+lw)+' 17.1z',gold(-5,16,-1,18),.32);
+ pl('M-3.2 8.8C-2 7.8-.3 7.8 1 8.8 1 10.4.2 11.8-1.1 12.6-2.4 11.8-3.2 10.4-3.2 8.8z',gold(-3,8,1,12),.34);
+ pl('~M2.2.4C4 3 5.6 6 '+n(8+w1*.7)+' 9.6 '+n(9.6+w1)+' 9 '+n(10.8+w1)+' 9.6 '+n(12+w1)+' 10.8 '+n(12.8+w1)+' 9.2 '+n(14+w1)+' 8.2 '+n(16+w1)+' 7.8 11.4 6 7.4 3 3.4-.2z',cloth(3,1,12,10));
+ S('rgba(96,98,160,.5)',.4,'~M4.4 2.4C6.4 4.8 '+n(8.4+w1*.6)+' 7 '+n(11+w1)+' 8.8M4.8 1.8C7.6 4.4 '+n(10+w1*.6)+' 6.2 '+n(13+w1)+' 7.6');S(GD,.55,'~M2.5 1C4.2 3.6 5.8 6.4 '+n(8.1+w1*.7)+' 9.2 '+n(9.7+w1)+' 8.4 '+n(11+w1)+' 9 '+n(12+w1)+' 10');
+ pl('~M-3.4-.2C-6 2.6-10 5.2 '+n(-17.4+w2)+' 7.2 '+n(-15.6+w2)+' 8.4 '+n(-14.8+w2)+' 10 '+n(-13.8+w2)+' 11.8 '+n(-11.8+w2)+' 11 '+n(-10.4+w2)+' 11.8 '+n(-9+w1)+' 13.2 '+n(-7.6+w1)+' 11.4 '+n(-6+w1)+' 11 '+n(-4.6+w1*.8)+' 11C-3.4 8-2.2 4-1 .8z',cloth(-3,1,-13,11));
+ S('rgba(96,98,160,.5)',.42,'~M-4.2 2.2C-6.8 4.8-10 6.6 '+n(-14.4+w2)+' 8.4M-3.6 3C-5.6 6-8.2 8.4 '+n(-11.6+w2)+' 10.4M-2.8 3.4C-4 6.4-5.4 8.8 '+n(-7.4+w1)+' 10.8');S(GD,.7,'~M'+n(-16.2+w2)+' 7.4C'+n(-14.8+w2)+' 8.4 '+n(-14+w2)+' 9.6 '+n(-13.4+w2)+' 10.8 '+n(-11.6+w2)+' 10 '+n(-10.2+w2)+' 10.8 '+n(-9+w1)+' 11.9 '+n(-7.8+w1)+' 10.4 '+n(-6.2+w1)+' 10 '+n(-5+w1*.8)+' 10.1');S(GD,.5,'~M-1.3 1.4C-2.4 4.6-3.6 7.8 '+n(-4.9+w1*.8)+' 10.4');
+ // hanging sash with a sun, and hip plates
+ pl('~M-.2.6L2.4.4C2.9 4 4 7.2 '+n(6+w1*.8)+' 11.2L'+n(4.4+w1*.8)+' 10.5 '+n(3.6+w1*.8)+' 12.2C1.8 8.2.4 4.4-.2.6z',lg(0,0,4,11,'#4a74d4','#23409a'),.38);S(GD,.45,'~M.5 1C1.1 4.4 2.2 7.8 '+n(3.9+w1*.8)+' 11M1.9 1C2.4 4.4 3.4 7.2 '+n(5.2+w1*.8)+' 10.3');sun(2+w1*.15,5,1.1,0,'#ffdf80');
+ ar('M2-.2C3.8.4 5.8 2 6.9 4.4 7 5.4 6.9 6.2 6.6 6.9 5 6.6 3.6 5.6 2.7 4.2z',steel(3,0,6,7));ar('M-2.6-.2C-5.2.8-7.2 3-8 6-8 7.2-7.8 8.2-7.4 9-5.2 8.2-3.2 6.4-1.8 4.2L-.6.4z',steel(-3,0,-7,9));S(GD,.45,'M-6.8 3.2C-5 4-3.2 3.6-1.3 2.4');
+ // ---- breastplate with a sun on the chest, belt with a blue gem, tall gorget
+ ar('M-4.7-10.4C-5.4-8-4.8-5.8-3.4-3.4L-3.1-.6 2.9-.8C2.9-2.2 3.3-3.2 4.4-4.7 5.5-6.6 5.1-9 4.2-10.6 2.4-11.4-2.6-11.4-4.7-10.4z',lg(-4,-9,5,-4,'#c3c9e2','#f2f4fc','#ffffff'));
+ S(OL,.85,'M-4.4-5.2C-2.8-3.7-.2-3.2 1.8-3.9 2.9-3.6 3.8-3.9 4.6-4.7');S(GD,.45,'M-4.4-5.2C-2.8-3.7-.2-3.2 1.8-3.9 2.9-3.6 3.8-3.9 4.6-4.7');F('rgba(96,98,160,.28)','M-4-4.4C-2.6-3.1 0-2.7 1.8-3.4 2.8-3.1 3.5-3.3 4-3.8 3.4-2.8 3-2 2.9-1.2 1-.4-1.6-.4-3.1-1z');
+ halo(1.7,-7,3.4,'255,220,120',.5);sun(1.7,-7,2.3,RM?0:t*.4,GD);sun(1.7,-7,1.7,RM?0:t*.4,'#ffe9a6');g.fillStyle='#fffdf0';g.beginPath();g.arc(1.7,-7,.55,0,7);g.fill();
+ pl('M-3.6-1.4C-1.4-.6 1.2-.6 3.3-1.6L3.6.2C1.4 1.2-1.4 1.3-3.7.5z',gold(-3,-1,3,1),.36);pl('M1.4-1.5L2.5-.2 1.4 1.2.3-.2z','#4aa8f0',.32);F('#d8f2ff','M1.3-1L.8-.3 1.3-.1z');
+ // ---- neck and gorget
+ pl('M-1.3-14.6L2.2-14.4 2.5-11-1.6-11z',lg(-1,-14,2,-11,'#e2b8a0',SK),.3);pl('M-3-11.2C-3-12.4-2.7-13.2-2.2-13.8-.6-12.7 1.6-12.6 3.1-13.6 3.6-12.8 3.8-11.8 3.7-10.8 1.8-9.8-1-9.8-3-11.2z',gold(-2,-13,3,-10),.38);S('rgba(255,250,220,.8)',.25,'M-1.8-12.6C-.2-11.8 1.6-11.8 2.8-12.5');
+ // far shoulder plate
+ ar('M3-11.2C4.8-12.4 7-11.8 8.2-10 8.7-8.8 8.7-7.6 8.4-6.6 6.4-6.8 4.4-7.8 3.1-9.4z',steel(4,-12,8,-7));
+ // ---- sword arm swung out from the shoulder
+ g.save();g.translate(-7,-8);g.rotate(.24);g.translate(7,8);
+ // ---- the sword of light, held low at her side
+ at(-8.75,5.6,2.2,1.04,()=>{for(const[w,o]of[[2.5,.08],[2.1,.1],[1.7,.14],[1.4,.2]])F(`rgba(255,216,100,${o})`,'M2.4-'+w+'L18-'+(w-.2)+' '+(22+w)+' 0 18 '+(w-.2)+' 2.4 '+w+'z');
+  pl('M2.4-1.15L17.8-.95 21.8 0 17.8.95 2.4 1.15z',lg(2,-1,2,1,'#fffdf0','#fff0b4','#ffd55c'),.36);S('#fffef6',.4,'M3 0L19 0');
+  pl('M-4-.48H2.4V.48H-4z','#3a57a8',.34);pl('M1.9-3.6C2.8-3.2 3-2 2.8-1L3 0 2.8 1C3 2 2.8 3.2 1.9 3.6 1.6 2.4 1.5 1.4 1.5.6V-.6C1.5-1.4 1.6-2.4 1.9-3.6z',gold(1,-3,2,3),.36);pl('M-5 0a.92.92 0 101.84 0a.92.92 0 10-1.84 0z',GD,.34);
+  // gauntlet: the palm behind the grip, four fingers wrapped over it from the front, the thumb locked across them by the guard
+  g.scale(.78,.78);  const q=lg(0,-2,0,1.4,'#aeb6d4','#ffffff');pl('M-1.3 3.4L-3.4 1.2C-3.2 0-2.8-.9-2.1-1.4L1.8-1.4C2.3-.3 2.2.9 1.6 1.8.9 2.7-.2 3.2-1.3 3.4z',lg(1,-1,-2,3,'#a4accd','#eef0fa'),.4);
+  pl('M-3.6-.5H-2V.5H-3.6z','#3a57a8',.3);
+  fin('M-2.05-1.35C-2.3-.6-2.25.1-2 .65',.88,q);fin('M-1-1.65C-1.25-.7-1.2.2-.95.9',.94,q);fin('M.1-1.7C-.15-.7-.1.3.15 1',.96,q);fin('M1.2-1.5C.95-.6 1 .2 1.25.8',.94,q);
+  S('#6c6a92',.2,'M-2.5-.75L-1.85-.6M-1.5-.95L-.75-.8M-.4-.95L.35-.8M.7-.85L1.4-.7');
+  fin('M-.9 2.35C.2 2.3 1.2 1.7 1.6.5',.98,lg(-1,3,2,0,'#dfe3f2','#ffffff'));S('#6c6a92',.2,'M.55 1.45L1.15 2.05')});
+ // ---- near arm: upper arm, elbow cop, vambrace, closed gauntlet round the grip
+ ar('M-5.6-9.6C-7.6-8-9.2-6-10.2-3.8L-7.4-2.4C-6.2-4.2-4.8-5.8-3.4-7z',steel(-9,-8,-4,-3));
+ ar('M-10.7-3.6C-11.2-1.8 -10.80 1.20 -10.00 3.20L-7.40 3.05C-7.00 1.20 -6.8-1.6-7.2-3z',steel(-10,-3,-7,1));pl('M-10.65 1.90L-7.00 1.70 -7.15 3.05 -10.30 3.25z',gold(-10,0,-7,2),.36);pl('M-10.9-4.6C-9.8-5.6-8-5.4-6.9-4.2-6.6-3-7-2-7.8-1.4-9.2-1.4-10.6-2.2-11.2-3.4z',gold(-10,-5,-7,-2),.36);
  g.restore();
-}
+ // near shoulder: two layered plates and a small gold wing
+ pl('M-6.4-11.6C-9-12-11.4-13.8-12.8-16.6-11.2-15.8-10-15.4-8.8-15.2-9.8-16-10.4-17-10.6-18.2-8.6-16.4-6-15-4-12.4z',gold(-5,-12,-12,-17),.38);
+ ar('M-4-10.6C-6.6-11-9.2-9.4-10.6-6.8-11-5.6-11-4.6-10.8-3.8-8.4-4-5.8-5.2-3.8-7.2z',steel(-5,-10,-10,-4));ar('M-2.6-11.8C-5-13.4-8-12.8-9.8-10.6-10.4-9.4-10.6-8.2-10.4-7.2-7.8-7.2-4.8-8.2-2.6-10z',steel(-4,-13,-10,-8));sun(-6.8,-10,1.05,0,GD);
+ // ---- head
+ {const a=w1*.25,b=w1*.45,q=lg(-4,-25,4,-13,'#fff4c4','#f2cd6c','#d29a3c');
+  pl('~M4-21.5C6.4-18.8 5.8-15.8 5.9-14 6-12.4 '+n(7+a)+'-11.5 '+n(8.4+b)+'-11.5 '+n(7.6+b)+'-10.4 '+n(6.6+a)+'-10.3 '+n(5.9+a)+'-10.7 '+n(5.9+a)+'-9.6 '+n(6.4+b)+'-8.8 '+n(7.1+b)+'-8.5 '+n(5.2+b)+'-8.4 '+n(4.4+a)+'-10.2 4.4-12 4.4-13.4 3.8-15z','#dba84a',.34);
+  const f='M-2.5-21.5L-2.2-17.8C-2.1-16.2-1.4-14.9-.3-14.05 .45-13.5 1.05-13.05 1.65-13 2.3-13 2.95-13.55 3.55-14.4 4.1-15.2 4.4-16.2 4.4-17.2 4.4-18 4.5-19 4.65-19.8L4.8-21.5z';
+  pl(f,lg(-2,-17,4,-15,'#efc9b4',SK,'#fff4ea'),.34);g.save();g.clip(P(f));F('rgba(150,90,60,.13)','M-3-22H6V-19.5C4-19.3 2-18.9-3-18.3zM-3-19H-.8C-1-17-.8-15.6.8-13.9L.5-12.5H-3z');g.restore();
+  for(const[x,kx,ky]of[[.2,1,.9],[3.05,-.82,.88]]){g.save();g.translate(x,-16.95);g.scale(kx,ky);const w=P('M-.95-.12C-.6-.5.3-.5.98.04 .95.5.6.85 0 .85-.6.85-.95.5-.95-.12z');
+   g.fillStyle='#fffaf0';g.fill(w);g.save();g.clip(w);F(lg(0,-.85,0,.85,'#8a4a08','#f0a818','#ffe27a'),'M-.54.02a.54.84 0 101.08 0a.54.84 0 10-1.08 0z');F('#3a1c04','M-.19 0a.19.32 0 10.38 0a.19.32 0 10-.38 0z');g.restore();
+   F('#fff','M-.34-.14a.13.15 0 10.26 0a.13.15 0 10-.26 0z');F('#4a2a1a','M-1.35-.6C-1.2-.52-1.08-.34-.99.02-.62-.36.25-.34 1.04.22L1.16 0C.4-.7-.6-.76-1.08-.44z');
+   F('#a8742a','M-1.4-1.42C-.6-1.5.4-1.2 1.2-.62L1.12-.36C.3-.84-.6-1.1-1.42-1.1z');g.restore()}
+  at(2.05,-15.4,0,1,()=>S('rgba(180,105,80,.85)',.15,'M0-.25Q.2.08-.1.16'));at(1.72,-14.3,0,1,()=>{F('#b8545a','M-.55.02C-.27-.12-.12-.14.04-.08.2-.14.36-.1.56.03.23.1-.22.12-.55.02z');S('rgba(160,85,70,.4)',.12,'M-.14.4H.24')});
+  // swept-back hair: a cap of gold, a side parting, a lock down past the near ear
+  F(q,'M-5.3-13C-6.6-19.2-4-25.4.9-25.5 5.4-25.5 6.8-21.6 6-16.4 5.4-18.6 4.6-20.6 2.6-22.2.2-21-1.2-19.4-1.8-16.6-2.2-14.8-2.4-13.2-2.6-11.6z');
+  S(OL,.4,'M-5.3-13C-6.6-19.2-4-25.4.9-25.5 5.4-25.5 6.8-21.6 6-16.4M6-16.4C5.4-18.6 4.6-20.6 2.6-22.2.2-21-1.2-19.4-1.8-16.6-2.2-14.8-2.4-13.2-2.6-11.6');
+  pl('~M-4.8-19C-6.6-16-5.3-13.4-6-11.2 '+n(-6.6+a)+'-9.5 '+n(-8+a)+'-8.9 '+n(-9.5+b)+'-9.2 '+n(-8.6+b)+'-7.7 '+n(-7+b)+'-7.2 '+n(-5.9+a)+'-7.9 '+n(-5.8+a)+'-6.4 '+n(-6.3+b)+'-5.2 '+n(-7.3+b)+'-4.5 '+n(-5+b)+'-4.3 '+n(-3.4+a)+'-6 '+n(-3.3+a)+'-8.3-3.3-10-2.6-11.4-2.5-13.4-2.3-15.6-2.8-17-3.4-18.4-4.8-19z',q,.36);S('rgba(255,253,230,.7)',.26,'M-4.9-16.4C-4.9-14-4.6-13-5.1-11');
+  S('rgba(150,92,30,.55)',.24,'~M-3.2-17.4C-3-14.4-3.4-11.4 '+n(-4.2+a)+'-8.4 '+n(-4.5+a)+'-6.8 '+n(-5+b)+'-5.8 '+n(-5.8+b)+'-5M1.6-24.4C-1.6-23.4-3.8-20.6-4.4-17M2.4-23.8C.2-22.6-1.8-20.6-2.8-17.4M3.4-24C4.6-22.8 5.4-21 5.6-19M-3.9-15.4C-3.7-12.8-4-11-4.6-9.2');S('rgba(255,253,230,.85)',.32,'M-3.6-21.8C-2.6-23.4-1.4-24.2 0-24.5');
+  // fringe parted under the jewel: a long lock swept over the near temple, a short one between the brows, one down the far cheek
+  g.save();g.clip(P('M-4.9-17.85C-3-20.05.2-21.05 2.6-20.85 4.2-20.65 5.4-19.85 6.1-18.65L8-10H-7z'));
+  F('rgba(120,60,50,.22)','M-2.2-20.6L4.9-20.6 4.7-18.4C4.3-19 3.7-19.6 3.2-20.2 2.6-19 1.8-18.2.9-17.6.6-18.2.2-18.4-.4-18-1.1-17.4-1.5-16.4-1.7-15.2L-2.4-16z');
+  pl('M2.6-22.4C3.6-21.4 4.4-20.2 4.7-18.8 4.9-17.6 4.8-16.4 4.5-15.2 5.8-16.4 6.4-18.4 6-20.6L4.6-23z',lg(3,-22,6,-15,'#f2cd6c','#d29a3c'),.32);
+  pl('M3.2-22.4C3.2-20.6 2.5-19.1 1.1-18 1.3-19 1.1-19.8.7-20.6L1-22.4z',lg(2,-22,1,-18,'#f6d984','#dba84a'),.3);
+  pl('M3-22.4C2-20.6.7-19.4-.5-18.6-1.4-17.9-1.8-16.8-2.1-15.4-3.1-16.4-3.6-18.4-3.2-20.6L-1-23z',lg(2,-22,-3,-15,'#fff0b8','#f0ca68','#d9a446'),.34);
+  S('rgba(150,92,30,.55)',.22,'M1.4-21.2C.2-19.9-1.2-19.2-2-17.8M-.4-21.4C-1.6-20.4-2.4-19.2-2.6-17.4M5-21.4C5.4-20 5.5-18.8 5.2-17.4');S('rgba(255,253,230,.85)',.26,'M.6-21.2C-.6-20.2-1.6-19.6-2.3-18.6');
+  g.restore();
+  // winged circlet, resting on the fringe
+  g.save();g.translate(0,.75);
+  S(OL,1.35,'M-4.9-18.6C-3-20.8.2-21.8 2.6-21.6 4.2-21.4 5.4-20.6 6.1-19.4');S(GD,.75,'M-4.9-18.6C-3-20.8.2-21.8 2.6-21.6 4.2-21.4 5.4-20.6 6.1-19.4');S('#fff3bd',.22,'M-3.4-20.2C-1.4-21.4.8-21.9 2.6-21.8');
+  pl('M2.8-25.2L4-22.4 3.1-20.2 1.9-22.3z',gold(2,-25,4,-20),.34);pl('M3-23L3.5-22.1 3.05-21.1 2.5-22z','#4aa8f0',.22);
+  pl('M-4.4-18.6C-5.8-20.6-7.6-22.4-10.2-23.4-9.6-22.4-9-21.8-8.4-21.4-9.4-21.4-10.2-21.6-10.8-22-10-20.4-8.8-19.6-7.6-19.2-8.4-19-9-19-9.6-19.2-8.2-17.4-6-16.8-4.2-17z',gold(-4,-18,-10,-22),.36);pl('M-5-18.2a.75.75 0 101.5 0a.75.75 0 10-1.5 0z','#fff3bd',.3);g.restore()}
+ // drifting motes of light
+ if(!RM)for(let i=0;i<7;i++){const k=(t*.35+i/7)%1,x=Math.sin(i*2.4)*13;g.globalAlpha=A0*Math.sin(k*Math.PI)*.8;g.fillStyle='#ffe08a';g.beginPath();g.arc(x+Math.sin(t+i)*1.2,16-k*26,.32,0,7);g.fill()}
+ g.globalAlpha=A0;g.restore();
+}})();
 // The Fallen Sorcerer skin, redrawn in the game's style from the reference art: black hood with tall ridged horns, a pale face with wide red eyes and a toothy grin,
 // feathered wings, gold pauldrons with red gems and a gold face mask on one shoulder, a wide tattered cape with long gold sweeps, a long pointed gold-trimmed tabard
 // and belt, gold boot. He hovers (gentle bob) and holds a glowing orb in a ring of thorns
@@ -2644,7 +2713,7 @@ function drawWanderer(s,walk){
  g.fillStyle='#e8eef6';g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(3.05,-17.1,3.05,-20.6);g.quadraticCurveTo(3.05,-23.9,0,-23.9);g.quadraticCurveTo(-3.05,-23.9,-3.05,-20.6);g.fill();
  g.fillStyle='#c3cfdf';g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(-1.9,-17.6,-2.2,-20.6);g.quadraticCurveTo(-2.2,-23,0,-23.9);g.quadraticCurveTo(-3.05,-23.9,-3.05,-20.6);g.fill();// shaded side
  g.strokeStyle='#9fb0c6';g.lineWidth=.25;g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(3.05,-17.1,3.05,-20.6);g.stroke();// rim along the jaw
- if(!GFX_LOW&&!RM){g.shadowColor=eye;g.shadowBlur=2}
+ if(!RM){g.shadowColor=eye;g.shadowBlur=2}
  g.fillStyle=eye;for(const k of[-1,1]){g.beginPath();g.moveTo(k*.5,-20.1);g.quadraticCurveTo(k*1.3,-20.85,k*2.2,-20.55);g.quadraticCurveTo(k*1.4,-20,k*.5,-20.1);g.closePath();g.fill()}g.shadowBlur=0;// eye slits
  g.strokeStyle='#5aa8d8';g.lineWidth=.32;g.lineCap='round';g.beginPath();g.moveTo(1.4,-17.6);g.quadraticCurveTo(2.6,-18,2.5,-19.1);g.quadraticCurveTo(2.3,-19.9,1.6,-19.5);g.quadraticCurveTo(1.2,-19.1,1.7,-18.8);g.stroke();g.lineCap='butt';// cheek swirl
  g.strokeStyle='#9fb0c6';g.lineWidth=.25;g.beginPath();g.moveTo(-.6,-17.5);g.lineTo(.6,-17.5);g.stroke();// closed mouth line
@@ -3110,7 +3179,7 @@ function world(px,py){
  g.globalAlpha=1;
  for(const e of R.en)if(e.hp<e.max&&!EN[e.type].boss&&vis(e.x,e.y,e.r*3)){const bw=Math.max(18,e.r*2),y=e.y-e.r-8; // bosses use the top HUD bar
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(e.x-bw/2-1,y-1,bw+2,5);g.fillStyle='#d8344a';g.fillRect(e.x-bw/2,y,bw*Math.max(0,e.hp/e.max),3)}
- drawPlayer();drawWeb();
+ const over=()=>{drawWeb();
  if(R.pu.shield>0){const a=R.pu.shield<1.2&&!RM?(Math.sin(R.t*20)>0?.25:.6):.55;g.globalAlpha=a;g.strokeStyle='#e6e0d8';g.lineWidth=2;g.beginPath();g.arc(R.x,R.y-14,30,0,7);g.stroke();
   g.globalAlpha=a*.25;g.fillStyle='#bfd8ff';g.fill();g.globalAlpha=1}// shield power-up bubble; flickers in its last second
  {const hbw=36,hby=R.y+38;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(R.x-hbw/2-1,hby-1,hbw+2,6);g.fillStyle=R.hp/S.maxhp<.3?'#ff3040':'#d8344a';g.fillRect(R.x-hbw/2,hby,hbw*Math.max(0,R.hp)/S.maxhp,4)}
@@ -3253,7 +3322,8 @@ function world(px,py){
   else if(f.k==='heal'){g.font='700 14px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#0c1a10';g.strokeText('+'+f.v,f.x,f.y);g.fillStyle='#7ef58a';g.fillText('+'+f.v,f.x,f.y)}
   else if(f.k==='soul')soulBurst(f);
   else{g.strokeStyle=f.col;g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,f.max*(1-f.life/f.L)+2,0,7);g.stroke()}}
- g.globalAlpha=1;
+ g.globalAlpha=1};// end of over: everything drawn in front of the player
+ if(!playerPatch(over)){drawPlayer();over()}
 }
 // BATTLE DISPLAY (redesign, dev 0.8.6): level, health, gold and slain top-left; clock with a boss timeline top-centre; weapons and
 // powers top-right beside the Pause and settings buttons (#hudbtn, HTML); boss bar at the bottom. Narrow upright screens put health and icons under the clock.
@@ -3265,7 +3335,7 @@ function hud(){
  const o=SA.t,lx=14+SA.l,rx=10+SA.r,by0=H-14-SA.b,sm=H<520||W<700,btn=sm?42:46,half=sm?95:135,side=W/2-half-14,narrow=side<lx+160;
  const hpf=Math.max(0,R.hp)/S.maxhp;
  // low health: red edges pulse with a heartbeat (steady glow with reduced motion)
- if(hpf<.3&&R.hp>0){const a=RM?.32:.22+.18*Math.max(0,Math.sin(R.t*7)),lg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);lg.addColorStop(0,'rgba(200,20,40,0)');lg.addColorStop(1,`rgba(200,20,40,${a})`);g.fillStyle=lg;g.fillRect(0,0,W,H);if(state==='play')sfx('heart',850)}
+ const hurt=()=>{if(hpf<.3&&R.hp>0){const a=RM?.32:.22+.18*Math.max(0,Math.sin(R.t*7)),lg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);lg.addColorStop(0,'rgba(200,20,40,0)');lg.addColorStop(1,`rgba(200,20,40,${a})`);g.fillStyle=lg;g.fillRect(0,0,W,H);if(state==='play')sfx('heart',850)}};hurt();onPatch(hurt);
  {const sh=o+(narrow?160:sm?84:124),lg=g.createLinearGradient(0,0,0,sh);lg.addColorStop(0,'rgba(8,5,9,.8)');lg.addColorStop(1,'rgba(8,5,9,0)');g.fillStyle=lg;g.fillRect(0,0,W,sh)}
  // experience: a thin line along the top edge
  g.fillStyle='rgba(8,5,9,.9)';g.fillRect(0,0,W,o+6);g.fillStyle='#a98bff';g.fillRect(0,o,W*Math.min(1,R.xp/need(R.lvl)),6);
@@ -3312,11 +3382,11 @@ function hud(){
  const boss=R.en.find(e=>EN[e.type].boss);
  if(boss){const bh=sm?10:13,bw=Math.min(560,narrow?W-28-SA.l-SA.r:W*.5),x=W/2-bw/2,y=by0-bh;bar(x,y,bw,bh,boss.hp/boss.max,'#e08a2c','#b5520f');F(700,sm?17:24,'"Cinzel"');T(EN[boss.type].boss,W/2,y-(sm?7:10),BONE,'center')}
  if(tip){F(700,13);const tw=g.measureText(tip.text).width+16,tx=Math.min(tip.x,W-tw-8),ty=tip.y+6;g.fillStyle='rgba(13,9,13,.95)';g.fillRect(tx,ty,tw,24);g.strokeStyle='rgba(236,226,207,.5)';g.lineWidth=1;g.strokeRect(tx+.5,ty+.5,tw-1,23);g.textAlign='left';g.fillStyle=BONE;g.fillText(tip.text,tx+8,ty+16.5)}
- if(R.toast&&R.toast.t>0){// long messages break into two lines, so they stay clear of the damage panel
+ const front=()=>{if(R.toast&&R.toast.t>0){// long messages break into two lines, so they stay clear of the damage panel
   const s=sm?18:23;g.globalAlpha=Math.min(1,R.toast.t);F(700,s,'"Cinzel"');let ls=[R.toast.text];if(g.measureText(ls[0]).width>Math.min(W-24,W*.55)){const q=ls[0],mid=q.length/2;let c=-1;for(let i=0;i<q.length;i++)if(q[i]===' '&&(c<0||Math.abs(i-mid)<Math.abs(c-mid)))c=i;if(c>0)ls=[q.slice(0,c),q.slice(c+1)]}
   const mw=Math.max(...ls.map(t=>g.measureText(t).width));if(mw>W-24)F(700,Math.max(12,s*(W-24)/mw),'"Cinzel"');ls.forEach((t,i)=>T(t,W/2,Math.max(H*.3,o+(narrow?190:0))+i*s*1.25,GOLD,'center'));g.globalAlpha=1}
  if(zoomT>0){g.globalAlpha=Math.min(1,zoomT);F(700,16);T('Zoom '+Math.round(Z*100)+'%',W/2,by0-(boss?52:8),BONE,'center');g.globalAlpha=1}
- if(joy.on){g.strokeStyle='rgba(236,226,207,.4)';g.lineWidth=2;g.beginPath();g.arc(joy.x0,joy.y0,50,0,7);g.stroke();g.fillStyle='rgba(236,226,207,.35)';g.beginPath();g.arc(joy.x0+joy.dx*50,joy.y0+joy.dy*50,18,0,7);g.fill()}
+ if(joy.on){g.strokeStyle='rgba(236,226,207,.4)';g.lineWidth=2;g.beginPath();g.arc(joy.x0,joy.y0,50,0,7);g.stroke();g.fillStyle='rgba(236,226,207,.35)';g.beginPath();g.arc(joy.x0+joy.dx*50,joy.y0+joy.dy*50,18,0,7);g.fill()}};front();onPatch(front);
 }
 // ---------- menu scene: pixel-art torchlit dungeon hall, baked once at low res, torches animated on top ----------
 let MS=null;
@@ -3431,9 +3501,10 @@ let VGN=null;
 function vignette(){const w=Math.max(1,Math.round(W/2)),h=Math.max(1,Math.round(H/2));if(VGN&&VGN.width===w&&VGN.height===h)return VGN;
  VGN=document.createElement('canvas');VGN.width=w;VGN.height=h;const x=VGN.getContext('2d'),vg=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.75);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(3,6,18,.65)');x.fillStyle=vg;x.fillRect(0,0,w,h);return VGN}function draw(){
+ if(GFX_LOW&&DPR!==Math.min(R?1:2,devicePixelRatio||1))resize();// menus are drawn sharp, runs at 1x
  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#0c1430';g.fillRect(0,0,W,H);
  const now=performance.now()/1000,px=R?R.x:(RM?0:now*40),py=R?R.y:(RM?0:now*25);
- if(!R){menuScene(now);return}
+ if(!R){patchOff();menuScene(now);return}
  let sx=0,sy=0;if(R&&R.shake>0&&!RM){sx=(Math.random()-.5)*8;sy=(Math.random()-.5)*8}
  g.save();g.translate(Math.round(W/2+sx-px*Z),Math.round(H/2+sy-py*Z));g.scale(Z,Z);
  const B=320,L=px-W/(2*Z)-160,Rt=px+W/(2*Z)+160,T=py-H/(2*Z)-160,Bt=py+H/(2*Z)+160,bt=RM?0:now,
@@ -3446,7 +3517,7 @@ function vignette(){const w=Math.max(1,Math.round(W/2)),h=Math.max(1,Math.round(
  if(MAP==='grave')graveFog(L,T,Rt,Bt,bt);
  if(R)world(px,py);
  g.restore();
- g.drawImage(vignette(),0,0,W,H);
+ const vg=()=>g.drawImage(vignette(),0,0,W,H);vg();onPatch(vg);
  if(R)hud();
 }
 // after a level-up pick or the pause menu, everything (player and enemies) holds still HOLD seconds so touch players can get their thumb back on the screen; the joystick already works during it
