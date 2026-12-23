@@ -12,8 +12,8 @@
   "theme_color": "#0a0c18",
   "categories": ["games"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/dark-lord-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/dark-lord-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/dark-lord-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

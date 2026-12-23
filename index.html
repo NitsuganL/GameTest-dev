@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Dark Lord</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0c18"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a0c18"><link rel="icon" href="icons/dark-lord-192.png"><link rel="apple-touch-icon" href="icons/dark-lord-apple-180.png">
 <meta name="claude:search" content="Dark Lord is a dark fantasy survivor-style arcade game where an undead lich lord holds a graveyard against hordes of goblins, orcs, rat riders and ogres for ten minutes. You move while spells cast on their own, pick a new power at every level up, and spend gold between runs on permanent upgrades. It looks like a toxic cave seen from above, in deep navy stone with glowing green acid pools. Also called a bullet heaven, horde survival or roguelite.">
 <!-- fonts embedded (Cinzel and Alegreya Sans, SIL Open Font License, latin set from Google Fonts) so the game looks the same offline -->
 <style>
@@ -376,7 +376,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=63;const GAME_LABEL='0.9.13';
+const GAME_VER=64;const GAME_LABEL='0.9.14';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2066,43 +2066,143 @@ function skinBody(s,key,walk,look){
  if(key==='wanderer')return drawWanderer(s,walk,look);
  drawDarkLord(s);
 }
-// Dark Lord (the free starter skin): a hooded sorcerer, not undead. Face lost in shadow with two ember eyes, an iron spike crown worn over the hood,
-// black mantle with an oxblood lining and a gold clasp, and a black iron staff whose prongs cradle a floating shard. Idle: the cloak hem ripples
-function drawDarkLord(s){
- const t=RM?0:ct(),poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
-  hem=x=>17.6+(RM?0:Math.sin(t*3+x*.45)*.8);
- // cloak, with a rippling hem
- g.fillStyle='#120e16';g.beginPath();g.moveTo(-9,-9);g.lineTo(9,-9);g.lineTo(15+s,hem(15));for(let x=12;x>=-15;x-=3)g.lineTo(x+s,hem(x)+(x%2?.9:0));g.closePath();g.fill();
- poly('#5a0f1c',-4,-7,4,-7,7.5+s,hem(7)-.3,-7.5+s,hem(-7)-.3);                 // oxblood lining at the front opening
- poly('#0b080e',-2.2,-6,2.2,-6,3.6+s,17.2,-3.6+s,17.2);                         // dark tunic
- g.strokeStyle='#c9993e';g.lineWidth=.9;g.beginPath();g.moveTo(-4,-7);g.lineTo(-7.5+s,hem(-7)-.3);g.moveTo(4,-7);g.lineTo(7.5+s,hem(7)-.3);g.stroke(); // gold trim
- // sleeves and an armoured gauntlet on the staff hand
- poly('#120e16',-9,-7,-15+s*.5,8,-10,8.5);poly('#120e16',9,-7,14+s*.5,4,10,2);
- g.fillStyle='#2a2433';g.beginPath();g.arc(12,-1,2.3,0,7);g.fill();g.fillStyle='#6a6474';g.fillRect(10.6,-2.6,2.8,.8);
- // mantle over the shoulders, its lower edge cut into points
- poly('#1d1824',-11,-6,-9,-10.5,9,-10.5,11,-6,8,-4.4,6,-6,3.5,-4,0,-5.6,-3.5,-4,-6,-6,-8,-4.4);
- g.strokeStyle='#3a3344';g.lineWidth=.6;g.beginPath();g.moveTo(-9,-10.3);g.lineTo(9,-10.3);g.stroke();
- g.fillStyle='#d9a441';g.beginPath();g.arc(0,-7.6,1.7,0,7);g.fill();g.fillStyle='#b81e30';g.beginPath();g.arc(0,-7.6,.8,0,7);g.fill(); // gold clasp, red stone
- // hood rising to a soft peak, its opening a pool of shadow
- g.fillStyle='#16111b';g.beginPath();g.moveTo(-7.8,-9);g.quadraticCurveTo(-8.8,-19,-.5,-23.5);g.quadraticCurveTo(8.6,-19.5,7.8,-9);g.closePath();g.fill();
- g.strokeStyle='#2c2534';g.lineWidth=.7;g.beginPath();g.moveTo(-6.6,-10.5);g.quadraticCurveTo(-7.2,-18,-.5,-21.6);g.stroke();
- g.fillStyle='#050306';g.beginPath();g.ellipse(0,-14.2,4.3,4.8,0,0,7);g.fill();
- const fl=RM?1:.85+.15*Math.sin(t*9)+.05*Math.sin(t*23);                          // ember eyes that flicker like coals
- g.fillStyle='#ff7a2a';g.shadowColor='#ff5a1e';g.shadowBlur=9*fl;
- for(const d of[-1,1]){g.beginPath();g.moveTo(d*.7,-14.6);g.lineTo(d*3,-15.4);g.lineTo(d*2.6,-14);g.closePath();g.fill()}
- g.fillStyle='#ffd08a';g.shadowBlur=0;for(const d of[-1,1]){g.beginPath();g.arc(d*2,-14.8,.45*fl,0,7);g.fill()}
- // iron crown over the hood: a band and five uneven spikes, lit on one side
- poly('#3c3a46',-5.8,-19.4,5.8,-19.4,5.4,-17.8,-5.4,-17.8);
- for(const[x,h]of[[-4.6,3.2],[-2.3,4.6],[0,6],[2.3,4.6],[4.6,3.2]]){poly('#3c3a46',x-1,-19.3,x,-19.3-h,x+1,-19.3);poly('#8a8696',x-.15,-19.3,x,-19.3-h,x+.55,-19.3)}
- g.fillStyle='#8a8696';g.fillRect(-5.6,-19.3,11.2,.5);
- // black iron staff; two prongs at the top cradle a floating shard that bobs and glows
- g.strokeStyle='#1c1a22';g.lineWidth=2.2;g.beginPath();g.moveTo(12.4,-18);g.lineTo(13,17.5);g.stroke();
- g.strokeStyle='#4a4656';g.lineWidth=.6;g.beginPath();g.moveTo(12.9,-17.5);g.lineTo(13.4,17);g.stroke();
- g.strokeStyle='#1c1a22';g.lineWidth=1.4;g.beginPath();g.moveTo(12.4,-18);g.quadraticCurveTo(9.6,-20,10.2,-24);g.moveTo(12.4,-18);g.quadraticCurveTo(15.2,-20,14.6,-24);g.stroke();
- const by=-23.4+(RM?0:Math.sin(t*2.4)*.9),pu=RM?1:.8+.2*Math.sin(t*4);
- g.fillStyle='#ff3a4a';g.shadowColor='#ff3a4a';g.shadowBlur=12*pu;g.beginPath();g.moveTo(12.4,by-3.6);g.lineTo(14,by);g.lineTo(12.4,by+2.2);g.lineTo(10.8,by);g.closePath();g.fill();g.shadowBlur=0;
- g.fillStyle='#ffc2c8';g.beginPath();g.moveTo(12.4,by-2.6);g.lineTo(13,by-.4);g.lineTo(12.4,by+.4);g.closePath();g.fill();
-}
+// DARK LORD, the free starter character (remodel, dev 0.9.14; replaced the front-facing one): three-quarter view. A hooded king, not undead: iron spike crown over a black
+// hood, his face lost in shadow with two ember eyes, black mantle cut into points with a gold and red clasp, horned iron shoulder plates and gauntlets, oxblood lining and
+// gold edges at the open robe. One hand grips a black iron staff with a floating red shard, the other is a clenched fist with embers rising off it. Drawn at a large size, then scaled down
+const drawDarkLord=(()=>{
+const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d)),
+ fold=(x0,y0,cx,cy,x1,y1,w)=>{const d=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/d*w,ny=(x1-x0)/d*w;return`M${x0} ${y0}Q${(cx+nx).toFixed(1)} ${(cy+ny).toFixed(1)} ${x1} ${y1}Q${(cx-nx).toFixed(1)} ${(cy-ny).toFixed(1)} ${x0} ${y0}z`},
+ // the spikes of the crown: each stands on the band's upper edge (a curve), leans outward, and is cut into a lit side and a dark side
+ CR=(()=>{const A=[-61,-52],B=[-38,-30],C=[36,-29],D=[58,-58],q=u=>{const v=1-u;return[0,1].map(i=>v*v*v*A[i]+3*v*v*u*B[i]+3*v*u*u*C[i]+u*u*u*D[i])},f=(x,y)=>x.toFixed(1)+' '+y.toFixed(1);
+  return[[.105,.105,-13,46],[.36,.13,-8,60],[.665,.135,3,84],[.86,.085,10,58],[.955,.05,12,42]].map(([u,w,lean,h])=>{const a=q(u-w),b=q(Math.min(1,u+w)),m=q(u),t=[m[0]+lean,m[1]-h],
+    sd=(p,o)=>[(p[0]*.42+m[0]*.58)+lean*.42+o,m[1]-h*.4],k=sd(a,0),k2=sd(b,0),K=sd(a,-5),K2=sd(b,5);
+   return{b:`M${f(a[0]-6,a[1]+6)}Q${f(...K)} ${f(t[0]+lean*.1,t[1]-15)}Q${f(...K2)} ${f(b[0]+6,b[1]+6)}z`,o:`M${f(a[0],a[1]+4)}Q${f(...k)} ${f(...t)}Q${f(...k2)} ${f(b[0],b[1]+4)}z`,d:`M${f(m[0],m[1]+4)}L${f(...t)}Q${f(...k2)} ${f(b[0],b[1]+4)}z`,l:`M${f(a[0]+3.5,a[1]-2)}Q${f(k[0]+2,k[1])} ${f(t[0]-.2,t[1]+9)}`}})})();
+return function(s){
+ const t=RM?0:ct(),OL='#050307',RIM='#5a5168',GD='#d9a441',GL='#ffe39a',GS='#74501a',EM='#ff7a2a',sn=(k,o=0)=>RM?0:Math.sin(t*k+o),fl=RM?.95:.86+.1*Math.sin(t*9)+.05*Math.sin(t*23),
+ lg=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q},
+ F=(f,d)=>{g.fillStyle=f;g.fill(P(d))},S=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(P(d))},
+ pl=(d,q,w=2,c=RIM,o=5)=>{const p=P(d);g.strokeStyle=OL;g.lineWidth=o*2;g.stroke(p);g.fillStyle=q;g.fill(p);if(w){g.save();g.clip(p);g.strokeStyle=c;g.lineWidth=w*2;g.stroke(p);g.restore()}},
+ ob=(d,q,w=7)=>{S(OL,w,d);F(q,d)},
+ band=(d,w=6)=>{S(OL,w+5,d);S(GS,w,d);S(GD,w*.72,d);S(GL,w*.24,d)},
+ BK=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#332b3e','#1a1521','#0a080d'),OX=(x0,y0,x1,y1)=>lg(x0,y0,x1,y1,'#a51b2e','#6c1020','#2c060e'),
+ IR=(x0,y0,x1,y1,far)=>far?lg(x0,y0,x1,y1,'#6d687a','#35313f','#131118'):lg(x0,y0,x1,y1,'#aaa5b8','#565164','#1d1a25'),
+ sway=(y0,k,fn)=>{g.save();g.transform(1,0,k,1,-k*y0,0);fn();g.restore()},at=(x,y,a,k,fn)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);fn();g.restore()},
+ halo=(x,y,r,c,a=1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+ gem=(x,y,r)=>{g.fillStyle=OL;g.beginPath();g.arc(x,y,r+6,0,7);g.fill();g.fillStyle=lg(x-r,y-r,x+r,y+r,GL,GD,GS);g.beginPath();g.arc(x,y,r+3.500,0,7);g.fill();g.fillStyle=OL;g.beginPath();g.arc(x,y,r+.5,0,7);g.fill();const q=g.createRadialGradient(x-r*.3,y-r*.35,0,x,y,r);q.addColorStop(0,'#ffd8d0');q.addColorStop(.4,'#e8202f');q.addColorStop(1,'#5a0410');g.fillStyle=q;g.beginPath();g.arc(x,y,r-.5,0,7);g.fill()};
+ g.save();g.translate(0,.6+sn(1.6)*.25);g.scale(.086,.086);g.lineJoin='round';g.lineCap='round';
+ // one plated finger from knuckle a to tip b: wa/wb = its width at each end
+ const fing=(a,b,wa,wb,c0,c1,c2,seam=.52)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);g.save();g.translate(...a);g.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));const A=wa/2,B=wb/2,p=new Path2D(`M0 ${-A}C${d*.3} ${-A-1} ${d*.7} ${-B-.8} ${d} ${-B}C${d+B*1.150} ${-B} ${d+B*1.150} ${B} ${d} ${B}C${d*.7} ${B+.6} ${d*.3} ${A+.6} 0 ${A}C${-A*1.100} ${A} ${-A*1.100} ${-A} 0 ${-A}z`);
+  g.strokeStyle=OL;g.lineWidth=5.500;g.stroke(p);g.fillStyle=lg(0,-A,0,A,c0,c1,c2);g.fill(p);g.save();g.clip(p);g.strokeStyle='rgba(8,5,12,.8)';g.lineWidth=2;g.beginPath();g.moveTo(d*seam,-A-2);g.quadraticCurveTo(d*seam+4,0,d*seam,A+2);g.stroke();g.restore();g.restore()};
+ const cw=s*.045+sn(1.5)*.012;
+ // THREE-QUARTER VIEW: turned to the right. Near shoulder and clenched gauntlet on the left, staff arm on the right
+ // ---- cloak behind him, oxblood inside, its hem cut into points
+ sway(-150,cw,()=>{
+  const HM='M-172 176C-160 180-150 188-142 206-126 190-108 188-94 192-84 196-78 202-72 212-52 196-20 194 2 210 28 194 56 194 76 210 86 196 100 190 114 192 122 194 128 198 134 206 138 190 146 180 156 174';
+  pl('M-58-150C-108-90-146 40-172 176C-160 180-150 188-142 206-126 190-108 188-94 192-84 196-78 202-72 212-52 196-20 194 2 210 28 194 56 194 76 210 86 196 100 190 114 192 122 194 128 198 134 206 138 190 146 180 156 174 134 60 108-70 58-150z',OX(-40,-60,20,205),0);
+  F('rgba(10,1,4,.6)',fold(-70,-90,-112,50,-126,196,11)+fold(-50,-40,-78,90,-82,200,11)+fold(70,-60,96,70,98,196,10)+fold(80,-70,122,60,134,196,9));
+  pl('M-60-152C-112-92-150 40-176 176C-162 180-150 188-142 206-140 199-137 195-134 192-134 90-112-20-52-118z',BK(-90,-150,-130,190));F('rgba(3,2,6,.75)',fold(-66,-130,-126,0,-150,186,10)+fold(-62,-120,-106,20,-128,192,8));F('rgba(140,126,164,.28)',fold(-70,-128,-134,-6,-162,170,5)+fold(-62,-112,-112,20,-136,186,4));
+  pl('M60-152C110-70 136 60 158 174 146 180 138 190 134 206 128 198 122 194 114 192 112 90 98-20 58-118z',lg(60,-140,150,190,'#241e2c','#15111b','#09070c'));F('rgba(3,2,6,.75)',fold(70,-120,114,20,134,194,8));F('rgba(140,126,164,.22)',fold(76,-116,126,20,146,176,4));
+  });
+ // ---- robe: oxblood lining and gold edges at the open front, a dark tabard down the middle
+ sway(-40,cw*.7,()=>{
+  pl('M-20-60C-26 40-40 130-52 196L84 196C76 120 56 30 46-60z',OX(0,-40,10,200),0);
+  F('rgba(10,1,4,.65)',fold(-10,-40,-24,80,-34,194,8)+fold(38,-40,50,80,60,194,8));
+  g.save();g.translate(17.5,0);g.scale(.7,1);
+  pl('M-6-60C-8 30-14 110-20 172L14 200 46 172C42 110 36 30 32-60z',lg(-10,-50,10,200,'#2c2536','#15111b','#0b090f'),1.600);
+  F('rgba(3,2,6,.6)',fold(2,-40,-2,60,-6,160,6)+fold(26,-40,30,60,34,160,6));
+  // iron sigil: a crown over a shard, hung down the tabard
+  g.save();g.translate(2.5,42);g.scale(1.2,.86);ob('M13 24L25 44 14 96 2 44z',IR(2,24,24,90),6);F('rgba(8,5,12,.45)','M13 24L25 44 14 96z');S('#d6d1e2',1.600,'M4 44L13 27');ob('M-6 20L-8-4 3 8 12-14 21 8 32-4 31 20C20 25 6 25-6 20z',IR(-6,-14,30,22),6);S('#d6d1e2',1.600,'M-4 15L-5 3M4 14L12-7');g.fillStyle='#c81c2c';g.beginPath();g.arc(13.500,50,4,0,7);g.fill();F('#ff9a90','M11 49L13 46.500 14.500 48z');g.restore();
+  g.restore();
+  // near and far panels of the robe
+  pl('M-72-96C-62-50-62-24-72 6-98 66-116 130-126 190-104 200-84 196-66 204-52 198-42 198-20 203-14 130-2 30 10-62z',BK(-100,-60,-20,190));
+  F('rgba(3,2,6,.75)',fold(-46,-40,-78,70,-96,192,11)+fold(-30,-50,-48,70,-60,196,10)+fold(-18,-40,-30,60,-38,150,6));F('rgba(140,126,164,.3)',fold(-52,-30,-88,70,-108,184,5)+fold(-36,-40,-58,70,-74,190,5));
+  band('M10-62C-2 30-14 130-20 201',7);
+  pl('M40-62C54 30 68 130 74 202 84 196 96 200 114 190 104 120 88 50 72 0 66-26 68-60 72-96z',lg(30,-60,100,190,'#2a2333','#16121c','#09070c'));
+  F('rgba(3,2,6,.75)',fold(56,-40,80,70,94,192,8));F('rgba(140,126,164,.22)',fold(56,-34,84,70,98,186,4));
+  band('M40-62C54 30 68 130 74 200',7)});
+ // iron belt
+ g.save();g.translate(0,16);ob('M-66-40C-30-22 36-22 70-42L71-20C38-2-32-2-68-18z',IR(-60,-40,20,-4),8);S('rgba(10,8,14,.8)',3,'M-44-31L-45-11M-22-26L-22-5M52-32L53-12');S('#cfcadb',1.800,'M-62-36C-42-28-24-25-14-24');ob('M8-42C18-39 32-39 42-43L46-20 25 6 4-19z',IR(4,-44,44,2),7);S('#e2ddee',2,'M11-37L8-20');ob('M25-34L35-21 25-6 15-21z','#c81c2c',5);F('#ff8a84','M25-34L15-21 25-24z');F('#6a0814','M35-21L25-6 25-24z');g.restore();
+ // ---- staff: black iron, a crown of claws round a floating shard
+ const HX=148,HY=-78,ST=(a)=>at(HX,HY,.035,1,()=>{
+  if(a){ob('M-7-150L7-150 6 254 0 284-6 254z',lg(-7,0,7,0,'#6b6679','#2c2835','#0e0c12'),8);S('rgba(200,194,216,.55)',1.800,'M-3.500-146L-3 250');
+   for(const y of[-118,-44,60,150,236]){ob(`M-10 ${y}H10V${y+9}H-10z`,lg(-10,0,10,0,'#aaa5b8','#565164','#1d1a25'),6)}
+   ob('M-13-152L13-152 9-134-9-134z',lg(-13,0,13,0,GL,GD,GS),6);
+   halo(0,-196,60,'255,50,60',.55*fl);
+   ob('M-6-150C-34-164-38-196-22-232-24-204-18-180 4-164z',IR(-34,-220,0,-150,1),7);ob('M6-150C34-164 38-196 22-232 24-204 18-180-4-164z',IR(-4,-220,34,-150,1),7);
+   g.save();g.translate(0,sn(2.4)*5);ob('M0-238L15-200 0-168-15-200z','#e01f32',7);F('#ff6a70','M0-238L-15-200 0-206z');F('#8a0a1a','M15-200L0-168 0-206z');F('#c41428','M0-168L-15-200 0-206z');F('#ffd2cc','M0-231L-9-203-2-206z');g.restore();
+   S(OL,9,'M-9-151C-3-164 3-164 9-151');ob('M-7-150C-5-166-3-178 0-184 3-178 5-166 7-150z',IR(-6,-180,6,-150),6)}});
+ // far arm: upper arm out from the shoulder, elbow bent, forearm reaching to the staff
+ pl('M52-132C78-136 96-116 108-84L122-36C116-20 98-16 88-26L58-86z',lg(60,-130,110,-40,'#2b2435','#17131d','#0b090f'));F('rgba(3,2,6,.7)',fold(74,-116,90,-84,98,-52,6));
+ pl('M98-4C108 5 122 4 132-6L174-42 150-72 104-36C95-28 91-13 98-4z',lg(100,-80,130,-30,'#2b2435','#17131d','#0b090f'));
+ ob('M112-40L148-74C162-72 174-60 176-44L136-3C121-8 111-22 112-40z',IR(114,-70,150,-6,1));S('rgba(8,5,12,.8)',2.600,'M122-50C125-34 134-22 147-16M135-63C140-47 151-35 163-32');S('#a7a2b4',2,'M115-40L146-69');
+ g.save();g.translate(3,13);ob('M90-34C86-52 100-62 114-54 126-46 126-28 116-18L98 6z',IR(84,-62,112,-26,1));S('#a7a2b4',2,'M96-38C97-46 103-50 110-48');g.restore();
+ at(HX,HY,.135,1,()=>fing([-1,-32],[-15,-31.500],11,12,'#1b1822','#3f3b49','#6d687a',.9));
+ ST(1);
+ // gauntlet closed round the staff: back of the hand on the far side, four fingers wrapped across the front, thumb coming round to meet them
+ at(HX,HY,.035,1,()=>{
+  g.rotate(.1);
+  ob('M4-29C16-34 30-29 33-16L34 8C33 22 26 32 14 33L4 28z',IR(4,-30,34,30,1));S('rgba(8,5,12,.6)',2,'M27-24C31-10 31 8 25 24');
+  // four fingers stacked across the front, knuckles on the outside, each a little shorter than the last; ends tucked in on the near side
+  [[-22,24,-17,14.500],[-8.500,26,-19.500,14.500],[5,25,-18.500,14],[17.500,21.500,-14.500,12.500]].forEach(([y,x1,x0,w],i)=>{fing([x1-5,y],[x0+5,y+1],w,w*.88,'#6a6578','#4c4759','#1b1822',.5);
+   g.save();g.fillStyle=lg(x1-14,y-6,x1+2,y+6,'#c9c4d6','#777286','#2f2b38');g.strokeStyle=OL;g.lineWidth=5;const k=new Path2D(`M${x1-12} ${y-w*.5}C${x1-2} ${y-w*.62} ${x1+3} ${y-w*.35} ${x1+3} ${y}C${x1+3} ${y+w*.4} ${x1-2} ${y+w*.6} ${x1-12} ${y+w*.5}C${x1-9} ${y+w*.2} ${x1-9} ${y-w*.2} ${x1-12} ${y-w*.5}z`);g.stroke(k);g.fill(k);g.restore();
+   S('rgba(222,217,234,.75)',1.500,`M${x0+7} ${y-w*.2}L${x1-17} ${y-w*.22}`)});
+  // thumb: comes round from behind the staff and closes over the first finger
+  fing([-15.500,-30],[1,-20.500],13,10,'#b4afc2','#6a6578','#2f2b38',.5);S('rgba(236,232,244,.8)',1.500,'M-13-33.500L-6-29')});
+ // ---- near arm: sleeve, elbow plate, vambrace, clenched gauntlet
+ const as=sn(1.6,1)*.012+s*.012;
+ g.save();g.translate(-84,-120);g.rotate(as);g.translate(84,120);
+ pl('M-104-120C-122-100-138-66-146-32L-140-8-106-12C-100-40-84-66-62-90z',BK(-130,-110,-90,-20));F('rgba(3,2,6,.7)',fold(-84,-90,-112,-56,-120,-20,8)+fold(-104,-100,-128,-60,-134,-22,5));
+ pl('M-146-24C-150-8-146 12-138 30L-102 30C-98 14-100-8-106-22z',BK(-146,-20,-100,30));
+ ob('M-151-4C-150 14-144 34-138 48L-100 48C-96 32-96 12-99-6-114 2-136 4-151-4z',IR(-146,0,-98,44));F('rgba(8,5,12,.4)','M-116 0C-110 16-108 34-110 48L-100 48C-96 32-96 12-99-6z');S('#dcd7e8',2.200,'M-145 4C-143 18-139 32-134 43');S('rgba(8,5,12,.8)',2.600,'M-146 18C-132 24-114 24-98 17M-141 36C-128 41-114 41-99 36');
+ ob('M-154-28C-154-44-138-50-122-46-106-42-100-28-102-14L-116-4-132-4-160 6z',IR(-150,-46,-104,0));F('rgba(8,5,12,.4)','M-122-46C-106-42-100-28-102-14L-116-4C-114-20-116-34-122-46z');S('#dcd7e8',2.200,'M-148-28C-147-38-138-43-128-42');
+ at(-119,48,-.06,1,()=>{
+  halo(4,34,54,'255,110,40',.34*fl);
+  fing([17,3],[29,20],14,11.500,'#4c4759','#777286','#b4afc2',.95);fing([30,21],[28,37],11,9,'#35313f','#6a6578','#a7a2b4',.45);
+  [[[-20,17],[-15,35],11.500,10],[[-9.500,21],[-3,41],13,11],[[2.500,24],[10,45],14,11.500],[[15,24],[22,44],14,11.500]].forEach(([a,b,w,v],i)=>{fing(a,b,w,v,'#2a2632','#54505f','#8d889b',.62);});
+  // plate over the back of the hand, ending in four knuckle caps
+  ob('M-17-6L17-6C22 2 25 12 25 22 21 28 15 29 10 26 6 30-2 29-4 24-8 27-14 25-15 20-19 22-26 20-27 14-26 6-22-1-17-6z',IR(-24,-6,20,30));F('rgba(8,5,12,.34)','M8-6L17-6C22 2 25 12 25 22 21 28 15 29 10 26 13 16 12 4 8-6z');
+  S('rgba(8,5,12,.75)',2.200,'M-12 1C-15 8-16 14-15 20M-2 1C-4 9-5 17-4 24M8 1C10 9 11 18 10 26');S('#dcd7e8',2,'M-19 1C-22 5-23 9-23 13');S('rgba(222,217,234,.5)',1.800,'M-10.500 9L-11 15M-.500 10L-1 18');
+  });
+ g.restore();
+ // ---- mantle over the shoulders, its edge cut into points and edged with iron
+ const ME='C-108-74-98-74-92-46-84-68-72-74-62-66-50-60-44-44-40-24-30-48-20-60-6-62 8-62 20-54 28-34 34-52 42-60 54-62 64-62 72-54 78-38 82-60 90-72 100-74';
+ g.save();g.translate(0,9);g.globalAlpha*=.55;F('#040206','M-118-70'+ME+'L40-120-60-120z');g.restore();
+ pl('M-30-160C-84-160-116-128-118-70'+ME+'C98-118 80-154 44-160z',lg(-90,-150,50,-30,'#3d3450','#231c2e','#120e18'),0);
+ F('rgba(3,2,6,.6)',fold(-50,-140,-84,-110,-90,-56,9)+fold(-26,-130,-42,-90,-41,-36,9)+fold(10,-120,22,-80,27,-30,7)+fold(50,-130,70,-100,77,-48,7));F('rgba(150,136,176,.3)',fold(-58,-140,-96,-114,-106,-84,5)+fold(-36,-130,-62,-100,-68,-84,5)+fold(50,-134,72,-112,78,-84,4));
+ S(OL,9,'M-118-70'+ME);S('#4d485a',5.500,'M-118-70'+ME);S('#a49fb2',1.700,'M-118-72'+ME);
+ // iron shoulder plates, swept up into a point; the far one is narrower
+ const plate=far=>{ob('M-44-128C-66-120-88-104-104-74-116-80-126-78-136-68-138-92-130-114-116-130L-60-146z',IR(-120,-120,-60,-80,far));ob('M-34-156C-60-166-88-168-110-154-128-160-142-176-150-200-158-160-146-126-122-106-104-120-74-126-40-118z',IR(-140,-176,-60,-110,far));F('rgba(8,5,12,.42)','M-150-200C-146-160-134-138-114-124L-122-106C-146-126-158-160-150-200zM-34-156L-40-118C-52-121-66-121-78-119-66-130-54-144-50-161z');
+  S(far?'#a7a2b4':'#e2ddee',2.200,'M-145-178C-137-162-124-152-109-147-88-158-64-158-44-151');S('rgba(8,5,12,.75)',2.600,'M-112-150C-114-136-116-122-120-110M-84-160C-88-146-90-134-91-121')};
+ g.save();g.translate(20,2);g.scale(-.7,.94);plate(1);g.restore();g.save();g.translate(4,0);plate(0);g.restore();
+ // ---- head: hood under an iron crown, his face lost in the dark
+ at(16,-196,sn(1.3)*.012,1,()=>{
+  // back spikes, seen past the hood
+  F(OL,'M-52-54Q-48-90-50-126-32-92-14-58zM24-58Q44-88 54-126 54-88 58-52z');F('#3a3644','M-45-58Q-44-88-47-110-34-86-22-60zM33-62Q46-84 50-108 50-84 52-56z');
+  pl('M-84 84C-72 58-76-20-60-60-46-92-24-116-8-126 6-116 26-108 42-92 58-76 63-52 64-32 66 0 64 34 60 56 60 68 64 76 72 84 40 100-50 102-84 84z',lg(-70,-80,50,70,'#3d344b','#221c2c','#100d15'));
+  F('rgba(150,136,176,.32)',fold(-54,-34,-74,20,-70,76,6)+fold(-40,-28,-56,24,-46,82,5)+fold(-12,-118,-34,-98,-44,-72,5));F('rgba(3,2,6,.6)',fold(-46,-30,-66,20,-58,80,8)+fold(-30,-24,-42,26,-28,84,8)+fold(-6,-118,-14,-96,-18,-66,6)+fold(4,-112,20,-96,30,-72,5));
+  // opening, its thick edge turned toward us
+  pl('M24-46C-6-34-24-4-20 34-18 56-8 74 8 82 20 86 32 84 42 76 54 58 60 28 56-6 53-28 42-42 24-46z',lg(-24,-30,30,70,'#4a4058','#2a2336','#15111b'),1.800,'#7d7191',3.500);
+  F('#030204','M25-37C2-28-13-3-10 32-8 52 0 67 12 75 20 79 30 78 38 71 48 54 52 28 49-3 46-22 38-34 25-37z');
+  g.save();g.clip(P('M25-37C2-28-13-3-10 32-8 50-2 64 9 73L36 72C47 54 52 28 49-3 46-22 38-34 25-37z'));
+  // the barest hint of a face, lit by his own eyes
+  halo(8,8,24,'190,60,20',.34*fl);halo(39,7,17,'190,60,20',.3*fl);
+  F('rgba(96,34,22,.34)','M24 8L30 26 27 32 20 31z');F('rgba(80,28,20,.2)','M-4 20C2 30 8 40 10 52 2 46-4 36-6 26zM44 20C42 30 38 40 34 50 42 44 46 32 47 22z');
+  g.restore();
+  // ember eyes
+  halo(9,5,22,'255,110,30',.75*fl);halo(38,5,18,'255,110,30',.7*fl);
+  F('#ff6a1c','M-4-6C4-3 13 2 20 9 11 13 1 11-4-6z');F('#ffb050','M0 0C6 2 12 5 17 9 10 10.500 3 8 0 0z');F('#fff2c8','M5 3.500C8 4.500 11 6 13 8 9 8.500 6 7 5 3.500z');
+  F('#ff6a1c','M48-6C42-3 35 2 30 9 38 13 46 10 48-6z');F('#ffb050','M45.500 0C41 2 36 5 33 9 38.500 10 43.500 7.500 45.500 0z');F('#fff2c8','M42 3.500C39.500 4.500 37 6 36 8 39 8.300 41.500 6.500 42 3.500z');
+  // crown: band wrapped round the hood, five spikes, a red stone at the brow
+  for(const i of[0,4,1,3,2]){const c=CR[i];F(OL,c.b);F(lg(-50,-120,30,-40,'#c6c1d3','#777286','#3a3644'),c.o);F('rgba(10,7,14,.55)',c.d);S('#ece8f4',1.700,c.l)}
+  ob('M-63-54C-38-31 36-30 60-60L57-38C36-10-36-10-61-32z',IR(-60,-54,10,-10),7);F('rgba(8,5,12,.4)','M20-38C36-41 50-47 60-60L57-38C48-26 36-20 22-18z');S('#e2ddee',2,'M-59-47C-36-28-10-26 10-29');S('rgba(8,5,12,.7)',2.200,'M-58-38C-36-18 34-17 55-42');
+  ob('M23-46L33-29 23-9 13-29z',lg(13,-40,33,-14,GL,GD,GS),6);F('#c81c2c','M23-39L29-29 23-17 17-29z');F('#ff9a90','M23-39L17-29 23-30z')});
+ // clasp holding the mantle, with a short chain
+ band('M-40-106C-18-92 4-86 24-86 38-88 54-94 66-106',5);ob('M25-114L44-88 25-60 6-88z',lg(6,-110,44,-66,GL,GD,GS),7);gem(25,-87,10);
+ // embers drifting up off the fist
+ if(!RM)for(let k=0;k<4;k++){const p=(t*.45+k*.25)%1,x=-118+Math.sin(p*6+k*2)*12+(k-1.500)*9,y=86-p*90;const A=g.globalAlpha;g.globalAlpha=A*Math.sin(p*Math.PI)*.9;F0(x,y,3.400*(1-p*.5));g.globalAlpha=A}
+ function F0(x,y,r){g.fillStyle=EM;g.beginPath();g.moveTo(x,y-r*1.500);g.lineTo(x+r,y);g.lineTo(x,y+r*1.500);g.lineTo(x-r,y);g.closePath();g.fill()}
+ g.restore();
+}})();
 const ct=()=>R?R.t:performance.now()/1000;
 // Pyromancer skin (remodel, in the spirit of the user's inspiration art): a fire mage with a charred skull with burning yellow eyes inside a head
 // of living fire; a shaggy fur mantle over a charred armoured chest split by a burning core and its cracks; arms held out with open palms, each palm

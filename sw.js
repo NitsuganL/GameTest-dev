@@ -4,7 +4,7 @@
 // by the game itself (see the update check in index.html), which replaces the stored copy
 // only after the download is complete and carries the version number it claims.
 const CACHE = 'dark-lord';
-const FILES = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const FILES = ['./', './index.html', './manifest.json', './icons/dark-lord-192.png', './icons/dark-lord-512.png', './icons/dark-lord-maskable-512.png', './icons/dark-lord-apple-180.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
