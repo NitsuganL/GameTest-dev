@@ -375,7 +375,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=55;const GAME_LABEL='0.9.5';
+const GAME_VER=56;const GAME_LABEL='0.9.6';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -1440,7 +1440,7 @@ function openWeps(){wSel=save.unlock[save.start]?save.start:'missiles';renderSho
 function markWin(){if(save.won[MAP])return;save.won={...save.won,[MAP]:1};store();R.newFz=1}// a win counts from the moment the final boss falls or 10:00 is reached
 const fzNews=()=>R.newFz?` Frenzy mode unlocked for the ${MAPS[MAP].name}!`:'';
 function step(dt){const v=R.fz?dt*FRENZY:dt,n=v>.05?2:1;for(let i=0;i<n&&state==='play';i++)update(v/n)}// Frenzy: never a bigger step than the normal game takes
-function start(){reqFs();applyOri(false);newRun();state='play';show(null);musStart()}
+function start(){applyOri(false);newRun();state='play';show(null);musStart()}
 // powers held, with their level dots (pause and results)
 const powHTML=()=>Object.entries(R.p).map(([k,l])=>`<span>${svg(k)}${PS[k].name}${dots(l,pmax(k))}</span>`).join('')||'<span class="sub">No powers yet</span>';
 // held weapons ranked by run damage, with level dots and each one's share of all weapon damage (pause and results)
@@ -3423,7 +3423,7 @@ $('#bPause').onclick=pause;$('#bResume').onclick=resume;
 document.querySelectorAll('#vchoice .art').forEach(a=>a.insertAdjacentHTML('afterbegin',BURST));
 $('#bClaim').onclick=()=>{if(state==='ask'){R.claimed=1;end(true)}};// win at 10:00: full chest odds
 $('#bEndless').onclick=()=>{if(state==='ask'){toast('Endless mode: a boss every 90 seconds');resume()}};
-$('#bFs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else reqFs();setTimeout(syncFs,100)};
+$('#bFs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else{reqFs();setTimeout(()=>applyOri(false),300)}setTimeout(syncFs,100)};// fullscreen only when asked for; then also lock the chosen screen direction
 $('#bDev').onclick=e=>{setDev(!DEBUG);e.currentTarget.blur()};
 $('#bExp').onclick=e=>{exportSave();e.currentTarget.blur()};
 $('#bImp').onclick=e=>{$('#fImp').value='';$('#fImp').click();e.currentTarget.blur()};
