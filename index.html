@@ -373,7 +373,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=50;const GAME_LABEL='0.9.0';
+const GAME_VER=51;const GAME_LABEL='0.9.1';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -723,7 +723,9 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{..
 if(!save.won||typeof save.won!=='object'||Array.isArray(save.won))save.won=save.best>=600?{cave:1}:{};// maps beaten, each unlocks its Frenzy mode (dev 0.8.4); older saves only knew the cave
 if((save.skinV||0)<2){save.skinV=2;save.skin='default'}// one-time switch of older saves to the new default skin
 // debug mode (menu toggle, or #debug in the address): everything unlocked and nothing saved; realSave holds the real progress to restore when it is turned off
-let DEBUG=location.hash==='#debug',realSave=null;
+// owner's request (dev 0.9.1): on by default on the dev site only; turning it off there is remembered (DBGKEY)
+const DBGKEY='dl-dev-debug';
+let DEBUG=location.hash==='#debug',realSave=null;if(DEV_CH&&!DEBUG)try{DEBUG=localStorage.getItem(DBGKEY)!=='off'}catch(e){DEBUG=true}
 const unlockAll=s=>({...s,coins:99999,unlock:Object.fromEntries(Object.keys(WP).map(k=>[k,1])),up:Object.fromEntries(SHOP.map(it=>[it.id,it.max])),skins:Object.fromEntries(Object.keys(SKINS).map(k=>[k,1])),won:Object.fromEntries(Object.keys(MAPS).map(k=>[k,1]))});
 if(DEBUG){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
 if(!SKINS[save.skin]||!owned(save.skin))save.skin='default';
@@ -1526,7 +1528,7 @@ function spinChest(){
 const setDps=()=>{const b=$('#bDps');b.textContent=save.dps?'DPS on':'DPS off';b.setAttribute('aria-pressed',String(!!save.dps))};setDps();
 const setDevBtn=()=>{const b=$('#bDev');b.textContent=DEBUG?'Debug: ON (not saved)':'Debug: unlock all';b.setAttribute('aria-pressed',String(DEBUG))};setDevBtn();
 // turning debug off restores the real progress exactly; only sound, music, DPS and zoom settings changed meanwhile are kept
-function setDev(on){if(on===DEBUG)return;DEBUG=on;
+function setDev(on){if(on===DEBUG)return;DEBUG=on;if(DEV_CH)try{localStorage.setItem(DBGKEY,on?'on':'off')}catch(e){}
  if(on){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
  else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom,ori:save.ori,gfx:save.gfx,bg:save.bg};realSave=null}
  setDevBtn();renderMenu()}
