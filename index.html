@@ -375,7 +375,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=54;const GAME_LABEL='0.9.4';
+const GAME_VER=55;const GAME_LABEL='0.9.5';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2357,82 +2357,6 @@ function drawLich(s){
  g.fillStyle='#ff6a6a';g.shadowColor='#ff3040';g.shadowBlur=6;g.beginPath();g.moveTo(px,py-1.6);g.lineTo(px+.9,py);g.lineTo(px,py+1.6);g.lineTo(px-.9,py);g.closePath();g.fill();g.shadowBlur=0;
  g.fillStyle='#ece2cc';g.beginPath();g.arc(12,-1,2.2,0,7);g.fill(); // hand
 }
-// Blood Countess: crimson-haired blood mage with a blood-crystal scythe; the only skin that walks (legs step, skirt swings) instead of hovering
-function drawCountess(s,walk){
- const t=RM?0:ct(),ph=walk&&!RM?R.t*9:0,wk=walk&&!RM?1:0,poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
-  crim='#a3122a',deep='#3a0812',blk='#1a0a10',gold='#d9b45a',ruby='#ff3352',skin='#f6e4e2',hair='#9e1028',hairHi='#d6304a';
- const up=wk?-Math.abs(Math.cos(ph))*.9:Math.sin(t*2)*.25,hs=(RM?0:Math.sin(t*2.3)*.4)+s*.3,sb=wk?Math.sin(ph*2)*.4:(RM?0:Math.sin(t*2)*.2);// up: step bounce or breathing; hs: hair sway; sb: scythe bob
- g.save();g.translate(0,up+(walk===undefined?0:6));// in play +6 plants her sandals on the shadow; menu tiles keep the shared framing
- // bat-wing cape behind the shoulders, trailing with the sway
- for(const k of[-1,1]){g.fillStyle='#2a0c16';g.beginPath();g.moveTo(k*2,-12);g.quadraticCurveTo(k*10,-16.5,k*17+s,-12.5);
-  g.lineTo(k*16+s,-7.5);g.lineTo(k*13.5+s,-9.4);g.lineTo(k*11.5+s,-5.6);g.lineTo(k*8.5+s,-7.6);g.lineTo(k*5.5+s*.5,-4.6);g.closePath();g.fill()}
- // long back panels of the skirt, trailing to the ground
- g.fillStyle=deep;g.beginPath();g.moveTo(-4,-2);g.quadraticCurveTo(-7,8,-9+s,17.6);g.lineTo(-5+s,16.6);g.lineTo(-2,5);g.lineTo(2,5);g.lineTo(5+s,16.6);g.lineTo(9+s,17.6);g.quadraticCurveTo(7,8,4,-2);g.closePath();g.fill();
- g.fillStyle='#c4142e';for(const x of[-8.4,-6.6,6.4,8.2]){g.beginPath();g.arc(x+s,17,.55,0,Math.PI);g.fill()}// blood-drip hem
- g.strokeStyle=gold;g.lineWidth=.35;g.beginPath();g.moveTo(-4,-2);g.quadraticCurveTo(-7,8,-9+s,17.6);g.moveTo(4,-2);g.quadraticCurveTo(7,8,9+s,17.6);g.stroke();
- // long crimson hair behind
- g.fillStyle=hair;g.beginPath();g.moveTo(-3.6,-21);g.quadraticCurveTo(-4,-24.6,0,-24.8);g.quadraticCurveTo(4,-24.6,3.6,-21);g.quadraticCurveTo(5.6,-9,6+hs,1.5);g.lineTo(3.6+hs,.6);g.lineTo(2.6,-12);g.lineTo(-2.6,-12);g.lineTo(-3.6+hs,.6);g.lineTo(-6+hs,1.5);g.quadraticCurveTo(-5.6,-9,-3.6,-21);g.closePath();g.fill();
- g.strokeStyle=hairHi;g.lineWidth=.35;g.beginPath();g.moveTo(-4.4,-14);g.quadraticCurveTo(-5,-6,-5.2+hs,0);g.moveTo(4.4,-14);g.quadraticCurveTo(5,-6,5.2+hs,0);g.stroke();
- // legs: in step when walking (feet swing and lift), standing straight otherwise; bare to strappy gold sandals
- for(const i of[0,1]){const sg=i?1:-1,q=ph+(i?Math.PI:0),fx=sg*1.6+(wk?Math.sin(q)*3:0),fy=17.6-(wk?Math.max(0,Math.cos(q))*1.5:0),kx=(sg*1.4+fx)/2+.5,ky=(4+fy)/2;
-  g.strokeStyle=skin;g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(sg*1.4,4);g.lineTo(kx,ky);g.lineTo(fx,fy-.8);g.stroke();
-  g.strokeStyle=gold;g.lineWidth=.35;g.beginPath();for(const y of[-3.4,-2.2,-1])g.moveTo(fx-1,fy+y),g.lineTo(fx+1,fy+y-.6);g.stroke();
-  g.fillStyle=blk;g.beginPath();g.ellipse(fx+.5,fy,1.6,.55,0,0,7);g.fill();g.fillStyle=ruby;g.fillRect(fx-.3,fy-1.4,.6,.6)}
- g.lineCap='butt';
- // pleated underlayer showing through the slit
- poly('#7a0c20',1.4,-1,5.2+s*.5,11.8,3.6+s*.5,12.4,.8,1);g.strokeStyle='#c4142e';g.lineWidth=.25;g.beginPath();for(const d of[.6,1.2,1.8])g.moveTo(1.4+d*.4,-.5),g.lineTo(3.8+d*.6+s*.5,12);g.stroke();
- // asymmetric wrap skirt: covers the far leg, cut up to a high slit with a ruffled edge; swings with the stride
- const sw=wk?Math.sin(ph)*.7:0,wg=g.createLinearGradient(0,-2,0,11);wg.addColorStop(0,'#8a1024');wg.addColorStop(1,'#e01e3c');
- g.fillStyle=wg;g.beginPath();g.moveTo(-3.6,-2);g.quadraticCurveTo(-5.2+s*.3,6,-6.2+s*.6+sw,11.2);g.lineTo(-1.4+s*.4+sw,10.6);g.quadraticCurveTo(1.2,4,3.5,-2);g.closePath();g.fill();
- g.strokeStyle=ruby;g.lineWidth=1;g.setLineDash([.8,.5]);g.beginPath();g.moveTo(-1.4+s*.4+sw,10.6);g.quadraticCurveTo(1.2,4,3.5,-2);g.stroke();g.setLineDash([]);// ruffle
- g.fillStyle='#c4142e';for(const x of[-5.6,-4.2,-2.8]){g.beginPath();g.arc(x+s*.5+sw,11,.5,0,Math.PI);g.fill()}
- // spiked high collar, neck and ruby choker
- poly(deep,-3.4,-13.4,-4.8,-17.2,-2.3,-15,-1.6,-18.2,-.6,-15.6,0,-18.8,.6,-15.6,1.6,-18.2,2.3,-15,4.8,-17.2,3.4,-13.4);
- g.fillStyle=skin;g.fillRect(-.9,-16,1.8,3);g.fillStyle=blk;g.fillRect(-1,-14.6,2,.5);g.fillStyle=ruby;g.fillRect(-.3,-14.2,.6,.7);
- // bodice: crimson with a black laced corset, ruby brooch and gold belt
- g.fillStyle=crim;g.beginPath();g.moveTo(-3.6,-13);g.quadraticCurveTo(-4.3,-7,-3.4,-2);g.lineTo(3.4,-2);g.quadraticCurveTo(4.3,-7,3.6,-13);g.quadraticCurveTo(0,-14,-3.6,-13);g.closePath();g.fill();
- poly(blk,-1.6,-12.4,1.6,-12.4,1.2,-2.6,-1.2,-2.6);
- g.strokeStyle=gold;g.lineWidth=.25;g.beginPath();for(let y=-11;y<-3;y+=1.6){g.moveTo(-1,y);g.lineTo(1,y+.8);g.moveTo(1,y);g.lineTo(-1,y+.8)}g.stroke();
- g.fillStyle=ruby;g.beginPath();g.moveTo(0,-12.6);g.lineTo(.6,-11.8);g.lineTo(0,-11);g.lineTo(-.6,-11.8);g.fill();
- g.fillStyle=gold;g.fillRect(-3.6,-2.8,7.2,1.1);g.fillStyle=ruby;g.fillRect(-.4,-2.7,.8,.9);
- // shaft first, so the hands grip over it
- const P=u=>[-9+21*u,17-42*u+sb],reaping=walk!==undefined&&R&&R.reaps&&R.reaps.length>0;// while Crimson reap swings, her own scythe is the one out in the swing
- if(!reaping){g.strokeStyle='#14060a';g.lineWidth=1.1;g.beginPath();g.moveTo(...P(0));g.lineTo(...P(1));g.stroke();
-  g.strokeStyle=gold;g.lineWidth=1.6;for(const u of[.2,.75]){const[x,y]=P(u);g.beginPath();g.moveTo(x-.6,y-.3);g.lineTo(x+.6,y+.3);g.stroke()}
-  const[x,y]=P(0);poly(gold,x,y,x-1,y+.6,x-1.6,y+2.2,x-.3,y+1.2)}
- // arms: crimson sleeves, black clawed gloves gripping the shaft
- const h1=P(.35),h2=P(.55);
- g.lineCap='round';g.strokeStyle=crim;g.lineWidth=1.8;g.beginPath();g.moveTo(-4.2,-12);g.lineTo(-5.6,-5.2);g.moveTo(4.2,-12);g.lineTo(6.4,-9);g.stroke();
- g.strokeStyle=blk;g.lineWidth=1.4;g.beginPath();g.moveTo(-5.6,-5.2);g.lineTo(...h1);g.moveTo(6.4,-9);g.lineTo(...h2);g.stroke();g.lineCap='butt';
- g.fillStyle=gold;g.fillRect(-6.4,-5.6,1.6,.5);g.fillRect(5.6,-9.4,1.6,.5);
- for(const[x,y]of[h1,h2]){g.fillStyle=blk;g.beginPath();g.arc(x,y,1,0,7);g.fill();g.strokeStyle='#f2dfe0';g.lineWidth=.3;g.beginPath();g.moveTo(x-.6,y-.6);g.lineTo(x-1.2,y-1);g.moveTo(x-.8,y);g.lineTo(x-1.5,y);g.stroke()}
- // pauldrons
- for(const k of[-1,1]){g.fillStyle='#b3122c';g.beginPath();g.ellipse(k*4.4,-12.4,2.1,1.5,0,0,7);g.fill();g.strokeStyle=gold;g.lineWidth=.35;g.stroke();poly(gold,k*4.6,-13.8,k*5.8,-15.4,k*5.6,-13.4)}
- // scythe head: two-tone crystallized blood blade curving back over her head, gold socket with a ruby; it glints now and then
- if(!reaping){const[x,y]=P(1);g.save();g.translate(x,y);
-  g.fillStyle='#9e1028';g.beginPath();g.moveTo(.6,-.6);g.quadraticCurveTo(-7,-8.4,-18,-4.6);g.quadraticCurveTo(-21,-3,-23,-.6);g.quadraticCurveTo(-17,-3.6,-11,-3.6);g.quadraticCurveTo(-5,-3.6,-.4,1);g.closePath();g.fill();
-  g.fillStyle='#e01e3c';g.beginPath();g.moveTo(.2,-.4);g.quadraticCurveTo(-7,-7.2,-17.6,-4);g.quadraticCurveTo(-20,-2.8,-21.6,-1);g.quadraticCurveTo(-16,-3.4,-10.8,-3.4);g.quadraticCurveTo(-5,-3.2,-.4,.6);g.closePath();g.fill();
-  g.strokeStyle='#ff9aaa';g.lineWidth=.35;g.beginPath();g.moveTo(-1,-1.8);g.quadraticCurveTo(-7,-7,-17,-4.2);g.stroke();
-  g.fillStyle=gold;g.beginPath();g.arc(0,0,1.1,0,7);g.fill();g.fillStyle=ruby;g.beginPath();g.arc(0,0,.6,0,7);g.fill();
-  const gl=RM?0:Math.max(0,Math.sin(t*1.3)-.94)/.06;if(gl>0){g.fillStyle=`rgba(255,240,245,${gl})`;g.beginPath();g.arc(-22,-1,1.2*gl+.3,0,7);g.fill()}
-  if(!RM){g.fillStyle='#d01834';for(const[bx,by,o]of[[-14,-3.6,0],[-8,-3.4,.5]]){const p=(t*.7+o)%1,dy=p<.5?0:(p-.5)*2*14;// remodel: blood beads on the blade's edge, swells, then drips
-   g.globalAlpha=p<.5?1:1-(p-.5)*2;g.beginPath();g.arc(bx,by+.6+dy,.35+Math.min(p,.5)*.7,0,7);g.fill()}g.globalAlpha=1}
-  g.restore()}
- // head: pale face, crimson eyes with lashes, red lips, a touch of blush
- g.fillStyle=skin;g.beginPath();g.moveTo(-3,-20.4);g.quadraticCurveTo(-3,-17,0,-16);g.quadraticCurveTo(3,-17,3,-20.4);g.quadraticCurveTo(3,-23.6,0,-23.6);g.quadraticCurveTo(-3,-23.6,-3,-20.4);g.fill();
- for(const k of[-1,1]){g.fillStyle='#fff';g.beginPath();g.ellipse(k*1.25,-20.1,.8,.5,0,0,7);g.fill();g.fillStyle='#c4142e';g.beginPath();g.arc(k*1.2,-20.05,.42,0,7);g.fill();
-  g.fillStyle='#fff';g.fillRect(k*1.2-.3,-20.4,.22,.22);g.strokeStyle='#1a0508';g.lineWidth=.32;g.beginPath();g.moveTo(k*2.1,-20.2);g.quadraticCurveTo(k*1.3,-21,k*.4,-20.4);g.stroke()}
- g.fillStyle='rgba(242,154,168,.55)';g.beginPath();g.ellipse(-1.9,-18.9,.6,.3,0,0,7);g.ellipse(1.9,-18.9,.6,.3,0,0,7);g.fill();
- g.fillStyle='#c81a36';g.beginPath();g.ellipse(0,-17.4,.55,.24,0,0,7);g.fill();
- // front hair: side-swept bangs and face-framing locks, circlet with a ruby
- g.fillStyle='#b3122c';g.beginPath();g.moveTo(-3.3,-19.8);g.quadraticCurveTo(-3.1,-24.6,.3,-24.4);g.quadraticCurveTo(3.4,-24.2,3.4,-19.8);g.quadraticCurveTo(2.3,-22,1,-22.5);g.quadraticCurveTo(1.4,-21,.8,-20.2);g.quadraticCurveTo(.2,-22.1,-1,-22.4);g.quadraticCurveTo(-1.6,-21,-2.6,-19.6);g.closePath();g.fill();
- for(const k of[-1,1])poly('#b3122c',k*3,-21.4,k*3.6,-21,k*3.7+hs*.6,-12.6,k*2.9+hs*.6,-13.4);
- g.strokeStyle=gold;g.lineWidth=.45;g.beginPath();g.moveTo(-2.9,-22.8);g.quadraticCurveTo(0,-24.6,2.9,-22.8);g.stroke();
- g.fillStyle=ruby;g.beginPath();g.moveTo(0,-25);g.lineTo(.5,-24.2);g.lineTo(0,-23.4);g.lineTo(-.5,-24.2);g.fill();
- // a blood ribbon trailing from the blade tip, and droplets slowly orbiting her
- if(!RM){const[x,y]=P(1);if(!reaping){g.strokeStyle='rgba(224,30,60,.8)';g.lineWidth=.6;g.beginPath();g.moveTo(x-23,y-.6);g.quadraticCurveTo(x-26+s,y+5,x-24+s+Math.sin(t*2)*1.5,y+11);g.stroke()}
-  g.fillStyle=ruby;for(let i=0;i<3;i++){const a=t*1.6+i*2.1;g.globalAlpha=.55+.35*Math.sin(a);g.beginPath();g.arc(Math.cos(a)*10,-5+Math.sin(a)*4,.6,0,7);g.fill()}g.globalAlpha=1}
- g.restore()}
 // Archangel skin, remodelled as a battle seraph: white-and-gold plate (sun-emblem breastplate, layered pauldrons with gold wing flourishes, fanned skirt plates, greaves),
 // long blonde hair, a winged gold circlet, glowing eyes; a turning sun halo; great gold-edged wings; a raised sword of light and an orb of holy light in the other hand. She hovers
 function drawArchangel(s){
@@ -2739,6 +2663,127 @@ function drawRevenant(s,walk){
 }
 // Dread Knight, a skin of the Dread Revenant (dev 0.9.3): the same stance, three-quarter view and colours redrawn with layered black steel, a horned helm, real grips
 // on both swords and a torn cloak. Sword rules as in drawRevenant: one leaves his hand per Soul cleaver in flight. In battle the small blur glows are skipped (glow) for speed
+// BLOOD COUNTESS (remodel, dev 0.9.5; replaced the crimson-haired original): three-quarter view, huge rose hat, two-handed rose scythe (hidden while Crimson reap swings it)
+const drawCountess=(()=>{
+const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d));
+return function(s,walk){
+ const A0=g.globalAlpha,t=RM?0:ct(),ph=walk&&!RM?R.t*9:0,wk=walk&&!RM?1:0,play=walk!==undefined&&R,reaping=play&&R.reaps&&R.reaps.length>0,
+ OL='#1a0710',GD='#e2bd68',RB='#ff3352',SK='#fbe9e1',n=v=>v.toFixed(2),
+ lg=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q},
+ pa=d=>/~/.test(d)?new Path2D(d.replace(/~/g,'')):P(d),
+ F=(f,d)=>{g.fillStyle=f;g.fill(pa(d))},S=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(pa(d))},pl=(d,q,w=.42)=>{const p=pa(d);g.fillStyle=q;g.fill(p);g.strokeStyle=OL;g.lineWidth=w;g.stroke(p)},
+ at=(x,y,a,k,fn)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);fn();g.restore()},
+ rose=(x,y,k,c=['#ff5a6c','#c4142e','#6e0a1c'])=>at(x,y,.3,k,()=>{pl('M0-2.2C1.3-2.7 2.3-1.7 2.1-.7 3 .2 2.2 1.7 1.1 1.7.4 2.6-1 2.5-1.5 1.5-2.7 1.3-2.8-.3-2-.9-2-2.1-.9-2.7 0-2.2z',c[1],.42);F(c[0],'M-1.4-1C-.9-1.9.7-1.9 1.2-.9.9-.2-.9-.2-1.4-1z');S(c[2],.35,'M-1.5-.3C-.8.9.9.8 1.3-.4M-1 1.2C0 1.7 1.1 1.2 1.7.4M-.6-.8C-.2-.3.4-.4.5-.9')}),
+ sw=wk?Math.sin(ph)*.9:0,up=wk?-Math.abs(Math.cos(ph))*.8:(RM?0:Math.sin(t*2)*.22),w1=s*.9+(RM?0:Math.sin(t*1.9)*.5),w2=s*1.2+(RM?0:Math.sin(t*1.9+1.2)*.7),sb=wk?Math.sin(ph*2)*.35:0;
+ g.save();g.translate(0,up+(walk===undefined?0:6));g.lineJoin='round';g.lineCap='round';
+ // THREE-QUARTER VIEW: she is turned to the right, so her near side (shoulder, sleeve, hip, ear) is on the left and the far side is narrow
+ // ---- long pale-gold hair falling behind her back, tips dyed crimson
+ {const q=lg(-2,-20,-8,11,'#f6e3b2','#e0bd84','#c97a6a','#a3122a');
+  pl('~M4-19C6.4-15 6.4-10 7.6-5 '+n(8.6+w1*.5)+'-1 '+n(8+w1*.7)+' 3 '+n(9.6+w1)+' 6.5 '+n(7+w1)+' 5.6 5 2 3.5-3z',lg(3,-18,8,6,'#d9b67c','#b9756a','#8a1024'));
+  pl('~M-1-21C-6.5-17-7-11-9-6 '+n(-12.5+w1*.5)+' 0 '+n(-11+w1)+' 4 '+n(-15.8+w2)+' 9 '+n(-12.6+w2)+' 9.4 '+n(-10.6+w1)+' 8.4 '+n(-9.8+w1)+' 6.8 '+n(-10+w2)+' 9.6 '+n(-10.8+w2)+' 11 '+n(-12+w2)+' 12.4 '+n(-6.5+w1)+' 11.2 '+n(-4.6+w1)+' 6-2.5 1L1-14z',q);
+  S('rgba(150,90,60,.55)',.35,'~M-4.5-14C-5.5-8-9.4-3 '+n(-9.6+w1)+' 3.6M-3.5-10C-4.5-4-6.6 0 '+n(-7.4+w1)+' 7');S('rgba(255,248,220,.75)',.4,'~M-5.4-13C-6.4-8-10-3.4 '+n(-11+w1)+' 1.4')}
+ // ---- red lining of the open coat, trailing behind her; the far side shows as a narrow strip
+ pl('~M2.6-2.5C5 2 6.2 9 '+n(8.6+w1)+' 15.8 '+n(7+w1)+' 15.4 '+n(6+w1*.8)+' 16.6 '+n(4.4+w1*.6)+' 16.4L1.5 3z',lg(2,-2,6,17,'#5a0a18','#8a1024','#b01830'));
+ pl('~M3.2-3.2C6.6-1 8 6 '+n(10.4+w2*.7)+' 13.6 '+n(8.8+w1)+' 12.8 7.4 9.4 6.2 5.6 5.2 2.4 4.4 .4 3-1z',lg(3,0,9,8,'#30253a','#150d17'));S(GD,.32,'~M3.7-.3C5 1 5.8 3 6.5 5.6 7.7 9.2 '+n(8.9+w1)+' 12.2 '+n(10.1+w2*.7)+' 13.3');
+ pl('~M-1-3C-5 2-7 9 '+n(-10.4+w2)+' 16.9 '+n(-8.4+w1)+' 16 '+n(-7+w1)+' 17.1 '+n(-5+w1)+' 16.5Q'+n(-3.4+w1)+' 17.2 '+n(-2.2+w1)+' 16.2L1 3z',lg(0,-2,-5,17,'#5a0a18','#a3122a','#d6283e'));S('rgba(70,6,18,.7)',.32,'~M-2.4 5C-4 9-5 13 '+n(-6.6+w1)+' 16.4M-1.2 6C-2.4 10-3.2 13 '+n(-4.2+w1)+' 16.2');
+ // ---- legs in black heeled boots, toes to the right, in step when she walks (far leg first)
+ for(const i of[1,0]){const q=ph+(i?Math.PI:0),hx=i?2.3:-.7,fx=(i?3.5:-.9)+(wk?Math.sin(q)*2.9-(i?1:-.6):0),ly=wk?Math.max(0,Math.cos(q))*1.5:0,fy=(i?17.1:17.7)-ly,kx=(hx+fx)/2+.7,w=i?2.05:2.45;
+  S(OL,w+.8,'~M'+n(hx)+' 3Q'+n(kx+.3)+' '+n(9-ly*.5)+' '+n(fx)+' '+n(fy-1.6));S(i?'#241a2a':'#3a2f42',w,'~M'+n(hx)+' 3Q'+n(kx+.3)+' '+n(9-ly*.5)+' '+n(fx)+' '+n(fy-1.6));if(!i)S('rgba(150,130,165,.7)',.35,'~M'+n(kx-.4)+' '+n(9.5-ly*.5)+'L'+n(fx-.5)+' '+n(fy-2.5));
+  at(fx,fy,0,i?.94:1.06,()=>{pl('M-1.2-2.2L1-2.2 1.3-1.1 3.4-.1 3.5.4H1.2L.2-.5-.6-.6-.7.4H-1.2z',i?'#1a111d':'#2a2030',.38);F('#c4142e','M-.7.1L-.6-.5.2-.4 1.2.4H.9L.1-.1-.4-.2z');S(GD,.4,'M-1.1-1.9H1')})}
+ // ---- white gown, its front turned to the right, fading to crimson at a ruffled hem
+ {const h=(a,b)=>n(a+w1*.5+sw*b);
+  pl('~M2-1L4.4-2C5.6 1.5 6 5.6 '+h(6.8,-.4)+' 9.8Q'+h(6,-.4)+' 10.6 '+h(5.3,-.4)+' 9.6 '+h(4.6,-.4)+' 10.4 '+h(3.8,-.4)+' 9.2z',lg(0,-1,0,11,'#d9b9bb','#c4445a','#8a1024'));
+  pl('~M-3.2-2.5C-4.6 1-4.8 6 '+h(-5.4,.6)+' 13.4Q'+h(-4.6,.6)+' 14.8 '+h(-3.7,.6)+' 13.6 '+h(-2.8,.7)+' 14.6 '+h(-1.8,.7)+' 13.1 '+h(-.9,.8)+' 14 '+h(0,.8)+' 12.3 '+h(.9,.8)+' 13 '+h(1.7,.8)+' 11C3.4 7.6 4.6 3.6 4.4-2.5z',lg(1,-2,-1,14,'#ffffff','#fbeeea','#f0b4b6','#d2283f'));
+  S('rgba(196,20,46,.55)',.32,'~M2.2 2.6C1.4 5 1.8 7 '+h(.7,.6)+' 9.8M1.8 5.6L.7 4.9M-1.6 6C-1 7.8-2 9.4 '+h(-1.9,.5)+' 11.6M-1.4 8.4L-.3 7.6');S('rgba(170,120,130,.6)',.35,'~M1-1C.6 3-.2 7 '+h(-.8,.7)+' 11.7M3-1C3.1 2 2.8 5 '+h(2.2,.7)+' 8')}
+ // ---- near half of the coat skirt, wrapping her hip and sweeping back
+ pl('~M-1.4-3.4C-2.4 1-4 7 '+n(-6.6+w1)+' 14.8 '+n(-8.6+w1)+' 13.9 '+n(-9.8+w1)+' 15.6 '+n(-11.6+w2)+' 14.4Q'+n(-13+w2)+' 15.6 '+n(-14.8+w2)+' 14.6C-11.6 9-9.4 0-4.6-4z',lg(-11,2,-2,6,'#150d17','#2a2030','#4b3d52'));
+ S(GD,.38,'~M-1.9-1C-2.9 3-4.5 8 '+n(-7+w1)+' 14');S('rgba(120,100,135,.55)',.35,'~M-4.2-.5C-6 4-7.6 9 '+n(-9.7+w1)+' 14.4M-5.8 0C-8 5-9.8 10 '+n(-12.6+w2)+' 14');
+ F('#1a111d','M-2-12.5C-8-10-8.5-3-6-.5L1-1z');// back of the coat, so no hair shows between waist and sleeve
+ // ---- far upper arm, half hidden behind her chest
+ pl('M3.4-12.9C5.6-13 7.9-10.6 9-7L6.2-5C5.2-7 4-9 3-10.5z',lg(4,-12,9,-6,'#372a40','#1a111d'));
+ // ---- blouse and black corset seen from the side-front: straight back on the left, front seam moved right
+ pl('M-3.7-12.8C-3.7-10-2.9-7-2.2-4L3.6-4C4.5-6 5.2-7.8 5-9.6 4.8-11.4 4-12.6 3.2-13.4 1-14-2.4-13.8-3.7-12.8z',lg(-4,-10,5,-9,'#4a0814','#a3122a','#7a0e20'));
+ // high-necked crimson bodice: sewn pleats, a dark button strip and gold buttons, so it never reads as bare skin
+ S('rgba(60,5,16,.75)',.32,'M-2.4-12.5C-2-10.5-1.7-8.8-1.3-7.2M-.8-12.8C-.5-11-.2-9 .1-7.2M4.3-11.5C4.5-10 4.3-8.7 4-7.2');
+ S('#2a0610',1.1,'M2.3-12.5C2.7-10.8 2.8-8.8 2.7-6.5');for(const y of[-10.4,-9,-7.6])F(GD,'M2.35 '+y+'a.34.34 0 10.68 0a.34.34 0 10-.68 0z');
+ pl('M-3-7.9C-1.6-6.8-.2-6.6.9-7.2L2.6-6 3.7-6.7 4.9-7.9C4.7-6 4-4.4 3.9-3L4.5-1.2 2.5.6-2.9-1-2.2-3.2z',lg(-3,-5,4.6,-3,'#140c16','#3d3047','#241a2a'));S(GD,.35,'M-2.8-7.4C-1.4-6.4-.2-6.2.9-6.8L2.6-5.6 3.7-6.3 4.7-7.3M-2.6-1.3L2.5.2 4.2-1.3');
+ S('#c4142e',.5,'M2.6-5.9C2.9-4 2.8-2 2.5-.3');S(GD,.3,'M1.5-5L3.4-4.2M3.5-5L1.6-4.1M1.5-3.2L3.3-2.4M3.4-3.2L1.5-2.3');S('rgba(130,108,145,.6)',.3,'M-.4-6.3C-.2-4.5-.3-2.6-.6-.8');
+ // peplum ruffle: wide round the near hip, a sliver on the far one
+ pl('~M3.4-2.4C4.8-2.2 5.9-.8 '+n(6.5+w1*.3)+' 1.6Q'+n(5.8+w1*.3)+' .8 '+n(5.2+w1*.2)+' 1.9 4.6 .8 3.6 .6z',lg(3,-2,6,2,'#30253a','#150d17'));
+ pl('~M.6-2.4C-2-3.6-6.2-3.4-7.8-.8 '+n(-8.6+w1*.4)+' .6 '+n(-8.8+w1*.4)+' 1.8 '+n(-9+w1*.4)+' 2.8Q'+n(-7.6+w1*.4)+' 1.7 '+n(-6.8+w1*.3)+' 3.4 '+n(-5.6+w1*.3)+' 1.9 '+n(-4.5+w1*.3)+' 3.2 '+n(-3.3+w1*.3)+' 1.6 '+n(-2.2+w1*.2)+' 2.6-1 .6 .6-.4z',lg(-8,-2,1,2,'#1a111d','#4b3d52','#2a2030'));
+ // ---- near upper arm, in front of her side, under a pointed capelet
+ pl('M-2.4-13C-6-13.6-8.4-10.6-9.6-5.2L-6-3.8C-5.2-6.4-3.4-8.4-2-10.4z',lg(-9,-12,-3,-6,'#5a4b63','#2a2030'));
+ pl('M-.8-14.6C-4-14.6-7.4-13.4-8.2-9.4L-6-10.2-4.2-8.8-2-10.7.4-9 2.5-11 3.9-9.8 4.9-11 6-10.7C5.7-12.9 4.8-14 3.2-14.6z',lg(-8,-13,6,-11,'#6a5975','#372a40','#1a111d'));S(GD,.32,'M-7.9-9.9L-6-10.7-4.2-9.3-2-11.2.4-9.5 2.5-11.5 3.9-10.3 4.9-11.5 5.8-11.2');
+ pl('M-1.2-16L3.2-15.8 3.8-13.4 2.3-12.2-1.8-13.4z',lg(-2,-14,4,-14,'#140c16','#372a40'));S('#c4142e',.45,'M-1.3-14.8L2.3-13.7 3.5-14.7');glow(4,()=>pl('M2.3-13.5L3-12.3 2.3-10.9 1.5-12.3z',RB,.35));F('#ffc2ca','M2.3-13.1L2.5-12.4 2.1-12.1z');
+ // ---- scythe held in both hands, slanting across her body as before; P(u) runs along the shaft from butt (0) to head (1)
+ const PU=u=>[-9.2+23.5*u,17.4-47.9*u+sb],SA=.4562;
+ if(!reaping){const[bx0,by0]=PU(0),[tx,ty]=PU(1);g.save();g.translate(bx0,by0);g.rotate(SA);// shaft frame: up the shaft is -y
+  S(OL,1.9,'M0 0V-53');S('#4a1f2c',1.15,'M0 0V-53');S('#8a4a55',.35,'M-.3-1V-52');
+  S('#c4142e',.45,'M-.7-3C1-4 .9-5.4-.5-6.4M-.6-9C1-10 .8-11.4-.5-12.4M-.6-35C1-36 .9-37.5-.5-38.4M-.6-46C1-47 .9-48.4-.5-49.4');
+  for(const[x,y,a]of[[.5,-8,-.3],[-.5,-13.5,3.3],[.5,-34,-.2],[-.5,-40,3.3]])at(x,y,a,1,()=>F(OL,'M0-.5L1.5 0 0 .5z'));
+  pl('M-.8-1.7L.8-1.7 1 0 0 3-1 0z',lg(-1,-1,1,3,'#fff0c0',GD,'#8a6428'),.38);S(GD,.5,'M-.9-15.5H.9M-.9-32H.9');g.restore();
+  g.save();g.translate(tx,ty);g.scale(-1,1);g.translate(12.3,28.6);
+  // back spike, then the blade: dark crystal spine, bright cutting edge
+  pl('M-12-30.5L-17.8-27.2-19.3-24.6-15-26.2-11.9-27.4z',lg(-19,-27,-12,-29,'#ff6a7c','#8a1024'),.42);
+  if(play)S('rgba(255,51,82,.32)',2.6,'M-13-28.5C-11.5-37 3-41.5 16.8-29.5 9-33.6 1-34.4-3.4-31.2');
+  glow(7,()=>F('#c4142e','M-13-28.5C-11.5-37 3-41.5 16.8-29.5 9-33.6 1-34.4-3.4-31.2L-4.2-28.6-6.7-30.4C-8.9-30-10.3-28.6-11-26.8z'));
+  pl('M-13-28.5C-11.5-37 3-41.5 16.8-29.5 9-33.6 1-34.4-3.4-31.2L-4.2-28.6-6.7-30.4C-8.9-30-10.3-28.6-11-26.8z',lg(-10,-38,6,-29,'#6e0a1c','#b3122c','#ff4a60'),.45);
+  F('#3a0812','M-12.5-29C-10.8-36.3 2.5-40.3 14.2-31.2 5-36.5-5-35.5-12.5-29z');S('#ffd0d6',.42,'M15.2-30.4C8.5-34 1.2-34.8-3.7-31.5');S('rgba(255,120,140,.8)',.3,'M-9.5-32.6C-5-36.3 1-37.3 6.5-35.3');
+  S('#5a3a2a',.55,'M-12.3-27C-9.5-31-7-30.5-4.5-33.5M-11.5-29.5C-9-33-7-32.5-6-35');rose(-12.3,-28.6,1);rose(-12,-24.6,.62,['#fff4ee','#f3cfd0','#c98a92']);
+  if(!RM){g.fillStyle='#e01e3c';for(const[bx,by,o]of[[9,-33,0],[-3.9,-28.8,.5]]){const p=(t*.6+o)%1;g.globalAlpha=A0*(p<.5?1:1-(p-.5)*2);g.beginPath();g.arc(bx,by+.5+(p<.5?0:(p-.5)*18),.2+Math.min(p,.5)*.6,0,7);g.fill()}g.globalAlpha=A0}
+  g.restore()}
+ // ---- both arms bend in to the shaft: bell sleeves with a white frill, gloved fingers closed round it
+ {const h1=PU(.365),h2=PU(.5),fist=(x,y,m)=>{g.save();g.translate(x,y);g.rotate(SA);g.scale(m,1);
+   pl('M.2-1.7C1.3-1.9 2.2-1.3 2.5-.4L2.3 1.5C1.5 2 .6 1.8.3 1.1z',lg(0,-2,2,1,'#6a5975','#2a2030'),.32);
+   for(let i=0;i<4;i++){const y=-1.65+i*.84;pl('M-1.2 '+n(y)+'C-1.6 '+n(y+.1)+'-1.6 '+n(y+.75)+'-1.1 '+n(y+.8)+'L.7 '+n(y+.82)+'C1.2 '+n(y+.72)+' 1.2 '+n(y+.1)+' .7 '+n(y)+'z',i%2?'#2f2438':'#3d3047',.3)}
+   pl('M1.5-1.9C.9-2.6-.2-2.6-.9-2.1-.9-1.6-.5-1.5 0-1.6L1.2-1.2z','#4b3d52',.3);S('#c4142e',.35,'M2.2-.8L2.2 1.2');g.restore()};
+  // far arm (upper hand), foreshortened: only the sleeve's front half shows past the shaft
+  pl('~M9.2-7.4C7.4-8.8 5.8-8.9 4.4-8.5L4.2-4.7C5-3.2 '+n(5.9+w1*.2)+'-1.7 '+n(7.1+w1*.3)+'-.8 8.6-2 10-4.6 9.2-7.4z',lg(5,-8,9.5,-1,'#4b3d52','#2a2030','#120a14'));S('#f7ece8',.65,'~M4.1-8.2L3.9-4.7C4.8-3.1 '+n(5.7+w1*.2)+'-1.6 '+n(6.8+w1*.3)+'-.7');S('#c4142e',.32,'~M5-8.3L4.9-4.9C5.6-3.6 '+n(6.4+w1*.2)+'-2.3 '+n(7.5+w1*.3)+'-1.4');
+  fist(h2[0],h2[1],.94);
+  // near arm (lower hand), the bigger sleeve
+  pl('~M-6.6-7.2C-5-5.4-4-4-2.5-2.8L-3.2 2C-4.5 3.7 '+n(-6.2+w1*.3)+' 5.2 '+n(-8+w1*.3)+' 6.1-9.4 2.6-11.4-.6-10-5z',lg(-10,-6,-4,5,'#6a5975','#372a40','#150d17'));S('#f7ece8',.75,'~M-2.3-2.6L-2.9 2.1C-4.2 3.9 '+n(-6+w1*.3)+' 5.4 '+n(-7.8+w1*.3)+' 6.3');S('#c4142e',.38,'~M-3.3-3.1L-4 1.6C-5.1 3.1 '+n(-6.7+w1*.3)+' 4.5 '+n(-8.1+w1*.3)+' 5.2');S(GD,.32,'M-10-4.4L-6.5-6.5');S('rgba(140,118,155,.6)',.35,'~M-8.2-4.6C-8.4-1.6-8.6 .8 '+n(-8+w1*.3)+' 3.4');
+  fist(h1[0],h1[1],-1.04)}
+ // ---- roses at the front of her hip
+ rose(4.5,.6,.86);rose(6.2,1.8,.7,['#fff4ee','#f3cfd0','#c98a92']);rose(4.4,2.9,.72);S('#c4142e',.35,'~M5 3C'+n(5.6+w1*.4)+' 5 '+n(5.2+w1*.5)+' 6 '+n(5.7+w1*.6)+' 7.5');F(RB,'~M'+n(5.7+w1*.6)+' 7.3l.6 1-.6 1.2-.6-1.2z');
+ g.save();g.translate(0,-.7);
+ // ---- hat, back part: the red lining under the brim, behind her head
+ pl('M-12.6-18.4C-10.4-14.8-4.6-15.4-.4-17.8L5-19C9-18 13.6-20.5 15.2-26.2L1-24z',lg(-12,-17,14,-23,'#c4203a','#7a0e20','#e0304a'));for(const[x,y,z]of[[-8.8,-17.9,.8],[-6,-17.3,.45],[11.6,-21.4,.75],[9,-20.2,.45]])at(x,y,0,z,()=>F('#ffe2d8','M0-1L.25-.25 1 0 .25.25 0 1-.25.25-1 0-.25-.25z'));
+ // ---- head turned to the right: far lock, face with the far cheek in outline, near ear with a rose earring
+ {const q=lg(-4,-22,4,-12,'#fff2c8','#f0d59a','#d9ae74');
+  pl('~M4-21.5C5.9-18.5 5.4-15.5 5.6-13 '+n(5.8+w1*.3)+'-11.4 '+n(6.4+w1*.4)+'-10 '+n(6.8+w1*.4)+'-9.2 '+n(4.9+w1*.3)+'-9.8 4-12 3.6-15z','#d2a86c',.36);
+  const V={f:'M-2.5-21.5L-2.2-17.8C-2.1-16.2-1.3-14.9-.2-14.1 .5-13.55 1.1-13.15 1.65-13.1 2.25-13.1 2.9-13.6 3.5-14.4 4.1-15.2 4.4-16.2 4.4-17.2 4.4-18 4.5-19 4.65-19.8L4.8-21.5z',e:[[.2,1,1],[3.05,-.82,.98]],y:-16.95,n:2.05,m:1.72};// face outline, eyes [x, width, height], and where the eye line, nose and mouth sit
+  pl(V.f,lg(-2,-17,4,-15,'#f3d9d2',SK,'#fff7f2'),.34);
+  g.save();g.clip(P(V.f));F('rgba(120,35,70,.2)','M-3-22H6V-19.3C4-19.2 2-18.8-3-18.3z');F('rgba(150,60,90,.16)','M-3-19H-.6C-.9-17-.7-15.6.9-13.9L.6-12.5H-3z');g.restore();// shade from the brim and the side hair
+  for(const[x,kx,ky]of V.e){g.save();g.translate(x,V.y);g.scale(kx,ky);const w=P('M-.95-.15C-.6-.62.3-.62.98.02 .95.5.6.85 0 .85-.6.85-.95.5-.95-.15z');
+   F('rgba(140,25,60,.34)','M-.98-.95C-.4-1.25.6-1.05 1.2.1L.9.2C.3-.3-.5-.3-.95.1z');
+   g.fillStyle='#fff4f3';g.fill(w);g.save();g.clip(w);F(lg(0,-.85,0,.85,'#5a0312','#c8102e','#ff5a68'),'M-.56 0a.56.86 0 101.12 0a.56.86 0 10-1.12 0z');F('#24020a','M-.2-.02a.2.34 0 10.4 0a.2.34 0 10-.4 0z');F('rgba(90,20,45,.35)','M-1-1H1.1V.3C.3-.32-.5-.34-1 .1z');g.restore();
+   F('#fff','M-.36-.18a.14.17 0 10.28 0a.14.17 0 10-.28 0z');F('#2a0a14','M-1.45-.78C-1.25-.66-1.1-.42-1-.02-.65-.46.25-.44 1.04.2L1.16-.02C.4-.84-.6-.92-1.1-.55z');
+   S('rgba(150,60,80,.5)',.1,'M-.5.86Q0 .98.5.82');
+   F('#8a5f2c','M-1.45-1.38C-.7-1.65.3-1.4 1.12-.8L1.06-.58C.2-1.05-.7-1.28-1.45-1.38z');g.restore()}
+  at(V.n,-15.4,0,1,()=>S('rgba(185,105,100,.8)',.14,'M0-.15Q.16.1-.08.16'));at(V.m,-14.35,0,1,()=>{F('#9c1a30','M-.52 0C-.27-.15-.12-.17.04-.1.2-.17.36-.12.53.01.23.05-.22.07-.52 0z');S('rgba(180,95,100,.35)',.12,'M-.12.36H.2')});
+  // hair over her near temple, tucked behind the ear and falling on her shoulder; thin brown outlines keep the face clear
+  pl('~M-2-22C-5-19.4-5.3-16-5.6-13 '+n(-6+w1*.3)+'-10.6 '+n(-7+w1*.4)+'-8.8 '+n(-7.8+w1*.4)+'-7.8 '+n(-5.2+w1*.3)+'-8.2-3.4-10.6-2.8-13.4-2.4-15.4-2-17-1.6-19z',q,.36);S('rgba(180,125,70,.7)',.28,'~M-3.4-16C-3.6-13.6-4 -12 '+n(-5+w1*.3)+'-10.2');
+  pl('M-2.1-18.6C-3-19.3-4.2-19.7-5.4-19.6-4.4-18.7-3.6-17.2-2.2-16.5-1.7-17-1.7-18.1-2.1-18.6z',SK,.32);S('rgba(200,110,110,.7)',.2,'M-2.4-18.1C-3-18.6-3.7-18.9-4.4-19');
+  // side lock curving along the cheek, then the fringe in soft swept strands
+  {const p=pa('~M-2.2-21.6C-2.1-18.8-2.4-16.4-2.2-14.2 '+n(-2.3+w1*.1)+'-13 '+n(-2.5+w1*.2)+'-12 '+n(-3+w1*.2)+'-10.8 '+n(-1.4+w1*.1)+'-12-.7-13.6-.7-15.2-.7-16.6-1-17.8-.8-19L-.2-21.6z'),
+    k=P('M-2.7-22L4.9-22.6C5.4-20.9 5.3-19 4.7-17 4.7-18.2 4.4-19.1 3.8-19.7 3.6-19 3-18.4 2.2-18 2.4-18.8 2.1-19.7 1.4-20.3 1-19.3.1-18.4-1.1-17.7-.8-18.5-.7-19.2-.9-19.8-1.4-19.2-1.8-18.6-2-17.8L-2.7-19.5z');
+   for(const e of[p,k]){g.fillStyle=q;g.fill(e);g.strokeStyle='#2e140c';g.lineWidth=.26;g.stroke(e)}}
+  S('rgba(180,125,70,.55)',.16,'M2.6-20.8C3.6-20.2 4.4-19.4 4.7-18.4M-1.5-19C-1.4-17-1.7-14.6-2-12.8')}
+ rose(-3,-15.7,.44);S(GD,.28,'M-3-14.7V-13.4');F(RB,'M-3-13.6l.42.75-.42.95-.42-.95z');
+ // ---- hat, front part: crown leaning back, brim over her brow, roses on the near side, bow and ruby at the front
+ pl('M-5-22.8C-6.6-26.8-5.6-30.3-1.8-31.3 2.2-32.2 6-30 7.2-25.2z',lg(-5,-31,7,-24,'#4b3d52','#5a4b63','#1a111d'));S('rgba(190,170,205,.6)',.4,'M-1.4-30.5C1.6-31 4-29.8 5.2-27.6');S('rgba(20,10,22,.5)',.5,'M-2.6-29.8C-3.6-28-3.6-26-2.8-24.4');
+ pl('M-12.8-18.2C-11.6-22-8.3-24-5-24-1.2-23.8 3.4-24.3 7.2-26 10-27.2 12.8-27.5 15.5-26.4 12.4-24.4 8.4-22.2 4-20.9-1.6-19.4-7.8-20-12.8-18.2z',lg(-12,-22,14,-24,'#2f2438','#5a4b63','#1a111d'));S(GD,.42,'M-12.4-18.6C-7.8-20.4-1.8-19.8 3.9-21.3 8.2-22.6 11.8-24.6 14.9-26.4');
+ F('rgba(196,20,46,.75)','M-10-20.6C-8.6-22-7.1-22.6-5.6-22.7-6.6-21.9-8.1-21-10-20.6zM8-23.9C9.8-25 11.2-25.7 12.8-25.9 11.6-24.9 10-24.1 8-23.9z');
+ pl('M-5.4-24.9C-1.2-24.3 3.4-25 7-27L7.3-25.2C3.4-23.2-1.2-22.5-5.2-23z','#a3122a',.36);
+ at(3.9,-24.5,-.2,.9,()=>{g.translate(3,23.8);pl('M-3.4-24.2C-5.4-27.2-7.4-26.8-7.8-25.2-8-23.6-6.4-22.6-3.4-23.4zM-2.6-24.2C-1.8-26.8-.8-27.4.1-26.6.7-25.4-.2-23.6-2.6-23.4z',lg(-8,-27,1,-23,'#6a5975','#221828'),.38);pl('M-3.5-23.4L-5.6-20.4-4.2-20.7-3.7-19.6-2.6-23.3z','#2a2030',.36);
+  glow(4,()=>pl('M-3-25.4L-1.9-23.8-3-22.2-4.1-23.8z',RB,.36));S(GD,.35,'M-3-25.7L-1.6-23.8-3-21.9-4.4-23.8z')});
+ rose(-4.2,-24,.82);rose(-6.3,-22.9,.55,['#fff4ee','#f3cfd0','#c98a92']);rose(-2.1,-24.5,.5,['#fff4ee','#f3cfd0','#c98a92']);
+ g.restore();
+ // ---- rose petals drifting round her
+ if(!RM)for(let i=0;i<4;i++){const a=t*.9+i*1.57,x=Math.cos(a)*(13+i),y=2+Math.sin(a*1.3+i)*7;g.globalAlpha=A0*(.5+.35*Math.sin(a+i));at(x,y,a*1.7,.8,()=>F(i%2?'#ff5a6c':'#c4142e','M0-1C.9-.8 1 .5 0 1-1 .5-.9-.8 0-1z'))}g.globalAlpha=A0;
+ g.restore();
+ function glow(b,fn){if(!play){g.shadowColor=RB;g.shadowBlur=b}fn();g.shadowBlur=0}// blur is slow on phones: menus only
+}})();
 const drawKnight=(()=>{
 const S0=()=>S,RVP={},P=d=>RVP[d]||(RVP[d]=new Path2D(d));
 return function(s,walk){
