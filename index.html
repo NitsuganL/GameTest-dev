@@ -375,7 +375,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=57;const GAME_LABEL='0.9.7';
+const GAME_VER=58;const GAME_LABEL='0.9.8';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2040,7 +2040,7 @@ function drawSkin(s,key,walk,look){
  if(key==='pyro')return drawPyro(s,walk);
  if(key==='fallen')return drawFallen(s);
  if(key==='archangel')return drawArchangel(s);
- if(key==='wraith')return drawWraith(s);
+ if(key==='wraith')return drawWraith(s,walk);
  if(key==='astral')return drawAstral(s);
  if(key==='revenant')return look==='knight'?drawKnight(s,walk):drawRevenant(s,walk);
  if(key==='wanderer')return drawWanderer(s,walk);
@@ -2160,45 +2160,103 @@ function drawPyro(s,walk){
  if(!RM){g.fillStyle='#ffb347';for(let k=0;k<4;k++){const p=(t*1.1+k/4)%1,bx=k<2?-13.3:13.3,by=-8;g.globalAlpha=1-p;g.beginPath();g.arc(bx+Math.sin(t*5+k*2)*1.6+(k>3?(k-4.5)*4:0),by-p*10,.8*(1-p*.6),0,7);g.fill()}g.globalAlpha=1}
  g.restore();
 }
-// Frost Wraith skin: a hunched ghoul of living ice, not a robed mage. Skull-like head with swept-back ice horns, a hanging jaw of icy fangs and
-// cyan eye sockets; a see-through ice ribcage with a pulsing frost heart; long bony arms ending in curved ice talons that flex; no legs, the body
-// trails off into a swaying tail of frost mist that sheds ice shards; torn strips of a frozen shroud hang behind the shoulders
-function drawWraith(s){
- const t=RM?0:ct(),fl=Math.sin(t*2.5),poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()};
- g.fillStyle='#d8f3ff';for(let k=0;k<5;k++){const p=(t*.7+k/5)%1,x=(k-2)*3+s*1.2+Math.sin(k*2.3+t)*2,y=10+p*12;g.globalAlpha=(1-p)*.8;g.beginPath();g.moveTo(x,y-2);g.lineTo(x+.9,y);g.lineTo(x,y+2);g.lineTo(x-.9,y);g.fill()}g.globalAlpha=1;// shed ice shards
- g.fillStyle='rgba(160,210,240,.42)';g.beginPath();g.moveTo(-7,-9);g.lineTo(7,-9);// torn frozen shroud behind the shoulders
- for(const[x,y]of[[10,4],[8,1],[7,9],[4,3],[2,7],[-1,2],[-3,8],[-5,2],[-8,10],[-9,3],[-11,6]])g.lineTo(x+s*y/12+Math.sin(t*3+x)*.6,y);g.closePath();g.fill();
- const mg=g.createLinearGradient(0,0,0,18);mg.addColorStop(0,'rgba(190,232,255,.9)');mg.addColorStop(1,'rgba(150,205,240,0)');g.fillStyle=mg;// frost-mist tail instead of legs
- g.beginPath();g.moveTo(-4,0);g.quadraticCurveTo(-5+s*.5,9,s*1.4+fl,18);g.quadraticCurveTo(5+s*.5,9,4,0);g.fill();
- g.strokeStyle='rgba(200,238,255,.45)';g.lineWidth=1;g.beginPath();g.moveTo(-3,3);g.quadraticCurveTo(-7+s,10,-5+s*1.3,16);g.moveTo(3,3);g.quadraticCurveTo(7+s,9,5+s*1.3,15);g.stroke();
- const cg=g.createLinearGradient(0,-9,0,3);cg.addColorStop(0,'#d4f0ff');cg.addColorStop(1,'#86bfe4');poly(cg,-6,-9,6,-9,4.5,-1,2.6,2,-2.6,2,-4.5,-1);// ice ribcage
- const hb=.8+Math.sin(t*5)*.25;g.fillStyle='#8ff6ff';g.shadowColor='#5fe0ff';g.shadowBlur=10*hb;g.beginPath();g.arc(0,-4.5,1.6*hb,0,7);g.fill();g.shadowBlur=0;// frost heart
- g.strokeStyle='#4f86b5';g.lineWidth=.7;g.beginPath();g.moveTo(0,-9);g.lineTo(0,2);// spine and ribs
- for(const y of[-7,-4.6,-2.2])for(const d of[-1,1]){g.moveTo(d*.6,y);g.quadraticCurveTo(d*4.6,y-.4,d*4.2,y+1.6)}g.stroke();
- // arms: bony shoulder, elbow, wrist; then three curved ice talons per hand that slowly flex open and closed
- const claw=(wx,wy,dir,open)=>{g.fillStyle='#effcff';g.shadowColor='#8fd8ff';g.shadowBlur=6;
-  for(let i=-1;i<=1;i++){const a=dir+i*.38*open,L=8.5-Math.abs(i)*1.5,nx=-Math.sin(a),ny=Math.cos(a),tx=wx+Math.cos(a)*L,ty=wy+Math.sin(a)*L,cx=wx+Math.cos(a)*L*.55+nx*1.6,cy=wy+Math.sin(a)*L*.55+ny*1.6;
-   g.beginPath();g.moveTo(wx+nx*1,wy+ny*1);g.quadraticCurveTo(cx,cy,tx,ty);g.quadraticCurveTo(cx-nx*.9,cy-ny*.9,wx-nx*1,wy-ny*1);g.closePath();g.fill()}g.shadowBlur=0};
- const arm=(sx,sy,ex,ey,wx,wy,dir)=>{g.lineCap='round';g.strokeStyle='#9fcdea';g.lineWidth=2.4;g.beginPath();g.moveTo(sx,sy);g.lineTo(ex,ey);g.stroke();
-  g.strokeStyle='#c6e9fb';g.lineWidth=1.8;g.beginPath();g.moveTo(ex,ey);g.lineTo(wx,wy);g.stroke();g.fillStyle='#c6e9fb';g.beginPath();g.arc(wx,wy,1.5,0,7);g.fill();claw(wx,wy,dir,.8+fl*.35)};
- arm(-6,-8,-11,-2,-12.5,5+fl*.8,1.85);arm(6,-8,11,-3,13.5,3-fl*.8,1.25);g.lineCap='butt';
- if(!RM){g.strokeStyle='#eafaff';g.lineWidth=.4;for(let k=0;k<4;k++){const p=(t*.55+k/4)%1,x=(k%2?14:-13)+Math.sin(t*2+k*1.7)*1.4,y=(k%2?10:12)+p*8,r=.9*(1-p*.5);// remodel: snowflakes drifting down from the claws
-  g.globalAlpha=1-p;g.beginPath();for(let a=0;a<3;a++){const c=Math.cos(a*1.047+t),sn=Math.sin(a*1.047+t);g.moveTo(x-c*r,y-sn*r);g.lineTo(x+c*r,y+sn*r)}g.stroke()}g.globalAlpha=1}
- g.fillStyle='#e8f8ff';for(const d of[-1,1]){g.beginPath();g.moveTo(d*4,-9);g.lineTo(d*10,-14);g.lineTo(d*8,-8);g.fill();g.beginPath();g.moveTo(d*6.5,-8.5);g.lineTo(d*11,-10);g.lineTo(d*8,-6.5);g.fill()}// shoulder ice
- g.strokeStyle='#bfe3f7';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-9);g.lineTo(0,-11);g.stroke();// neck
- // head: horns behind, skull, sockets with cyan eyes, open jaw of fangs (the jaw drops a little and closes again)
- g.fillStyle='#dff4ff';for(const d of[-1,1]){g.beginPath();g.moveTo(d*2.2,-19);g.quadraticCurveTo(d*6,-21,d*9.5,-27);g.quadraticCurveTo(d*6.5,-21.5,d*4.4,-16.5);g.fill()}
- for(const x of[-1.6,0,1.6]){g.beginPath();g.moveTo(x-.8,-19.5);g.lineTo(x,-23.5+Math.abs(x)*.9);g.lineTo(x+.8,-19.5);g.fill()}// ice crest
- const jaw=1.2+Math.max(0,Math.sin(t*1.6))*1.4;
- poly('#0a1a2c',-3,-12.5,3,-12.5,2.4,-10.4+jaw,-2.4,-10.4+jaw);// mouth
- poly('#cfeaf8',-3.2,-11.6+jaw,3.2,-11.6+jaw,2.2,-9+jaw,-2.2,-9+jaw);// lower jaw
- g.fillStyle='#e6f6ff';g.beginPath();g.ellipse(0,-15.6,4.6,4.9,0,0,7);g.fill();g.fillRect(-3,-13,6,1.4);// skull
- g.fillStyle='#f6fdff';for(const x of[-2.2,-.7,.7,2.2]){g.beginPath();g.moveTo(x-.5,-11.7);g.lineTo(x,-10.3-(Math.abs(x)>2?.9:0));g.lineTo(x+.5,-11.7);g.fill()}// fangs
- for(const x of[-1.4,1.4]){g.beginPath();g.moveTo(x-.45,-11.7+jaw);g.lineTo(x,-12.9+jaw);g.lineTo(x+.45,-11.7+jaw);g.fill()}
- g.fillStyle='#0a1a2c';g.beginPath();g.ellipse(-1.9,-15.6,1.6,1.15,.35,0,7);g.ellipse(1.9,-15.6,1.6,1.15,-.35,0,7);g.fill();g.fillRect(-.35,-14.2,.7,1.1);// sockets, nose slit
- g.fillStyle='#8ff6ff';g.shadowColor='#5fe0ff';g.shadowBlur=9;g.beginPath();g.arc(-1.8,-15.5,.75,0,7);g.arc(1.8,-15.5,.75,0,7);g.fill();g.shadowBlur=0;
- g.strokeStyle='rgba(120,170,210,.7)';g.lineWidth=.5;g.beginPath();g.moveTo(-3.6,-17.5);g.lineTo(-2.6,-18.6);g.lineTo(-1.8,-17.9);g.moveTo(2.8,-18.8);g.lineTo(3.4,-17.2);g.stroke();// cracks in the skull
-}
+// FROST WRAITH (remodel, dev 0.9.8; replaced the front-facing original): a hunched ghoul of living ice in three-quarter view. Barbed ice horns, a hanging jaw
+// of icy fangs, a frost heart beating in an open rib cage, a torn frozen shroud, one long claw reaching low and the other raised under a turning snowflake;
+// no legs, the body trails off into frost mist
+const drawWraith=(()=>{
+const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d));
+return function(s,walk){
+ const t=RM?0:ct(),play=walk!==undefined&&R&&R.w,OL='#0a1830',CY='#7ff4ff',n=v=>v.toFixed(2),A0=g.globalAlpha,sn=(k,o=0)=>RM?0:Math.sin(t*k+o),
+ lg=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q},
+ pa=d=>/~/.test(d)?new Path2D(d.replace(/~/g,'')):P(d),
+ F=(f,d)=>{g.fillStyle=f;g.fill(pa(d))},S=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(pa(d))},pl=(d,q,w=.45)=>{const p=pa(d);g.fillStyle=q;g.fill(p);g.strokeStyle=OL;g.lineWidth=w;g.stroke(p)},
+ at=(x,y,a,k,fn)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);fn();g.restore()},
+ halo=(x,y,r,c,a=1)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()},
+ // cut ice crystal growing up from (x,y), turned by a: lit facet left, shaded facet right
+ shard=(x,y,a,L,w,far)=>at(x,y,a,1,()=>{g.beginPath();g.moveTo(-w,.3);g.lineTo(-w*.85,-L*.5);g.lineTo(-w*.1,-L);g.lineTo(w*.8,-L*.42);g.lineTo(w,.3);g.closePath();g.fillStyle=far?lg(0,-L,0,0,'#a9d8f2','#4d86ba'):lg(0,-L,0,0,'#ffffff','#a5dcf7');g.fill();
+  g.beginPath();g.moveTo(-w*.1,-L);g.lineTo(w*.8,-L*.42);g.lineTo(w,.3);g.lineTo(w*.15,.3);g.lineTo(w*.05,-L*.4);g.closePath();g.fillStyle=far?'#3a6c9f':'#6db0de';g.fill();
+  g.beginPath();g.moveTo(-w,.3);g.lineTo(-w*.85,-L*.5);g.lineTo(-w*.1,-L);g.lineTo(w*.8,-L*.42);g.lineTo(w,.3);g.strokeStyle=OL;g.lineWidth=.38;g.stroke()}),
+ // long bone of ice from joint to joint
+ bone=(x0,y0,x1,y1,w,far)=>{const L=Math.hypot(x1-x0,y1-y0);at(x0,y0,Math.atan2(y1-y0,x1-x0),1,()=>{g.beginPath();g.moveTo(0,-w);g.bezierCurveTo(L*.2,-w*.95,L*.25,-w*.5,L*.55,-w*.5);g.bezierCurveTo(L*.8,-w*.5,L*.85,-w*.85,L,-w*.8);g.quadraticCurveTo(L+w*.9,0,L,w*.8);g.bezierCurveTo(L*.85,w*.8,L*.8,w*.45,L*.55,w*.5);g.bezierCurveTo(L*.25,w*.5,L*.2,w*.95,0,w);g.quadraticCurveTo(-w*.9,0,0,-w);
+  g.fillStyle=far?lg(0,-w,0,w,'#8fc4e6','#3f78ac'):lg(0,-w,0,w,'#f4fdff','#7dbce6');g.fill();g.strokeStyle=OL;g.lineWidth=.42;g.stroke();g.strokeStyle=far?'rgba(20,60,105,.5)':'rgba(60,120,175,.6)';g.lineWidth=.25;g.beginPath();g.moveTo(L*.2,w*.1);g.lineTo(L*.45,-w*.05);g.lineTo(L*.7,w*.08);g.stroke()})},
+ // skeletal hand pointing along +x: long palm bones, four jointed fingers and a thumb, each ending in a long hooked ice talon. c = which way the fingers curl
+ hand=(x,y,a,k,open,c,far)=>at(x,y,a,k,()=>{const hi=far?'#a4d3ee':'#e6f8ff',lo=far?'#4d86ba':'#86c3ea',
+  seg=(x0,y0,x1,y1,w)=>{const L=Math.hypot(x1-x0,y1-y0);at(x0,y0,Math.atan2(y1-y0,x1-x0),1,()=>{g.beginPath();g.moveTo(-w*.5,-w*.6);g.quadraticCurveTo(L*.12,-w*1.05,L*.3,-w*.62);g.lineTo(L*.75,-w*.55);g.quadraticCurveTo(L+w*.4,-w*.9,L+w*.5,0);g.quadraticCurveTo(L+w*.4,w*.9,L*.75,w*.55);g.lineTo(L*.3,w*.62);g.quadraticCurveTo(L*.12,w*1.05,-w*.5,w*.6);g.closePath();g.fillStyle=lg(0,-w,0,w,hi,lo);g.fill();g.strokeStyle=OL;g.lineWidth=.3;g.stroke()})},
+  fin=(bx,by,q,l1,l2,l3,cu)=>{const ex=bx+Math.cos(q)*l1,ey=by+Math.sin(q)*l1,q2=q+cu,fx=ex+Math.cos(q2)*l2,fy=ey+Math.sin(q2)*l2,q3=q2+cu*.7,nx=-Math.sin(q3),ny=Math.cos(q3),b=.17*l3*Math.sign(cu),tx=fx+Math.cos(q3)*l3+nx*b,ty=fy+Math.sin(q3)*l3+ny*b,mx=fx+Math.cos(q3)*l3*.55-nx*b*.35,my=fy+Math.sin(q3)*l3*.55-ny*b*.35;
+   g.beginPath();g.moveTo(fx+nx*.55,fy+ny*.55);g.quadraticCurveTo(mx+nx*.42,my+ny*.42,tx,ty);g.quadraticCurveTo(mx-nx*.42,my-ny*.42,fx-nx*.55,fy-ny*.55);g.closePath();g.fillStyle=far?'#d2f0ff':'#ffffff';g.fill();g.strokeStyle=OL;g.lineWidth=.3;g.stroke();seg(ex,ey,fx,fy,.46);seg(bx,by,ex,ey,.52)};
+  fin(.7,1.1*c,1.0*c,1.6,1.3,2.7,-.32*c);
+  for(const[i,q,l]of[[0,-.5,.86],[3,.42,.84],[1,-.19,1.04],[2,.12,1]])fin(2.2,-1.05+i*.7,q*open,2.1*l,1.8*l,4.2*l,.3*c);
+  pl('M-.8-.8C.2-1.2 1.6-1.7 2.5-1.5 2.9-.6 2.9.6 2.5 1.4 1.6 1.6.2 1.2-.8.8-1.1.3-1.1-.3-.8-.8z',lg(0,-1.6,0,1.6,hi,lo),.36);S('rgba(40,95,150,.7)',.24,'M-.2-.4L2.2-.75M-.2 0L2.3 0M-.2.4L2.2.75')}),
+ // torn hem: x,y pairs alternating notch and tip, thin hanging points instead of a zigzag
+ rag=p=>{let d='';for(let i=2;i<p.length;i+=2){const x0=p[i-2],y0=p[i-1],x1=p[i],y1=p[i+1],dn=y1>y0,kx=dn?x0+(x1-x0)*.7:x1+(x0-x1)*.7,ky=dn?y0+(y1-y0)*.3:y1+(y0-y1)*.3;d+='Q'+n(kx)+' '+n(ky)+' '+n(x1)+' '+n(y1)}return d},
+ flake=(x,y,r,a,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let i=0;i<6;i++){const q=a+i*Math.PI/3,X=Math.cos(q),Y=Math.sin(q);g.moveTo(x,y);g.lineTo(x+X*r,y+Y*r);for(const d of[-1,1]){const e=q+d*.75;g.moveTo(x+X*r*.55,y+Y*r*.55);g.lineTo(x+X*r*.55+Math.cos(e)*r*.36,y+Y*r*.55+Math.sin(e)*r*.36)}}g.stroke()};
+ const up=sn(1.8)*.5,w=i=>s*1.1+sn(2,i*1.1)*.7,a1=w(0),a2=w(1),a3=w(2),br=sn(1.8,.6)*.25;
+ g.save();g.translate(0,up);g.lineJoin='round';g.lineCap='round';
+ // THREE-QUARTER VIEW: he is turned to the right and hunched, so the near shoulder and arm are on the left and the far side is narrow
+ // ---- tail of frost mist instead of legs, curling back and thinning out
+ {const q=lg(0,1,0,20,'rgba(170,228,250,1)','rgba(130,205,242,.85)','rgba(150,220,250,0)');
+  F(lg(0,2,0,18,'rgba(70,130,190,.8)','rgba(110,185,230,0)'),'~M1.4 5C3.6 7.4 4.4 9.8 '+n(6.6+a1)+' 12.4 '+n(7.8+a2)+' 14 '+n(9.8+a2)+' 14.6 '+n(11.6+a2)+' 13.8 '+n(10.4+a2)+' 16.8 '+n(6.4+a2)+' 17 '+n(3.6+a1)+' 14.6 1.4 12 0 8.6 0 5z');
+  F(q,'~M-2.4 4.6C-4 7.6-4 10-3.4 12.4 '+n(-3+a1)+' 15 '+n(-5.2+a2)+' 17.2 '+n(-9+a2)+' 17.2 '+n(-6.4+a2)+' 19.8 '+n(-.8+a2)+' 20 '+n(1.4+a1)+' 16 '+n(2.8+a1)+' 13 3.8 9 2.2 4.6z');
+  S('rgba(235,252,255,.6)',.36,'~M-1.6 8C-1.4 10.4-.4 12.4 '+n(-.6+a1)+' 14.6 '+n(-.8+a2)+' 16.8 '+n(-2.6+a2)+' 18 '+n(-4.6+a2)+' 18.2')}
+ // ---- torn frozen shroud blowing out behind him
+ {const h=[-15.6+a3,7.6,-17.4+a3,12.6,-13.4+a3,8.8,-13.2+a2,16,-10.2+a2,9.6,-8.6+a2,13.4,-6.8+a1,9.4,-5.6+a1,15.4,-3+a1,7.4],hem=rag(h);
+  pl('~M-2-12C-8.6-11.8-11.6-7-12.6-2-13.2 1.4-14 4.6 '+n(h[0])+' '+n(h[1])+hem+'C-1 4-.6 0 1.6-4L4.6-11z',lg(-4,-12,-9,14,'#234a80','#1b3d6d','#2f6da6','#6fbbe4'),.5);
+  S('rgba(6,18,40,.6)',.6,'~M-8.6-7C-10.4-2-11 2.6 '+n(-12.2+a3)+' 8M-6.6-4C-7.6 1-7.6 5 '+n(-8.2+a2)+' 9.4');S('rgba(160,215,245,.45)',.3,'~M-10-6.4C-11.8-2-12.4 2.4 '+n(-14.4+a3)+' 6.6');S('rgba(190,236,255,.85)',.3,'~M'+n(h[0])+' '+n(h[1])+hem)}
+ // ---- far arm: held out in front, claw turned up, a frost crystal turning above it
+ const hx=14.6,hy=-6+sn(1.8,1.2)*.4,op=1+sn(2.2)*.12;
+ bone(6,-8.4,10,-2.6,1.05,1);shard(9.7,-1.9,2.5,2.6,.6,1);bone(10,-2.6,hx,hy,.9,1);
+ halo(hx+1.6,hy-11,5.6,'127,244,255',.42);hand(hx,hy,-1.32,.86,op*1.3,-1,1);
+ {const fy=hy-11+sn(2.4)*.4;flake(hx+1.6,fy,2.9,t*.5,1.05,'rgba(10,40,80,.75)');flake(hx+1.6,fy,2.9,t*.5,.5,'#effdff');F('#ffffff','~M'+n(hx+1.6)+' '+n(fy-.8)+'l.7.8-.7.8-.7-.8z')}
+ pl('M3-11.2C5.6-11.8 8-10.2 8.8-7.4Q9.2-6 9.5-3.4 8.6-5.4 7.8-6 7.8-4.6 7.3-2.4 6.6-5 5.8-5.8L4.4-5z',lg(3,-11,9,-3,'#234575','#12294e'),.42);
+ shard(6.4,-10,.35,3.8,.85,1);shard(7.9,-8.7,.85,3,.7,1);
+ // ---- body: a cage of ice ribs, the frost heart burning inside it, a bare spine and rags frozen round the hips
+ {const h=[4-.2+a1*.3,5.4,5+a1*.6,10.8,2.6+a1*.5,7.2,2.2+a1*.8,14,.4+a1*.5,8,-1+a1*.8,12.4,-1.8+a1*.5,7.8,-4.4+a1*.7,13,-4+a1*.4,6];
+  pl('~M-2.8 2.4C-1 3.6 1.6 3.6 3 2.2L'+n(h[0])+' '+n(h[1])+rag(h)+'z',lg(0,2,0,14,'#234a80','#2f6da6','rgba(110,190,230,.9)'),.42);S('rgba(6,18,40,.55)',.4,'M-1.6 4L-2 7M.8 4L1 7.2');S('rgba(190,236,255,.8)',.28,'~M'+n(h[0])+' '+n(h[1])+rag(h))}
+ g.save();g.translate(0,br*.5);
+ for(const[x,y,q]of[[.1,3.1,1],[.2,1.5,.95]])pl(`M${n(x-1.6*q)} ${n(y-.75)}L${n(x-.7)} ${n(y-.55)} ${n(x+.7)} ${n(y-.55)} ${n(x+1.5*q)} ${n(y-.75)} ${n(x+.9)} ${n(y+.7)} ${n(x-1)} ${n(y+.7)}z`,lg(x-1.5,0,x+1.5,0,'#eefbff','#7dbce6'),.36);
+ pl('M-5.7-9.4C-7-6-6.4-2.8-4.2-.4L-1.4 1.2 1.6 1.2C4.2-.6 5.5-3.2 5.1-6.4L4.3-9.4C1-10.8-2.8-10.8-5.7-9.4z',lg(-5,-8,4,2,'#123a66','#081a36','#0d2c56'));
+ const hb=RM?.8:.72+Math.max(0,Math.sin(t*3.2))*.28;halo(-.6,-4,5.8*hb,'90,225,255',.8);at(-.6,-4.05,.12,.95+hb*.2,()=>{F('#6fe6ff','M0-2.3L1.5-.8 1.2 1 0 2.4-1.3 1-1.4-.8z');F('#eaffff','M0-2.3L1.5-.8.2-.2-1.4-.8zM-1.3 1L.2-.2 0 2.4z')});
+ {const rib=(d,k,far)=>{S(OL,(far?1.2:1.5)*k,d);S(far?'#6aa8d4':'#b9e3f8',(far?.58:.84)*k,d);if(!far)S('rgba(255,255,255,.85)',.2,d)};
+  g.save();g.clip(P('M-5.7-9.4C-7-6-6.4-2.8-4.2-.4L-1.4 1.2 1.6 1.2C4.2-.6 5.5-3.2 5.1-6.4L4.3-9.4C1-10.8-2.8-10.8-5.7-9.4z'));rib('M3.2-8.2C4-8.5 5-8 5.6-7M3.4-5.6C4.2-5.8 5-5.4 5.8-4.4M3-2.9C3.8-3.1 4.6-2.7 5.2-2',.85,1);g.restore();S(OL,.42,'M1.6 1.2C4.2-.6 5.5-3.2 5.1-6.4L4.3-9.4');
+  rib('M-6-8.6C-3.4-9.4.4-8.8 2.7-7.2',1);rib('M-6.4-6.4C-3.8-7.2.4-6.6 2.9-4.6',1);rib('M-5.6-2.6C-3.4-3 .2-2.8 2.6-1.8',.95);rib('M-4.2-.6C-2.6-.9-.6-.8.8-.4',.85);
+  pl('M2.1-9.6L3.4-9.4 3.9-5.4 3.3-1.6 2.6-.5 2-1.8 2.4-5.2z',lg(2,-9,4,-2,'#f4fdff','#8cc8ec'),.36)}
+ halo(-.6,-4,3.2*hb,'160,245,255',.45);
+ g.restore();
+ // ---- near arm: elbow drawn back, the great claw reaching low in front of him
+ {const ex=-13,ey=-1.4+br,wx=-10.6+s*.2,wy=5.4+sn(1.8,.9)*.5;bone(-7,-8.4,ex,ey,1.45);shard(ex-.3,ey+.2,-1.95,4.2,.85);shard(ex+.5,ey-1.6,-1.35,2.4,.6);bone(ex,ey,wx,wy,1.25);hand(wx,wy,.98,1.16,1+sn(2.2,.8)*.12,-1)}
+ // ---- shroud over the near shoulder, frosted, with ice grown through it
+ shard(-7.2,-10.4,-.72,6.2,1.15);shard(-4.3,-11.4,-.42,5,1);shard(-9.4,-8,-1.2,4.4,.9);
+ pl('M2.4-12C-1.6-13.2-6.6-12.6-9.4-9.6-11.4-7.4-12-4.8-12.4-.8-11-3.4-10.2-4.4-9.6-4.6-9.5-2.6-9 0-8.6 1.4-8-2-7.2-4.4-6.5-5.2-6-4-5.6-2.8-5-1.8-4.8-4.2-4-6.4-2.8-7.6-1-8.8.6-9.6 1.8-10z',lg(-8,-12,-4,1,'#4a83bd','#2a578d','#1d416f'),.46);
+ S('rgba(170,225,250,.6)',.34,'M-9.2-8.6C-7-10.8-3.6-11.8-.6-11.4');S('rgba(6,18,40,.55)',.45,'M-7.8-9C-8.6-7-9-5.4-9-3.4M-4.8-9.8C-5.2-8.4-5.6-7.2-5.6-5.8');S('rgba(190,236,255,.85)',.3,'M-12.4-.8C-11-3.4-10.2-4.4-9.6-4.6-9.5-2.6-9 0-8.6 1.4-8-2-7.2-4.4-6.5-5.2-6-4-5.6-2.8-5-1.8-4.8-4.2-4-6.4-2.8-7.6');
+ shard(-6.2,-9.4,-.5,3.4,.9);
+ // ---- neck and ragged cowl
+ {const d='M3.3-9C3.6-10.2 4.2-11.2 5-12';S(OL,2.7,d);S('#7dbce6',1.9,d);S('#e9f9ff',.45,'M2.7-10L4.2-9.5M3.3-11.1L4.7-10.5')}
+ // ---- skull, thrust forward: horns, crest, hanging jaw
+ g.save();g.translate(1.6,1.4);g.translate(2,-14);g.rotate(.07+sn(1.3)*.02);g.translate(-2,14);
+ {const d='M5.6-22.3C7.4-23 9-24.4 10-26.2L10.4-28 11.2-26.6C11.8-28 12.2-29.8 12.2-31.6 13.4-28.4 13.4-25.4 12.2-23 11.2-21 9.6-19.8 7.8-19.5z';pl(d,lg(6,-20,12,-31,'#3f78ac','#a9d8f2'),.42);F('rgba(20,60,110,.45)','M7.8-19.5C9.4-21 11.2-23.4 12.2-31.6 13.4-28.4 13.4-25.4 12.2-23 11.2-21 9.6-19.8 7.8-19.5z')}
+ const jw=.06+(RM?.08:Math.max(0,Math.sin(t*1.6))*.13);
+ F('#061226','M.4-14.6L7.4-13 7.2-9.8 3.4-9.6z');
+ at(-.2,-13.8,jw,1,()=>{g.translate(.2,13.8);pl('M.1-14.6C.1-12.7.9-11.1 2.3-10.1L4.3-9.2C5.6-8.9 6.9-9.3 7.2-10.1L7.4-11.5 6.3-11C4.6-10.6 3.2-11.1 2.4-12.1L1.7-14z',lg(0,-14,5,-8,'#a9d8f2','#5b9acb'),.42);
+  F('#f6fdff','M2.7-11.5L3.3-13 3.9-11zM4.5-10.9L5-12.2 5.6-10.9zM6.2-11L6.8-12.6 7.3-11.4z')});
+ pl('M-2.5-16.8C-2.9-20.9.1-23.3 3.4-23.2 6.8-23.1 8.6-20.7 8.3-17.9L8.5-16.5C8.6-15.7 8-15.2 7.8-14.6L7.5-12.7 7-11.9 2.6-12.1 1.8-13.5C.6-13.6-.4-14-1.1-14.7-2-15.3-2.4-16-2.5-16.8z',lg(-1,-22,6,-12,'#ffffff','#d8f2ff','#86c3ea'),.46);
+ F('rgba(70,130,190,.4)','M-2.3-17C-1.8-16.2-.4-15.6.7-15.4L2.1-13.4C.8-13.5-.4-13.9-1.1-14.6-1.9-15.2-2.3-16-2.3-17z');
+ F('#f8feff','M2.8-12.2L3.2-9.9 4-12.1zM4.3-12.1L4.7-10.9 5.3-12zM5.5-12L6-10.6 6.5-12zM6.6-12L7-9.8 7.5-12.6z');S(OL,.24,'M2.8-12.2L3.2-9.9 4-12.1M4.3-12.1L4.7-10.9 5.3-12M5.5-12L6-10.6 6.5-12M6.6-12L7-9.8 7.5-12.6');
+ F('#061226','M.7-18.6C2-18.3 3.8-17.6 4.7-16.7 4.8-15.4 3.8-14.4 2.6-14.4 1.2-14.5.3-16.2.7-18.6zM8.3-18.3C7.5-17.9 6.6-17.4 6-16.6 5.9-15.5 6.4-14.8 7.1-14.8 7.9-15 8.4-16.4 8.3-18.3zM5.4-15.7L6.1-13.9 5.4-13.6 4.8-14z');
+ halo(3,-16.1,2.5,'95,230,255',.85);halo(7.1,-16.2,1.7,'95,230,255',.75);F('#eaffff','M2-16.9L4-16C3.9-15.3 3.2-15.1 2.7-15.4 2.2-15.7 2-16.3 2-16.9zM7.9-16.9L6.6-16.1C6.6-15.5 7-15.3 7.3-15.5 7.7-15.8 7.9-16.4 7.9-16.9z');
+ // heavy slanted brow, cheekbone, cracks
+ pl('M0-19.6C2-19.6 4-18.6 5.2-17.4L4.9-16.5C3.6-17.5 2-18.2.3-18.4z','#ffffff',.3);pl('M8.7-19.3C7.6-18.9 6.4-18.2 5.7-17.4L5.9-16.4C6.6-17.2 7.6-17.8 8.6-18.2z','#d8f2ff',.3);
+ S('rgba(50,105,160,.75)',.28,'M.4-14.6C1.2-14.2 1.8-13.8 2.1-13M-.9-20.6L.2-19.9-.2-18.8.7-18.1M6.2-22.2L5.8-21 6.5-20.2');
+ shard(5.2,-22.4,.3,3.3,.8);shard(1,-22.6,-.3,3.8,.85);shard(3.1,-22.9,0,5,1);
+ pl('M-1.5-19.4C-4.4-20.2-7-21.8-8.8-24L-11-24.4-9.8-25.6C-11.4-27.6-12.4-30-12.8-33-11-30-9.2-28-7-26.6L-6.8-28.4-5.4-25.9C-3.7-25-1.8-24.2-.2-22.6z',lg(-1,-20,-11,-32,'#8ccdf0','#f2fcff','#ffffff'),.44);
+ F('rgba(70,140,200,.5)','M-1.5-19.4C-4.4-20.2-7-21.8-8.8-24L-11-24.4-9.8-25.6C-11.4-27.6-12.4-30-12.8-33-11.4-29.4-9.2-26.4-6.4-24.4-4.6-23-2.8-22-1-21.4z');S('rgba(40,95,150,.6)',.26,'M-12.6-32.2C-11.2-29.2-9.2-26.4-6.4-24.4-4.6-23-2.8-22-1-21.4M-6.4-24.4L-5.6-25.8M-9.3-27L-9.7-25.7');
+ // cold fire trailing from the near eye, breath from the jaw
+ if(!RM){g.fillStyle='rgba(127,244,255,.6)';g.fill(new Path2D('M1.3-17.2C.2-17.6-.8-18.4 '+n(-1.8+sn(5)*.3)+' '+n(-19.9+sn(6)*.3)+' -1.6-18-.8-16.6 1-15.9z'));
+  for(let k=0;k<3;k++){const p=(t*.45+k/3)%1;halo(8+p*4,-9.8+p*1.6+Math.sin(k*2+t)*.3,.8+p*1.6,'205,243,255',.22*(1-p))}}
+ g.restore();
+ // ---- ice shards and snowflakes falling from him
+ if(!RM)for(let k=0;k<6;k++){const p=(t*.4+k/6)%1,x=[-13,-7,1,6,13,-16][k]+Math.sin(t*1.6+k*1.9)*1.2+s*p,y=[6,8,9,8,1,-3][k]+p*10;g.globalAlpha=A0*(1-p)*Math.min(1,p*6);k%2?flake(x,y,1.15,t+k,.34,'#eafbff'):F('#d8f5ff','~M'+n(x)+' '+n(y-1.2)+'l.6 1.2-.6 1.2-.6-1.2z')}g.globalAlpha=A0;
+ g.restore();
+}})();
 // Astral Herald skin, remodel "Cosmic void" (dev 0.7.1): the user's tall celestial queen redrawn as a living night sky. Her body is deep
 // space outlined in glowing cyan, her face a smooth dark mask with two glowing eyes and a few stars, constellations cross her gown.
 // Pose "Cradle the cosmos": head bowed, she presses a small golden galaxy between her palms; it squashes and pulses under the
