@@ -320,10 +320,53 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
  .ppanel{padding:12px}
 }/* phones: keep Resume / End run in reach at the bottom of the long pause screen */
 @media (max-height:520px),(max-width:600px){#pause .pact{position:sticky;bottom:0;z-index:2;margin:0 -12px -12px;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:rgba(14,20,40,.97);border-top:1px solid var(--line)}}
+/* REDESIGN part 1 (dev 0.8.6): battle buttons and the tarot level-up screen. Ink panels, bone hairlines; red = main action and health, gold = money, violet = experience */
+#hudbtn{top:calc(12px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:auto;flex-direction:column;flex-wrap:nowrap;gap:6px}
+#hudbtn>button{position:relative;width:46px;height:46px;min-width:0!important;min-height:0;padding:0!important;color:#ece2cf}
+#hudbtn button,#bReroll{border:1px solid rgba(236,226,207,.4);border-radius:0;background:rgba(13,9,13,.85);box-shadow:none;color:#ece2cf;text-shadow:none}
+#hudbtn button:hover:not(:disabled),#bReroll:hover:not(:disabled){border-color:#e5b04c;background:#2a1a16;box-shadow:none;color:#fff3e4}
+#bPause{font-size:0!important}#bPause::before{content:'';position:absolute;inset:0;margin:auto;width:14px;height:16px;border:solid #ece2cf;border-width:0 4px}
+#hudmenu{width:max-content;top:0;bottom:auto;right:calc(100% + 8px);border:1px solid rgba(236,226,207,.4);border-radius:0;background:rgba(13,9,13,.96);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto}
+#hudmenu button[aria-pressed=true]{border-color:#e5b04c}
+#lvl{background:radial-gradient(ellipse at 50% 45%,rgba(10,6,12,.8),rgba(10,6,12,.95))}
+#lvl .wrap{max-width:1100px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3vh,26px)}
+#lvl h2{margin:0;color:#ece2cf;font-size:clamp(19px,min(5.4vh,7vw),40px)}
+.tcs{display:flex;justify-content:center;align-items:stretch;gap:clamp(8px,2vw,24px);width:100%}
+button.tc{position:relative;flex:0 1 248px;min-width:0;min-height:min(430px,62vh);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 18px 22px;text-align:center;font-weight:400;color:#d3c7b7;text-shadow:none;border-radius:0;border:2px solid color-mix(in srgb,var(--c) 60%,#2a1f1c);outline:1px solid color-mix(in srgb,var(--c) 40%,transparent);outline-offset:-9px;background:linear-gradient(#1c1318,#0e090d);box-shadow:0 14px 34px #000c;transition:transform .12s,box-shadow .12s}
+button.tc.new{border-color:var(--c);box-shadow:0 14px 34px #000c,0 0 30px color-mix(in srgb,var(--c) 38%,transparent)}
+button.tc:hover:not(:disabled),button.tc:focus-visible{transform:translateY(-10px);color:#ece2cf;border-color:var(--c);outline:2px solid color-mix(in srgb,var(--c) 80%,transparent);outline-offset:-9px;background:linear-gradient(#2a1b22,#140d12);box-shadow:0 22px 40px #000d,0 0 34px color-mix(in srgb,var(--c) 45%,transparent)}
+button.tc:active:not(:disabled){transform:translateY(-4px)}
+.tc .key{font:700 15px "Cinzel",Georgia,serif;color:#a89c90;line-height:1.2}
+.tc .art{position:relative;flex:none;width:100%;height:clamp(84px,32vh,220px);display:grid;place-items:center;color:var(--c)}
+.tc .art>svg{grid-area:1/1}.tc .bst{width:100%;height:100%;opacity:.55}.tc .ic{grid-area:1/1;position:relative}.tc .ic svg{display:block;width:clamp(36px,12vh,88px);height:clamp(36px,12vh,88px);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c) 70%,transparent))}
+.tc .t{font:700 clamp(15px,3.1vh,21px)/1.1 "Cinzel",Georgia,serif;color:#ece2cf}
+.tc .lv{margin-top:3px;font-size:14px;font-weight:700;color:var(--c)}
+.tc .d{margin-top:7px;font-size:clamp(13px,2.3vh,16px);line-height:1.25}
+.tc .delta{margin-top:6px;font-size:14px;line-height:1.25;font-weight:700;color:#9fe08a}
+.tc .pips{display:flex;justify-content:center;gap:5px;margin-top:auto;padding-top:10px}.tc .pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--c);opacity:.5}.tc .pips i.on{background:var(--c);opacity:1}
+#bReroll{min-height:48px;padding:0 30px;font:700 18px "Cinzel",Georgia,serif;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){button.tc{transition:none}}
+@media (max-width:699px),(max-height:519px){#hudbtn>button{width:42px;height:42px}}
+@media (max-height:520px) and (orientation:landscape){
+ #lvl{padding-top:10px;padding-bottom:10px}
+ #lvl .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-content:center;align-items:center;gap:8px 12px}#lvl h2{grid-column:2}#bReroll{grid-area:1/3;justify-self:end}#lvl .tcs{grid-column:1/-1}
+ #hudmenu{display:grid;grid-template-columns:1fr 1fr;width:330px}#hudmenu[hidden]{display:none}#hudmenu button{padding:4px 12px}
+ button.tc{flex-basis:230px;min-height:0;padding:9px 13px 12px}button.tc,button.tc:hover:not(:disabled),button.tc:focus-visible{outline-offset:-6px}button.tc:hover:not(:disabled),button.tc:focus-visible{transform:translateY(-4px)}
+ .tc .key{position:absolute;top:11px;left:14px}.tc .art{height:25vh}.tc .lv,.tc .delta{font-size:13px;margin-top:2px}.tc .d{margin-top:3px;line-height:1.18}.tc .pips{padding-top:7px}#bReroll{min-height:38px;padding:0 18px;font-size:14px}
+}
+@media (orientation:portrait) and (max-width:600px){
+ .tcs{flex-direction:column;gap:10px}
+ button.tc{flex:none;width:100%;min-height:0;display:grid;grid-template-columns:92px 1fr;column-gap:12px;justify-items:start;align-content:center;padding:14px 16px 15px 12px;text-align:left}button.tc,button.tc:hover:not(:disabled),button.tc:focus-visible{outline-offset:-6px}button.tc:hover:not(:disabled),button.tc:focus-visible{transform:none}
+ .tc>*{grid-column:2}.tc .art{grid-column:1;grid-row:1/span 6;align-self:center;height:92px}.tc .ic svg{width:40px;height:40px}.tc .key{position:absolute;top:12px;right:14px}.tc .t{font-size:17px;padding-right:22px}.tc .d{margin-top:3px;font-size:14px}.tc .delta{margin-top:3px;font-size:13px}.tc .pips{padding-top:7px}
+}
+@media (orientation:portrait) and (max-width:600px) and (max-height:760px){
+ .tcs{gap:7px}button.tc{grid-template-columns:70px 1fr;padding:8px 12px 9px 8px}.tc .art{height:70px}.tc .ic svg{width:30px;height:30px}.tc .t{font-size:15px}.tc .lv,.tc .d,.tc .delta{margin-top:1px;font-size:13px;line-height:1.15}.tc .pips{padding-top:5px}.tc .pips i{width:7px;height:7px}#bReroll{min-height:42px;font-size:16px}
+}
+@media (hover:none) and (pointer:coarse){.tc .key{display:none}}
 </style></head><body>
 <div class="cab">
   <canvas id="cv" aria-label="Game area"></canvas>
-  <div id="hudbtn" class="row"><button id="bPause">Pause</button><button id="bGear" aria-label="Settings" aria-expanded="false" aria-controls="hudmenu">⚙</button>
+  <div id="hudbtn" class="row"><button id="bPause" aria-label="Pause" title="Pause (P)">Pause</button><button id="bGear" aria-label="Settings" aria-expanded="false" aria-controls="hudmenu">⚙</button>
    <div id="hudmenu" hidden><div class="row"><button class="zb" id="bZoomOut" aria-label="Zoom out">−</button><button class="zb" id="bZoomIn" aria-label="Zoom in">+</button></div><button id="bFs" aria-pressed="false">Fullscreen</button><button id="bDps" aria-pressed="false">DPS off</button><button id="bMute" aria-pressed="false">Sound on</button><button id="bMusic" aria-pressed="false">Music on</button><button id="bGfx" aria-pressed="false">Graphics high</button><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div></div>
   <section class="ov on" id="menu"><div class="mm">
     <div class="banner"><h2>Dark Lord</h2><p>Hold the dead lands against the hordes for ten minutes.</p></div>
@@ -365,8 +408,8 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
     <div class="cards" id="wpk"></div>
   </div></section>
   <section class="ov" id="lvl"><div class="wrap">
-    <h2 id="lvH"></h2><p class="sub">Pick one upgrade.<span class="kbhint"> Keys 1 to 4 also work.</span></p>
-    <div class="cards" id="cards"></div><div class="row"><button id="bReroll"></button></div>
+    <h2 id="lvH"></h2>
+    <div class="tcs" id="cards"></div><button id="bReroll"></button>
   </div></section>
   <section class="ov" id="sets"><div class="wrap">
     <div class="ppanel"><h2>Settings</h2>
@@ -411,7 +454,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=47;const GAME_LABEL='0.8.5';
+const GAME_VER=48;const GAME_LABEL='0.8.6';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -1330,16 +1373,18 @@ function options(){
 }
 const BONUS={dmg:()=>'+10% damage',area:()=>'+10% area',cd:()=>'-8% cooldown',spd:k=>k==='blades'?'+15% spin speed':k==='sword'?'+15% sword speed':k==='mark'?'+15% head speed':k==='cleave'?'+15% throw speed':'+15% bolt speed',
  n:k=>({missiles:'+1 soul bolt',blades:'+1 saw',lightning:'+1 jump',meteor:'+1 meteor',mark:'+1 skeleton head',sword:'+1 sword',ice:'+1 frost circle',hole:'+1 black hole',smite:'+1 smite',cleave:'+1 greatsword'})[k]};
+// engraved sunburst behind a card's icon, like an old tarot card
+const BURST=(()=>{let d='';for(let i=0;i<48;i++){const a=i/48*Math.PI*2,q=i%2?96:78,c=Math.cos(a),n=Math.sin(a);d+=`M${(100+c*55).toFixed(1)} ${(100+n*55).toFixed(1)}L${(100+c*q).toFixed(1)} ${(100+n*q).toFixed(1)}`}return`<svg class="bst" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="100" cy="100" r="49"/><path d="${d}"/></svg>`})();
 function openLvl(){
- state='lvl';sfx('lvl');R.opts=options();$('#lvH').textContent=R.chest>0?'Treasure chest':'Level '+(R.lvl-R.queue+1);
- $('#cards').innerHTML=R.opts.map((o,i)=>{let name,lv,d,col;
-  if(o.type==='w'){const l=R.w[o.k]||0;name=WP[o.k].name;lv=l?`Level ${l+1} of ${WMAX}`:'New weapon';d=WP[o.k].d[l];col=WP[o.k].col}
-  else if(o.type==='p'){const l=R.p[o.k]||0;name=PS[o.k].name;lv=`Level ${l+1} of ${pmax(o.k)}`;d=PS[o.k].d;col='#d9a441'}
+ state='lvl';sfx('lvl');R.opts=options();$('#lvH').textContent=(R.chest>0?'Treasure chest':'Level '+(R.lvl-R.queue+1))+': choose one';
+ $('#cards').innerHTML=R.opts.map((o,i)=>{let name,lv,d,col,n=0,mx=0;
+  if(o.type==='w'){const l=R.w[o.k]||0;n=l+1;mx=WMAX;name=WP[o.k].name;lv=l?(n>=mx?'Final level':`Level ${n} of ${mx}`):'New weapon';d=WP[o.k].d[l];col=WP[o.k].col}
+  else if(o.type==='p'){const l=R.p[o.k]||0;n=l+1;mx=pmax(o.k);name=PS[o.k].name;lv=n>=mx?'Final level':`Level ${n} of ${mx}`;d=PS[o.k].d;col='#e5b04c'}
   else{name=WP[o.k].name;lv='Bonus upgrade';d=BONUS[o.b](o.k);col=WP[o.k].col}
   const dl=delta(o);
-  return`<button class="card" data-i="${i}" aria-keyshortcuts="${i+1}"><span class="key" aria-hidden="true">${i+1}</span><span style="color:${col}">${svg(o.k)}</span><span class="t">${name}</span><span class="lv">${lv}</span><span class="d">${d}</span>${dl?`<span class="delta">${dl}</span>`:''}</button>`}).join('');
- const rb=$('#bReroll');rb.hidden=!R.rerolls;rb.textContent=`Reroll (${R.rerolls} left)`;
- show('#lvl');$('#cards .card').focus();
+  return`<button class="tc${lv==='New weapon'?' new':''}" style="--c:${col}" data-i="${i}" aria-keyshortcuts="${i+1}"><span class="key" aria-hidden="true">${i+1}</span><span class="art">${BURST}<span class="ic">${svg(o.k)}</span></span><span class="t">${name}</span><span class="lv">${lv}</span><span class="d">${d}</span>${dl?`<span class="delta">${dl}</span>`:''}${mx?`<span class="pips" aria-hidden="true">${'<i class="on"></i>'.repeat(n)+'<i></i>'.repeat(mx-n)}</span>`:''}</button>`}).join('');
+ const rb=$('#bReroll');rb.hidden=!R.rerolls;rb.textContent=`Reroll, ${R.rerolls} left`;
+ show('#lvl');$('#cards .tc').focus();
 }
 // level-up cards: the stats a pick changes, before → after
 const WST=[['dmg','Damage',0],['n','Count',0],['cd','Cooldown',1,'s'],['R','Area',0],['r','Blast',0],['len','Reach',0],['arc','Arc',0,'°'],['heal','Heal cap',0]],
@@ -2937,79 +2982,68 @@ function world(px,py){
   else{g.strokeStyle=f.col;g.lineWidth=3;g.beginPath();g.arc(f.x,f.y,f.max*(1-f.life/f.L)+2,0,7);g.stroke()}}
  g.globalAlpha=1;
 }
+// BATTLE DISPLAY (redesign, dev 0.8.6): level, health, gold and slain top-left; clock with a boss timeline top-centre; weapons and
+// powers top-right beside the Pause and settings buttons (#hudbtn, HTML); boss bar at the bottom. Narrow upright screens put health and icons under the clock.
+const HSK=new Path2D('M10 1C5 1 2 4.500 2 9c0 2.500 1 4 3 5v4h10v-4c2-1 3-2.500 3-5 0-4.500-3-8-8-8zM6.800 11.500a2 2 0 110-4 2 2 0 010 4zm6.400 0a2 2 0 110-4 2 2 0 010 4z'),HCH=new Path2D('M2 9c0-4 3-6 8-6s8 2 8 6h-6V8H8v1zM2 10.500h6V13h4v-2.500h6V17H2z');
 function hud(){
- const F=(w,s,f='"Alegreya Sans"')=>g.font=`${w} ${s}px ${f},sans-serif`;
- const lx=14+SA.l,rx=14+SA.r,by0=H-14-SA.b;
- g.fillStyle='#24181c';g.fillRect(0,0,W,18);g.fillStyle='#a98bff';g.fillRect(0,0,W*Math.min(1,R.xp/need(R.lvl)),18);
- F(700,13);g.textAlign='center';g.lineWidth=3;g.strokeStyle='#120a0e';g.strokeText(`Level ${R.lvl}`,W/2,13.5);g.fillStyle='#efe6d8';g.fillText(`Level ${R.lvl}`,W/2,13.5);
- // low health: red edges pulse with a heartbeat (steady glow with reduced motion)
+ const F=(w,s,f='"Alegreya Sans"')=>g.font=`${w} ${s}px ${f},sans-serif`,BONE='#ece2cf',GOLD='#e5b04c',INK='rgba(13,9,13,.85)',
+  T=(s,x,y,col,al='left')=>{g.textAlign=al;g.lineWidth=3;g.lineJoin='round';g.strokeStyle='rgba(8,5,9,.9)';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)},// text with a dark edge, readable over monsters
+  bar=(x,y,w,h,f,c1,c2)=>{g.fillStyle='rgba(20,9,11,.9)';g.fillRect(x,y,w,h);const q=Math.max(0,Math.min(1,f))*(w-4);g.fillStyle=c1;g.fillRect(x+2,y+2,q,h-4);g.fillStyle=c2;g.fillRect(x+2,y+h/2,q,h/2-2);g.strokeStyle=BONE;g.lineWidth=1;g.strokeRect(x+.5,y+.5,w-1,h-1)};
+ const o=SA.t,lx=14+SA.l,rx=10+SA.r,by0=H-14-SA.b,sm=H<520||W<700,btn=sm?42:46,half=sm?95:135,side=W/2-half-14,narrow=side<lx+160;
  const hpf=Math.max(0,R.hp)/S.maxhp;
+ // low health: red edges pulse with a heartbeat (steady glow with reduced motion)
  if(hpf<.3&&R.hp>0){const a=RM?.32:.22+.18*Math.max(0,Math.sin(R.t*7)),lg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.7);lg.addColorStop(0,'rgba(200,20,40,0)');lg.addColorStop(1,`rgba(200,20,40,${a})`);g.fillStyle=lg;g.fillRect(0,0,W,H);if(state==='play')sfx('heart',850)}
- // timer with the 10:00 goal; the bar under it marks 5:00, where the treasure chest is earned
- {const tt=fmt(R.t),gl=R.endless?'ENDLESS':'/ 10:00';F(700,24,'"Cinzel"');const w1=g.measureText(tt).width;F(600,14);const w2=g.measureText(gl).width,w3=R.fz?23:0,x0=W/2-(w1+8+w2+w3)/2;// time and goal centred as one group
-  g.textAlign='left';F(700,24,'"Cinzel"');g.fillStyle='#efe6d8';g.fillText(tt,x0,46);F(600,14);g.fillStyle=R.endless?'#ff8a8a':'#b3a493';g.fillText(gl,x0+w1+8,46);if(R.fz){F(700,14);g.fillStyle='#ff9a3a';g.fillText('\u00d7'+FRENZY,x0+w1+w2+15,46)}g.textAlign='center'}
- {const tw=150,tx=W/2-tw/2,ty=53,cx=tx+tw/2,got=R.t>=300;g.fillStyle='#24181c';g.fillRect(tx,ty,tw,4);g.fillStyle='#b08a48';g.fillRect(tx,ty,tw*Math.min(1,R.t/600),4);
-  g.fillStyle=got?'#ffd27a':'#6a5a4a';g.fillRect(cx-1.5,ty-3,3,10);if(got&&!R.chestT){R.chestT=1;toast('Treasure chest earned')}}
- // HUD LAYOUT (v7, owner's request): health, gold and slain at the top-right; weapon and boost icons at the top-left.
- // On narrow portrait screens there is no room beside the timer, so both groups sit just under it.
- // icon tiles: 32 px on phones, 40 px on bigger screens, shrinking (down to 26 px) when the icons would need more than 3 rows
- const nW=Object.keys(R.w).length,nP=Object.keys(R.p).length,GP=4,hbw=Math.min(170,W*.3),side=W/2-95-lx,besideT=side>=3*(32+GP),
-  ty0=besideT?26:64,sx=W-rx,room=besideT?side:W-lx-rx-hbw-12;
- let TS=H<460||W<480?32:40,per=0;
- for(;;){per=Math.max(3,Math.floor(room/(TS+GP)));if(TS<=26||Math.ceil(nW/per)+Math.ceil(nP/per)<=3)break;TS-=2}
- const IS=TS-8;
- // health bar with numbers, then gold and kills (right-aligned)
- {const bw=hbw,y=ty0,x=sx-bw;g.fillStyle='rgba(12,6,8,.85)';rr(x,y,bw,16,4);g.fill();g.fillStyle=hpf<.3?'#ff3040':'#c8303f';rr(x+2,y+2,(bw-4)*hpf,12,3);g.fill();
-  g.textAlign='center';F(700,12);g.lineWidth=3;g.strokeStyle='#120a0e';const ht=`${Math.ceil(Math.max(0,R.hp))} / ${Math.round(S.maxhp)}`;g.strokeText(ht,x+bw/2,y+12.5);g.fillStyle='#fff';g.fillText(ht,x+bw/2,y+12.5)}
- g.textAlign='right';F(700,15);g.fillStyle='#d9a441';g.fillText(`${Math.floor(R.coins)} gold`,sx,ty0+34);g.fillStyle='#b3a493';g.fillText(`${R.kills} slain`,sx,ty0+52);
- let sy=ty0+58;// bottom of the right-hand group so far
- if(DEBUG){F(700,12);g.textAlign='left';const tx='DEBUG · NOT SAVED',tw=g.measureText(tx).width+16,x=sx-tw;g.fillStyle='rgba(58,14,20,.9)';rr(x,sy+2,tw,20,10);g.fill();g.strokeStyle='#c83848';g.lineWidth=1;g.stroke();g.fillStyle='#ffb0b8';g.textAlign='center';g.fillText(tx,x+tw/2,sy+16);sy+=24}// debug runs are flagged the whole time
-
- {const act=PUK.filter(k=>R.pu[k]>0);if(act.length){const pw=60,gap=6,tot=act.length*pw+(act.length-1)*gap;let x=W/2-tot/2;const y=by0-24;
-  for(const k of act){g.fillStyle='rgba(12,6,8,.85)';rr(x,y,pw,24,12);g.fill();g.strokeStyle=PU[k].col;g.lineWidth=1.5;g.stroke();drawPU(k,x+12,y+12,.85);
-   F(700,13);g.textAlign='left';g.fillStyle='#efe6d8';g.fillText(Math.ceil(R.pu[k])+'s',x+27,y+16.5);x+=pw+gap}}}// active power-up drops
+ {const sh=o+(narrow?160:sm?84:124),lg=g.createLinearGradient(0,0,0,sh);lg.addColorStop(0,'rgba(8,5,9,.8)');lg.addColorStop(1,'rgba(8,5,9,0)');g.fillStyle=lg;g.fillRect(0,0,W,sh)}
+ // experience: a thin line along the top edge
+ g.fillStyle='rgba(8,5,9,.9)';g.fillRect(0,0,W,o+6);g.fillStyle='#a98bff';g.fillRect(0,o,W*Math.min(1,R.xp/need(R.lvl)),6);
+ // clock, then the timeline: a skull for every boss, the chest at 5:00; in Endless it counts the 90 s to the next boss
+ {const tt=fmt(R.t).replace(/^0(?=\d:)/,''),ex=[];if(R.endless)ex.push(['Endless','#ff8a8a']);if(R.fz)ex.push(['\u00d7'+FRENZY,'#ff9a3a']);
+  const ts=sm?25:34,yb=o+(sm?33:44);F(700,ts,'"Cinzel"');const w1=g.measureText(tt).width;F(700,14);let w=w1;for(const e of ex)w+=8+(e[2]=g.measureText(e[0]).width);
+  let x=W/2-w/2;F(700,ts,'"Cinzel"');T(tt,x,yb,BONE);x+=w1;F(700,14);for(const e of ex){T(e[0],x+8,yb,e[1]);x+=8+e[2]}
+  const tw=half*2,tx=W/2-half,ty=yb+(sm?13:16),mark=(p,f,s,c)=>{const z=s/20;g.save();g.translate(tx+tw*f-s/2,ty+2-s/2);g.scale(z,z);g.lineWidth=2.5;g.strokeStyle='rgba(8,5,9,.95)';g.stroke(p);g.fillStyle=c;g.fill(p);g.restore()},s0=sm?14:18,s1=sm?17:22;
+  const pr=R.endless?1-Math.max(0,(R.t<600?600:R.eb)-R.t)/(R.t<600?600:90):R.t/600;g.fillStyle='rgba(8,5,9,.85)';g.fillRect(tx-1,ty-1,tw+2,6);g.fillStyle=BONE;g.fillRect(tx,ty,tw*Math.max(0,Math.min(1,pr)),4);
+  if(R.endless&&R.t>=600){const fin=((R.en2||0)+1)%3===0;mark(HSK,1,fin?s1:s0,fin?'#ff5a62':'#fff')}
+  else{for(const b of[120,240,360,480])mark(HSK,b/600,s0,R.t>=b?'#81766e':'#fff');mark(HCH,.5,s0,R.t>=300?GOLD:'#a98a55');mark(HSK,.9,s1,R.t>=540?'#8d4a4c':'#ff5a62')}
+  if(R.t>=300&&!R.chestT){R.chestT=1;toast('Treasure chest earned')}}
+ const py=o+(sm?12:18);
+ // level badge and health with numbers, then gold and slain (upright phones: gold and slain in the corner, health in the row below the clock)
+ const hh=sm?18:24,hy=narrow?o+66:py;F(700,sm?13:16);const ls=String(R.lvl),lw=Math.max(hh+4,g.measureText(ls).width+12),hx=lx+lw+4,hw=narrow?Math.min(130,W*.31):Math.min(280,side-hx);
+ g.fillStyle='#5b41b8';g.fillRect(lx,hy,lw,hh);g.strokeStyle='#cdbdff';g.lineWidth=1;g.strokeRect(lx+.5,hy+.5,lw-1,hh-1);g.textAlign='center';g.fillStyle='#fff';g.fillText(ls,lx+lw/2,hy+hh/2+(sm?4.5:5.5));
+ bar(hx,hy,hw,hh,hpf,hpf<.3?'#ff4050':'#d5303f',hpf<.3?'#d01c30':'#a01a28');F(700,sm?13:15);g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(20,9,11,.9)';{const ht=`${Math.min(Math.round(S.maxhp),Math.ceil(Math.max(0,R.hp)))} / ${Math.round(S.maxhp)}`,yy=hy+hh/2+(sm?4.5:5);g.strokeText(ht,hx+hw/2,yy);g.fillStyle='#fff';g.fillText(ht,hx+hw/2,yy)}
+ let ly=hy+hh;F(700,sm?13:16);{const a=`${Math.floor(R.coins)} gold`,b=`${R.kills} slain`;if(narrow){T(a,lx,o+27,GOLD);T(b,lx,o+44,BONE);ly+=7}else{ly+=sm?16:21;T(a,lx,ly,GOLD);T(b,lx+g.measureText(a).width+(sm?10:16),ly,BONE);ly+=8}}
+ // active power-up drops with their seconds left
+ {const act=PUK.filter(k=>R.pu[k]>0);if(act.length){let x=lx;for(const k of act){g.fillStyle=INK;g.fillRect(x,ly,54,22);g.strokeStyle=PU[k].col;g.lineWidth=1.5;g.strokeRect(x+.5,ly+.5,53,21);drawPU(k,x+12,ly+11,.8);F(700,13);g.textAlign='left';g.fillStyle=BONE;g.fillText(Math.ceil(R.pu[k])+'s',x+26,ly+15.5);x+=59}ly+=28}}
+ if(DEBUG){F(700,12);const tx='DEBUG \u00b7 NOT SAVED',tw=g.measureText(tx).width+16;g.fillStyle='rgba(58,14,20,.9)';g.fillRect(lx,ly,tw,20);g.strokeStyle='#c83848';g.lineWidth=1;g.strokeRect(lx+.5,ly+.5,tw-1,19);g.fillStyle='#ffb0b8';g.textAlign='center';g.fillText(tx,lx+tw/2,ly+14);ly+=26}// debug runs are flagged the whole time
+ // weapons, then powers, right-aligned beside the buttons; dots show the level, a gold frame means maxed
+ let tip=null;{const bR=W-rx-btn-8,GP=sm?4:5,room=narrow?bR-(hx+hw+10):bR-(W/2+half+14),TS=Math.max(22,Math.min(sm?30:42,Math.floor((room+GP)/6)-GP));let y=narrow?hy:py;
+  for(const[grp,ts]of[[Object.keys(R.w).map(k=>[k,R.w[k],WMAX,WP[k].col,WP[k].name]),TS],[Object.keys(R.p).map(k=>[k,R.p[k],pmax(k),GOLD,PS[k].name]),Math.max(20,Math.round(TS*.78))]]){if(!grp.length)continue;const th=ts+5,is=ts*.64,d=ts>=36?4:ts>=28?3:2,dg=ts>=36?2:1;
+   grp.forEach(([k,l,mx,col,nm],i)=>{const x=bR-(grp.length-i)*(ts+GP)+GP,full=l>=mx;if(mouse.on&&mouse.x>=x&&mouse.x<x+ts&&mouse.y>=y&&mouse.y<y+th)tip={x,y:y+th,text:`${nm} \u00b7 ${full?'Max level':'Level '+l+' of '+mx}`};
+    g.fillStyle=INK;g.fillRect(x,y,ts,th);g.strokeStyle=full?GOLD:col+'99';g.lineWidth=full?2:1;g.strokeRect(x+.5,y+.5,ts-1,th-1);const im=icon(k,col);if(im.complete&&im.naturalWidth)g.drawImage(im,x+(ts-is)/2,y+(th-d-4-is)/2+1,is,is);
+    const pw=mx*d+(mx-1)*dg,p0=x+(ts-pw)/2,yy=y+th-d-4;for(let j=0;j<mx;j++){g.fillStyle=j<l?(full?GOLD:col):'rgba(255,255,255,.22)';g.fillRect(p0+j*(d+dg),yy,d,d)}});
+   y+=th+GP+1}}
  for(const p of R.pick)if(p.k==='chest'){// treasure chest off screen: a gold arrow on the screen edge points at it
   const dx=(p.x-R.x)*Z,dy=(p.y-R.y)*Z,m=36;if(Math.abs(dx)<W/2-m/2&&Math.abs(dy)<H/2-m/2)continue;
   const k=Math.min((W/2-m)/Math.abs(dx||1e-6),(H/2-m)/Math.abs(dy||1e-6)),ax=W/2+dx*k,ay=H/2+dy*k,a=Math.atan2(dy,dx),pl=RM?0:Math.sin(R.t*5)*3;
-  g.save();g.translate(ax,ay);g.rotate(a);g.fillStyle='rgba(12,6,8,.85)';g.beginPath();g.arc(-4,0,15,0,7);g.fill();g.strokeStyle='#d9a441';g.lineWidth=2;g.stroke();
+  g.save();g.translate(ax,ay);g.rotate(a);g.fillStyle='rgba(12,6,8,.85)';g.beginPath();g.arc(-4,0,15,0,7);g.fill();g.strokeStyle=GOLD;g.lineWidth=2;g.stroke();
   g.fillStyle='#ffd27a';g.beginPath();g.moveTo(8+pl,0);g.lineTo(-4+pl,-8);g.lineTo(-1+pl,0);g.lineTo(-4+pl,8);g.closePath();g.fill();g.restore()}
- // icon bar, top-left: weapons row first, level-up boosts below
- const groups=[Object.keys(R.w).map(k=>[k,R.w[k],WMAX,WP[k].col,WP[k].name]),Object.keys(R.p).map(k=>[k,R.p[k],pmax(k),'#d9a441',PS[k].name])];
- let by=ty0,tip=null;
- for(const grp of groups){if(!grp.length)continue;const rows=Math.ceil(grp.length/per);
-  grp.forEach(([k,l,mx,col,nm],i)=>{const x=lx+(i%per)*(TS+GP),y=by+Math.floor(i/per)*(TS+GP),full=l>=mx;
-   if(mouse.on&&mouse.x>=x&&mouse.x<x+TS&&mouse.y>=y&&mouse.y<y+TS)tip={x,y,text:`${nm} · ${full?'Max level':'Level '+l+' of '+mx}`};
-   g.fillStyle='rgba(12,6,8,.8)';rr(x,y,TS,TS,6);g.fill();g.strokeStyle=full?'#d9a441':col+'88';g.lineWidth=full?2:1.5;g.stroke();
-   const im=icon(k,col);if(im.complete&&im.naturalWidth)g.drawImage(im,x+(TS-IS)/2,y+(TS-IS)/2-2,IS,IS);// icon fills most of the tile
-   F(700,TS<32?9:10);g.textAlign='center';const lt=full?'MAX':String(l),bw=Math.max(13,g.measureText(lt).width+7),bx=x+TS-bw+2,byy=y+TS-11;// level badge on the corner, with its own backing so it never paints over the icon strokes
-   g.fillStyle=full?'#d9a441':'rgba(12,6,8,.95)';rr(bx,byy,bw,13,6.5);g.fill();g.strokeStyle=full?'#5a3a10':col+'aa';g.lineWidth=1;g.stroke();
-   g.fillStyle=full?'#1a0f04':'#efe6d8';g.fillText(lt,bx+bw/2,byy+10)});
-  by+=rows*(TS+GP)+4}
- const iby=by;let dpw=0;// iby: bottom of the icons; dpw: DPS panel width, so the boss bar can step around them
- if(save.dps){// owner's request (dev 0.5.5): under the weapon/boost icons, on its own dark panel. Run damage total with DPS over the
+ if(save.dps){// owner's request (dev 0.5.5): on its own dark panel, under the health group. Run damage total with DPS over the
   // last 3 s in parentheses: overall, then each held weapon (highest total first) in its colour
   const now=Math.floor(R.t*4),per={},sec=Math.min(3,Math.max(.5,R.t));let tot=0;
   for(const b of R.db)if(b.i>now-12)for(const k in b.s){per[k]=(per[k]||0)+b.s[k];tot+=b.s[k]}
   const ds=R.dsum,all=Object.values(ds).reduce((a,b)=>a+b,0);
-  const head=`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,lines=Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).map((k,i)=>[WP[k].col,`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} · ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`]);
+  const head=`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,lines=Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).map((k,i)=>[WP[k].col,`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} \u00b7 ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`]);
   F(700,15);let mw=g.measureText(head).width;F(600,13);for(const[,t]of lines)mw=Math.max(mw,g.measureText(t).width);
-  dpw=Math.min(mw+20,W-lx-8);const ph=14+17+lines.length*16,y0=by+2;
-  g.fillStyle='rgba(8,4,6,.78)';rr(lx,y0,dpw,ph,8);g.fill();g.strokeStyle='rgba(217,164,65,.35)';g.lineWidth=1;g.stroke();
-  g.textAlign='left';F(700,15);g.fillStyle='#ffd27a';let y=y0+19;g.fillText(head,lx+10,y);F(600,13);y+=17;
-  for(const[c,t]of lines){g.fillStyle=c;g.fillText(t,lx+10,y);y+=16}
-  by=y0+ph+4}
- // boss bar: under the timer, pushed below the icons / the health group if it would overlap them
+  const dpw=Math.min(mw+20,W-lx-8),ph=14+17+lines.length*16;let y=ly+2;g.fillStyle='rgba(13,9,13,.8)';g.fillRect(lx,y,dpw,ph);g.strokeStyle='rgba(236,226,207,.26)';g.lineWidth=1;g.strokeRect(lx+.5,y+.5,dpw-1,ph-1);
+  y+=19;g.textAlign='left';F(700,15);g.fillStyle='#ffd27a';g.fillText(head,lx+10,y);F(600,13);y+=17;for(const[c,t]of lines){g.fillStyle=c;g.fillText(t,lx+10,y);y+=16}}
+ // boss bar: bottom centre, name above it
  const boss=R.en.find(e=>EN[e.type].boss);
- if(boss){const y0=W<600?76:65,iw=Math.max(0,...groups.map(q=>Math.min(q.length,per)))*(TS+GP),hit=(a,b)=>a<y0+32&&b>y0;
-  let L=lx;if(iw&&hit(ty0,iby))L=lx+iw;if(dpw&&hit(iby,by))L=Math.max(L,lx+dpw);const Rt=hit(ty0,sy)?sx-hbw:W-rx,room=Rt-L-24;
-  let bw2,x,y;if(room>=200){bw2=Math.min(420,room);x=Math.min(Math.max(W/2-bw2/2,L+12),Rt-12-bw2);y=y0}
-  else{bw2=Math.min(420,W-lx-rx);x=(W-bw2)/2;y=Math.max(y0,x<lx+Math.max(iw,dpw)?by+6:0,x+bw2>sx-hbw-8?sy+6:0)}
-  g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
-  g.textAlign='center';F(700,14);g.fillStyle='#f0c8c8';g.fillText(EN[boss.type].boss,x+bw2/2,y+26)}
- if(tip){F(700,13);g.textAlign='left';const tw=g.measureText(tip.text).width+16,tx=Math.min(tip.x,W-tw-8),ty=tip.y+TS+6;g.fillStyle='rgba(12,6,8,.94)';rr(tx,ty,tw,24,5);g.fill();g.strokeStyle='#b08a48';g.lineWidth=1;g.stroke();g.fillStyle='#efe6d8';g.fillText(tip.text,tx+8,ty+16.5)}
- if(R.toast&&R.toast.t>0){g.globalAlpha=Math.min(1,R.toast.t);g.textAlign='center';F(700,21,'"Cinzel"');g.fillStyle='#d9a441';g.fillText(R.toast.text,W/2,H*.3);g.globalAlpha=1}
- if(zoomT>0){g.globalAlpha=Math.min(1,zoomT);g.textAlign='center';F(700,16);g.fillStyle='#efe6d8';g.fillText('Zoom '+Math.round(Z*100)+'%',W/2,by0-8);g.globalAlpha=1}
- if(joy.on){g.strokeStyle='rgba(217,164,65,.4)';g.lineWidth=2;g.beginPath();g.arc(joy.x0,joy.y0,50,0,7);g.stroke();g.fillStyle='rgba(217,164,65,.4)';g.beginPath();g.arc(joy.x0+joy.dx*50,joy.y0+joy.dy*50,18,0,7);g.fill()}
+ if(boss){const bh=sm?10:13,bw=Math.min(560,narrow?W-28-SA.l-SA.r:W*.5),x=W/2-bw/2,y=by0-bh;bar(x,y,bw,bh,boss.hp/boss.max,'#e08a2c','#b5520f');F(700,sm?17:24,'"Cinzel"');T(EN[boss.type].boss,W/2,y-(sm?7:10),BONE,'center')}
+ if(tip){F(700,13);const tw=g.measureText(tip.text).width+16,tx=Math.min(tip.x,W-tw-8),ty=tip.y+6;g.fillStyle='rgba(13,9,13,.95)';g.fillRect(tx,ty,tw,24);g.strokeStyle='rgba(236,226,207,.5)';g.lineWidth=1;g.strokeRect(tx+.5,ty+.5,tw-1,23);g.textAlign='left';g.fillStyle=BONE;g.fillText(tip.text,tx+8,ty+16.5)}
+ if(R.toast&&R.toast.t>0){// long messages break into two lines, so they stay clear of the damage panel
+  const s=sm?18:23;g.globalAlpha=Math.min(1,R.toast.t);F(700,s,'"Cinzel"');let ls=[R.toast.text];if(g.measureText(ls[0]).width>Math.min(W-24,W*.55)){const q=ls[0],mid=q.length/2;let c=-1;for(let i=0;i<q.length;i++)if(q[i]===' '&&(c<0||Math.abs(i-mid)<Math.abs(c-mid)))c=i;if(c>0)ls=[q.slice(0,c),q.slice(c+1)]}
+  const mw=Math.max(...ls.map(t=>g.measureText(t).width));if(mw>W-24)F(700,Math.max(12,s*(W-24)/mw),'"Cinzel"');ls.forEach((t,i)=>T(t,W/2,Math.max(H*.3,o+(narrow?190:0))+i*s*1.25,GOLD,'center'));g.globalAlpha=1}
+ if(zoomT>0){g.globalAlpha=Math.min(1,zoomT);F(700,16);T('Zoom '+Math.round(Z*100)+'%',W/2,by0-(boss?52:8),BONE,'center');g.globalAlpha=1}
+ if(joy.on){g.strokeStyle='rgba(236,226,207,.4)';g.lineWidth=2;g.beginPath();g.arc(joy.x0,joy.y0,50,0,7);g.stroke();g.fillStyle='rgba(236,226,207,.35)';g.beginPath();g.arc(joy.x0+joy.dx*50,joy.y0+joy.dy*50,18,0,7);g.fill()}
 }
 // ---------- menu scene: pixel-art torchlit dungeon hall, baked once at low res, torches animated on top ----------
 let MS=null;
@@ -3213,7 +3247,7 @@ const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.c
  store();renderMenu();const f=focus&&$(focus);(f&&!f.disabled?f:ov.querySelector('.back')||$('#bStart')).focus()};
 for(const id of['#menu','#upg','#skins','#mpick','#wpick'])$(id).addEventListener('click',menuClick);
 {const ss=$('#ssel');ss.addEventListener('pointerover',previewOn);ss.addEventListener('focusin',previewOn);ss.addEventListener('pointerleave',()=>{const f=document.activeElement;if(f&&ss.contains(f)&&f.dataset.skin)previewSkin=f.dataset.skin;else previewSkin=null;showSkinLabel()});ss.addEventListener('focusout',e=>{if(!ss.contains(e.relatedTarget))previewOff()})}
-$('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)choose(+b.dataset.i)});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('.tc');if(b)choose(+b.dataset.i)});
 $('#bReroll').onclick=()=>{if(R.rerolls>0){R.rerolls--;state='play';openLvl()}};
 $('#bZoomIn').onclick=e=>{setZoom(Z+.1);e.currentTarget.blur()};$('#bZoomOut').onclick=e=>{setZoom(Z-.1);e.currentTarget.blur()};
 $('#bPause').onclick=pause;$('#bResume').onclick=resume;
