@@ -255,6 +255,19 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 @media (max-height:520px) and (orientation:landscape){.gsw{gap:6px}.gsw .chest{gap:5px;padding:4px 12px}.gsw .chest.open .rwin{height:112px;margin-top:10px}#gsOut{padding-top:2px;line-height:1.15}#gsOut b{font-size:20px}#bSpin,#bSpinW{min-height:38px;padding:2px 12px}}
 /* the Choose / Gear tabs take a row of their own on an upright phone: the screen gives that height back so all characters still fit */
 @media (orientation:portrait) and (max-width:700px){#skins .hd .tabs button{min-height:34px;padding:2px 10px}#skins .hd{row-gap:2px}#skins .sk{grid-template-rows:auto minmax(150px,1fr) auto auto}#skins .sk .det{padding:9px 16px}}
+/* ten spins at once: ten cards lie face down, then turn over one by one */
+#gsTen{display:none;list-style:none;margin:0;padding:0;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.2vh,10px);position:relative;z-index:2}.gsw .chest.ten #gsTen{display:grid}.gsw .chest.ten .rwin{display:none}
+#gsTen li{position:relative;height:clamp(104px,19vh,146px);perspective:600px;animation:gsDeal .3s calc(var(--i)*45ms) cubic-bezier(.2,.9,.3,1) backwards}
+#gsTen li>*{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .34s cubic-bezier(.3,.7,.3,1);border:1px solid var(--line)}
+#gsTen li>i{font:700 34px/1 "Cinzel",Georgia,serif;color:#8d7a5c;background:radial-gradient(circle at 50% 42%,#2b1c22,#120b10 75%)}
+#gsTen li>div{gap:3px;padding:4px;transform:rotateY(-180deg);background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%),#120c12;border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+#gsTen li.up>i{transform:rotateY(180deg)}#gsTen li.up>div{transform:none}#gsTen li.nw>div{border-color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 50%,transparent)}
+#gsTen svg{width:clamp(38px,8.4vh,68px);height:clamp(38px,8.4vh,68px);flex:none}#gsTen span{font-size:14px;font-weight:700;line-height:1.1;color:var(--ink);text-align:center}#gsTen small{font-size:13px;line-height:1.1;color:#d3c7b7}#gsTen small.new{color:#9fe08a;font-weight:700}
+.gsw .chest.ten #gsOut{padding-top:4px;min-height:84px}
+@keyframes gsDeal{from{opacity:0;transform:translateY(-34px) scale(1.12)}}
+@media (max-height:520px) and (orientation:landscape){#gsTen{gap:4px}#gsTen li{height:clamp(66px,20vh,84px)}#gsTen svg{width:30px;height:30px}#gsTen span{font-size:12px}#gsTen small{font-size:12px}#gsTen li>div{gap:1px;padding:2px}.gsw .chest.ten #gsOut{min-height:44px;padding-top:0}#bSpin10{min-height:38px;padding:2px 12px}.gsw .chest.ten.spin::after{display:none}}
+@media (orientation:portrait) and (max-width:700px){#gsTen span{font-size:12px}#gsTen li{height:clamp(104px,16vh,128px)}#gsTen svg{width:40px;height:40px}.gsw .chest.ten{padding:12px 8px}.gsb button{flex:1 1 100%;max-width:300px}}
+@media(prefers-reduced-motion:reduce){#gsTen li{animation:none}#gsTen li>*{transition:none}}
 /* SETS tab */
 #gsets{background:linear-gradient(rgba(9,6,10,.86),rgba(9,6,10,.4) 22%,rgba(9,6,10,.4) 60%,rgba(9,6,10,.88))}
 .stl{display:flex;flex-direction:column;gap:clamp(4px,1vh,8px);min-height:0}.stl .hero{flex:1;min-height:0}.stl h3{margin:0;display:flex;align-items:baseline;gap:12px;font:700 clamp(15px,2.5vh,19px)/1.2 "Cinzel",Georgia,serif;color:var(--ink);text-shadow:0 2px 4px #000}.stl h3 span{font:500 14px "Alegreya Sans",sans-serif;color:#d3c7b7}
@@ -266,6 +279,15 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 .stP{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:3px;text-align:left;font-size:clamp(14px,2.1vh,16px)}.stP li{display:flex;align-items:center;gap:9px}.stP svg,.stP i{flex:none;width:clamp(22px,3.8vh,30px);height:clamp(22px,3.8vh,30px)}.stP .no{color:var(--dim)}.stP i{border:1px solid var(--line);box-sizing:border-box;scale:.7}
 @media (max-height:520px) and (orientation:landscape){.stl .hero{display:none}.stl{justify-content:flex-start}.stl h3{font-size:14px}.stl h3 span{font-size:13px}#stF .tl{padding:3px 2px 4px}#stF .tl svg{width:26px;height:26px}.tl.my{min-height:0;padding:4px 3px;gap:2px}.tl.add b{font-size:22px}#stD{overflow-y:auto;justify-content:flex-start}#stD h3{font-size:17px}#stD button{min-height:36px;padding:3px 8px;font-size:15px}#stI{min-height:34px;font-size:16px}.stP{font-size:13px;gap:1px}.stP svg,.stP i{width:20px;height:20px}#gsets .two{min-height:0;grid-template-rows:minmax(0,1fr);max-height:calc(100vh - 80px)}#stD,#stF,#stM{min-height:0}}
 @media (orientation:portrait) and (max-width:700px){.stl .hero{flex:none;height:150px}#stF{grid-template-columns:repeat(3,minmax(0,1fr))}#stM{grid-template-columns:repeat(2,minmax(0,1fr))}.tl.my{min-height:76px}#gsets .two{grid-template-rows:auto auto;align-content:start}#gsets .det{position:static}}
+/* SET EFFECTS screen, opened from Gear */
+.gmb{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}#bGSpin{margin-top:0}#bGFx{flex:none;min-height:42px;padding:5px 16px;font-size:clamp(14px,2.2vh,17px)}
+#gfxs{background:rgba(9,6,10,.88)}#gxN{color:#9fe08a}#gxL{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vh,16px)}
+#gxL>.gfx{box-sizing:border-box;display:flex;gap:14px;align-items:flex-start;padding:clamp(10px,2.2vh,20px) 16px;border:1px solid var(--line);background:#120c12}#gxL>.gfx.act{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 32%,transparent)}
+#gxL>.gfx>svg{flex:none;width:clamp(36px,8vh,60px);height:clamp(36px,8vh,60px)}#gxL>.gfx>div{flex:1;min-width:0}#gxL ol{gap:clamp(4px,1vh,9px);margin-top:8px}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gsb button.go{white-space:nowrap;font-size:clamp(16px,2.6vh,20px);padding-left:10px;padding-right:10px}
+@media (max-width:1000px){#gxL{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-height:520px) and (orientation:landscape){.gmb{flex-wrap:nowrap;gap:5px;margin-top:3px}#bGSpin,#bGFx{min-height:32px;padding:2px 9px;font-size:13px;white-space:nowrap}#gxL>.gfx{padding:8px 10px;gap:9px}#gxL ol{margin-top:4px}}
+@media (orientation:portrait) and (max-width:700px){#gxL{grid-template-columns:minmax(0,1fr)}#bGFx{min-height:36px;padding:3px 12px;font-size:14px}.gsw .chest.ten .fine{display:none}.gsw .chest.ten #gsOut b{font-size:22px}}
 /* PHONES HELD SIDEWAYS */
 @media (max-height:520px) and (orientation:landscape){
  .det .art{display:none}.det{justify-content:center;gap:6px;padding:10px 14px}.det p{font-size:14px}.det .go{margin-top:4px}.need{font-size:13px}
@@ -397,16 +419,19 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
   </div></section>
   <section class="ov" id="gear"><div class="sc">
     <div class="hd"><button class="back">Back</button><h2>Characters</h2><div class="tabs" role="tablist" aria-label="Character sections"><button role="tab" data-scr="#skins" aria-selected="false">Choose</button><button role="tab" data-scr="#gear" aria-selected="true">Gear</button><button role="tab" data-scr="#gsets" aria-selected="false">Sets</button></div><span class="coins" id="gCoins" role="status"></span></div>
-    <div class="two"><div class="gp"><div class="doll"><div class="gsl" id="gsL"></div><div class="gmid"><div class="hero" aria-hidden="true"></div><div id="gSets"></div><button class="go" id="bGSpin">Spin for gear</button></div><div class="gsl" id="gsR"></div></div><div class="tg" id="gP"></div></div><div class="det fr" id="gdet"></div></div>
+    <div class="two"><div class="gp"><div class="doll"><div class="gsl" id="gsL"></div><div class="gmid"><div class="hero" aria-hidden="true"></div><div id="gSets"></div><div class="gmb"><button class="go" id="bGSpin">Spin for gear</button><button id="bGFx">Set effects</button></div></div><div class="gsl" id="gsR"></div></div><div class="tg" id="gP"></div></div><div class="det fr" id="gdet"></div></div>
   </div></section>
   <section class="ov" id="gsets"><div class="sc">
     <div class="hd"><button class="back">Back</button><h2>Characters</h2><div class="tabs" role="tablist" aria-label="Character sections"><button role="tab" data-scr="#skins" aria-selected="false">Choose</button><button role="tab" data-scr="#gear" aria-selected="false">Gear</button><button role="tab" data-scr="#gsets" aria-selected="true">Sets</button></div></div>
     <div class="two"><div class="stl"><div class="hero" aria-hidden="true"></div><h3>Full sets <span>Tap one to wear it</span></h3><div class="tg" id="stF"></div><h3>My sets <span id="stN"></span></h3><div class="tg" id="stM"></div></div><div class="det fr" id="stD"></div></div>
   </div></section>
+  <section class="ov" id="gfxs" aria-labelledby="gxT"><div class="sc">
+    <div class="hd"><button class="back">Back</button><h2 id="gxT">Set effects</h2><span id="gxN"></span></div><ul id="gxL"></ul>
+  </div></section>
   <section class="ov" id="gspin" aria-labelledby="gsT"><div class="gsw">
     <div class="hd"><button class="back">Back</button><h2 id="gsT">Gear spin</h2><span id="gsN"></span><span class="coins" id="gsCoins" role="status"></span></div>
-    <div class="chest idle"><div class="cwin rwin" id="gsWin" aria-hidden="true"><div class="cstrip" id="gsStrip"></div><i class="stk"></i><div class="cmark"><i></i></div></div><p id="gsOut" aria-live="polite"></p>
-     <div class="gsb"><button class="go" id="bSpin"></button><button id="bSpinW" hidden>Wear it</button></div><p class="fine" id="gsFine"></p></div>
+    <div class="chest idle"><div class="cwin rwin" id="gsWin" aria-hidden="true"><div class="cstrip" id="gsStrip"></div><i class="stk"></i><div class="cmark"><i></i></div></div><ul id="gsTen" aria-label="Pieces from the ten spins"></ul><p id="gsOut" aria-live="polite"></p>
+     <div class="gsb"><button class="go" id="bSpin"></button><button class="go" id="bSpin10"></button><button id="bSpinW" hidden>Wear it</button></div><p class="fine" id="gsFine"></p></div>
   </div></section>
   <section class="ov" id="skins"><div class="sk">
     <div class="hd"><button class="back">Back</button><h2>Characters</h2><div class="tabs" role="tablist" aria-label="Character sections"><button role="tab" data-scr="#skins" aria-selected="true">Choose</button><button role="tab" data-scr="#gear" aria-selected="false">Gear</button><button role="tab" data-scr="#gsets" aria-selected="false">Sets</button></div><span id="sCount"></span><span class="coins" id="sCoins" role="status"></span></div>
@@ -470,7 +495,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=73;const GAME_LABEL='0.9.23';
+const GAME_VER=74;const GAME_LABEL='0.10.1';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2169,7 +2194,7 @@ function boxSet(box){const ch=$('#chest');chOpen='';ch.dataset.box=box;ch.queryS
 const SPIN_COST=300,spinCost=()=>SPIN_COST*gRound(),spinPool=()=>GIDS.filter(id=>GL(id)<gTop());let gsp=null,gspFast=false;const spinW=()=>{const a=$('#gsStrip').children;return[a[1].offsetLeft-a[0].offsetLeft,a[0].offsetWidth/2]};// gsp: the spin on screen
 const spinRoll=()=>pickR(spinPool().flatMap(id=>GL(id)?[id]:[id,id,id]));
 const gearTile=id=>{const d=prizeTile('gear',id);d.style.setProperty('--c',GSET[gPart(id)[0]].col);d.querySelector('.ric').style.color='';return d};
-function spinBtns(){const c=spinCost(),top=gTop()-1,need=Math.ceil(c-save.coins),all=GIDS.every(GL),b=$('#bSpin');b.disabled=!!gsp||need>0;b.textContent=!gsp&&need>0?fmtN(need)+' gold to go':`Spin for ${fmtN(c)} gold`;
+function spinBtns(){const c=spinCost(),top=gTop()-1,need=Math.ceil(c-save.coins),all=GIDS.every(GL),b=$('#bSpin');b.disabled=!!gsp||need>0;b.textContent=!gsp&&need>0?fmtN(need)+' gold to go':`Spin for ${fmtN(c)} gold`;{const t=$('#bSpin10');t.disabled=!!gsp||save.coins<c*TEN;t.textContent=`Spin ${TEN} for ${fmtN(c*TEN)} gold`}
  $('#gsFine').textContent=(all?'Any piece of any set, one level stronger. ':'Any piece of any set. New pieces are three times as likely as repeats, and a repeat makes the piece stronger. ')+`When all ${GIDS.length} pieces are at +${top}, they can go up to +${top+3} and a spin costs ${fmtN(c+SPIN_COST)} gold.`;
  $('#gsN').textContent=all?`${GIDS.filter(id=>GL(id)>top).length} of ${GIDS.length} pieces at +${top}`:`${GIDS.filter(id=>GL(id)).length} of ${GIDS.length} pieces found`;$('#gsCoins').textContent=fmtN(save.coins)+' gold'}
 function openSpin(){const c=$('#gspin .chest');c.className='chest idle';c.style.removeProperty('--c');$('#gsWin').querySelectorAll('.prize,.flash').forEach(e=>e.remove());$('#gsOut').innerHTML='';$('#bSpinW').hidden=true;
@@ -2199,6 +2224,30 @@ function spinWin(id,l,auto,full,tile,up){const[k,s]=gPart(id),x=GSET[k],c=$('#gs
  const w=$('#bSpinW');w.hidden=save.worn[s]===k;w.dataset.id=id;chSlam(.5);sfx('chest');if(full)chLegTune();else sfx('lvl');if(navigator.vibrate)try{navigator.vibrate(full?[60,40,120]:35)}catch(e){}
  const r=rw.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2;if(!RM){fxS=sp.sh;for(let i=0;i<sp.rings;i++)fxP.push({k:'r',x:X,y:Y,r:sp.d*.42+i*34,c:col[i%3],L:.75,t:-i*.1});if(full)fxP.push({k:'b',x:X,y:Y,r:150,c:x.col,L:1.5,t:0})}
  fxAdd('s',sp.n,X,Y,{v:sp.d*2,g:420,dr:2.6,r:3,L:1.1,c:col});if(full)fxAdd('f',80,X,Y,{v:900,sp:2.6,g:520,dr:1.6,r:5,L:2.8,c:[...col,'#ffd27a'],del:.15});spinBtns();$('#bSpin').disabled?$('#gspin .back').focus():$('#bSpin').focus()}
+// TEN SPINS AT ONCE (owner's request, 0.10.1): ten times the price on the button, rolled, paid and saved before the show, so leaving early loses nothing. If the round closes on the way, the rest still costs the old price
+const TEN=10;
+function spinTen(){const cost=spinCost()*TEN;if(gsp||save.coins<cost)return;const rd=gRound(),got=[],sets=[];let worn=0;save.coins-=cost;
+ for(let i=0;i<TEN;i++){const id=spinRoll(),[k,s]=gPart(id),had=GSK.filter(q=>GL(k+'-'+q)).length,{l,auto}=gearAdd(id),full=l===1&&had===5;if(full)sets.push(k);if(auto)worn++;got.push({id,k,s,l,full})}
+ {const b=got.find(x=>x.full)||got.find(x=>x.l===1)||got[0];gSlot=b.s;gSet=b.k}store();
+ const me=gsp={},c=$('#gspin .chest'),G=$('#gsTen'),up=gRound()>rd,late=(f,ms)=>setTimeout(()=>{if(gsp===me)f()},ms);gspFast=false;
+ $('#gsWin').querySelectorAll('.prize,.flash').forEach(e=>e.remove());c.className='chest spin ten';c.style.removeProperty('--c');$('#gsOut').innerHTML='';$('#bSpinW').hidden=true;spinBtns();
+ G.innerHTML=got.map((x,i)=>`<li style="--c:${GSET[x.k].col};--i:${i}"><i aria-hidden="true">?</i><div>${svg(x.id)}<span>${gName(x.id)}</span><small${x.l>1?'':' class="new"'}>${x.l>1?gPlus(x.l).trim():'New'}</small></div></li>`).join('');
+ const el=[...G.children],turn=i=>{const x=got[i],e=el[i];if(e.classList.contains('up'))return;e.classList.add('up');if(x.l===1)e.classList.add('nw');
+  if(gspFast)return;chSnd(.5,t=>{sBurst('bandpass',1500,700,2.5,t,.001,.4,.05);sBell([72,74,76,79,81,84,86,88,91,96][i],t,x.l===1?.26:.13,x.l===1?1.1:.45);if(x.full)sBell(100,t+.09,.2,1.2)});
+  const r=e.getBoundingClientRect();fxAdd('s',x.full?34:x.l===1?16:5,r.left+r.width/2,r.top+r.height/2,{v:x.l===1?420:240,g:420,dr:2.6,r:2.6,L:.8,c:[GSET[x.k].col,'#fff6dc']})},
+ end=()=>{if(gsp!==me)return;gspFast=gspFast||RM;for(let i=0;i<TEN;i++)turn(i);gsp=null;const n=got.filter(x=>x.l===1).length,r=c.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height*.4;
+  if(sets.length)c.style.setProperty('--c',GSET[sets[0]].col);c.className='chest open ten';
+  $('#gsOut').innerHTML=`<small>${sets.length?'Set complete: '+sets.map(k=>GSET[k].name).join(', '):up?'Every piece at +'+(gTop()-4):TEN+' spins'}</small><b>${[n?n+' new':'',TEN-n?TEN-n+' made stronger':''].filter(Boolean).join(', ')}</b>${up?`<span>Pieces can now reach +${gTop()-1}. Spins cost ${fmtN(spinCost())} gold.</span>`:worn?`<span>${worn} put on in empty slots</span>`:''}`;
+  chSlam(.4);if(sets.length||up)chLegTune();else sfx('lvl');if(navigator.vibrate)try{navigator.vibrate(sets.length?[60,40,120]:35)}catch(e){}
+  if(sets.length||up)fxAdd('f',80,X,Y,{v:900,sp:2.6,g:520,dr:1.6,r:5,L:2.8,c:[...sets.map(k=>GSET[k].col),'#fff6dc','#ffd27a'],del:.1});
+  spinBtns();const f=[$('#bSpin10'),$('#bSpin')].find(b=>!b.disabled)||$('#gspin .back');f.focus({preventScroll:true})};
+ me.end=end;if(RM){end();return}
+ chSnd(.5,t=>{for(let i=0;i<TEN;i++)sBurst('bandpass',2300,1500,4,t+i*.045,.001,.12,.035)});for(let i=0;i<TEN;i++)late(()=>turn(i),850+i*230);late(end,850+TEN*230+350)}
+// SET EFFECTS (owner's request, 0.10.1): opened from the Gear tab; all six sets with their 2, 4 and 6 piece effects, the ones working now lit up, worn sets first
+function openFx(){const n=gCount(save.worn),N=k=>n[k]||0,on=GEAR.reduce((a,x)=>a+(N(x.k)>>1),0);$('#gxN').textContent=on?on+(on>1?' effects':' effect')+' active':'No effects active yet';
+ $('#gxL').innerHTML=[...GEAR].sort((a,b)=>N(b.k)-N(a.k)).map(x=>`<li class="gfx${N(x.k)>1?' act':''}" style="--c:${x.col}">${svg(x.k+'-helm')}<div><b>${x.name}<span>${N(x.k)} of 6 worn</span></b><ol>${x.fx.map((t,i)=>`<li${N(x.k)>=i*2+2?' class="on"':''}><i>${i*2+2}</i><span>${t}${N(x.k)>=i*2+2?'<em class="vh"> (active)</em>':''}</span></li>`).join('')}</ol></div></li>`).join('');
+ show('#gfxs');$('#gfxs').scrollTop=0;$('#gfxs .back').focus()}
+function closeFx(){show('#gear');$('#bGFx').focus()}
 function chestReset(){const ch=$('#chest'),s=ch.querySelector('svg'),rw=$('#rwin');s.style.transform=s.style.translate='';rw.style.scale='';rw.querySelectorAll('.prize,.flash').forEach(e=>e.remove());$('.ro').classList.remove('tense');$('#chR').removeAttribute('aria-busy')}
 // how a chest shakes before it bursts open. T: seconds, n: fits, each stronger than the last (only the chest picture moves, not the rewards or the panel), px/dg: sway, hop: how high it jumps, lid: how far the lid is knocked up, k: how fast a fit dies down
 const SHAKE={wood:{T:1,n:2,px:3,dg:1.8,hop:0,lid:0,k:3.4,v:.22,s:3},silver:{T:1.4,n:3,px:7,dg:4.5,hop:7,lid:.1,k:2.2,v:.34,s:5},gold:{T:2.1,n:4,px:17,dg:11,hop:22,lid:.3,k:1,v:.5,s:9}};
@@ -4860,6 +4909,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if((state==='play'||state==='pause')&&!e.ctrlKey&&!e.metaKey){if(e.key==='+'||e.key==='='||e.code==='NumpadAdd')setZoom(Z+.1);else if(e.key==='-'||e.key==='_'||e.code==='NumpadSubtract')setZoom(Z-.1)}
  if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause'){if($('#sets').classList.contains('on'))closeSets();else resume()}}
  if(e.code==='Escape'&&$('#gspin').classList.contains('on')){closeSpin();return}
+ if(e.code==='Escape'&&$('#gfxs').classList.contains('on')){closeFx();return}
  if(e.code==='Escape'&&state==='menu'&&!$('#menu').classList.contains('on')){show('#menu');$('#bStart').focus()}
  if(loot&&!loot.done&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')){e.preventDefault();lootSkip();return}
  if(state==='lvl'&&/^Digit[1-4]$/.test(e.code))choose(+e.code.slice(5)-1);
@@ -4919,7 +4969,7 @@ const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.c
  if(b.id==='bStart'){openMaps();return}
  if(b.dataset.map||b.dataset.fz){save.map=b.dataset.map||b.dataset.fz;save.fz=b.dataset.fz?1:0;store();openWeps();return}
  if(b.dataset.sel){const k=b.dataset.sel;if(ov.id==='wpick')wSel=k;else if(ov.id==='gear')gSet=k;else if(upTab==='tW')wuSel=k;else if(upTab==='tR')rSel=k;else upSel=k;renderShop();$(`#${ov.id} [data-sel="${k}"]`).focus();return}
- if(b.id==='bGSpin'){openSpin();return}
+ if(b.id==='bGSpin'){openSpin();return}if(b.id==='bGFx'){openFx();return}
  if(b.dataset.slot){gSlot=b.dataset.slot;if(save.worn[gSlot])gSet=save.worn[gSlot];renderShop();$(`#gear [data-slot="${gSlot}"]`).focus();return}
  if(b.classList.contains('back')&&ov.id==='wpick'){openMaps();return}
  if(b.dataset.go){save.start=b.dataset.go;store();sfx('lvl');start();return}
@@ -4945,7 +4995,7 @@ const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.c
 for(const id of['#menu','#upg','#skins','#gear','#gsets','#mpick','#wpick'])$(id).addEventListener('click',menuClick);
 {const ss=$('#ssel');ss.addEventListener('pointerover',previewOn);ss.addEventListener('focusin',previewOn);ss.addEventListener('pointerleave',()=>{const f=document.activeElement;if(f&&ss.contains(f)&&f.dataset.skin)previewSkin=f.dataset.skin;else previewSkin=null;showSkinLabel()});ss.addEventListener('focusout',e=>{if(!ss.contains(e.relatedTarget))previewOff()})}
 $('#stD').addEventListener('input',e=>{if(e.target.id!=='stI')return;const i=+sPick.slice(1),v=e.target.value.trim().slice(0,16)||'My set '+(i+1);save.gsets[i].n=v;store();$(`#stM [data-ms="${i}"] .nm`).textContent=v});$('#stD').addEventListener('keydown',e=>{if(e.target.id!=='stI')return;e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')e.target.blur()});// typing a name must not trigger the game's keys
-$('#gspin .back').onclick=closeSpin;$('#bSpin').onclick=e=>{e.stopPropagation();spinGear()};$('#bSpinW').onclick=e=>{const[k,s]=gPart(e.currentTarget.dataset.id);save.worn[s]=k;store();sfx('pick');e.currentTarget.hidden=true;$('#gsOut span').textContent+='. Now worn';$('#bSpin').focus()};$('#gspin .chest').addEventListener('pointerdown',()=>{if(gsp)gspFast=true;$('#gspin .chest').classList.toggle('hurry',!!gsp)});
+$('#gspin .back').onclick=closeSpin;$('#gfxs .back').onclick=closeFx;$('#bSpin').onclick=e=>{e.stopPropagation();spinGear()};$('#bSpin10').onclick=e=>{e.stopPropagation();spinTen()};$('#bSpinW').onclick=e=>{const[k,s]=gPart(e.currentTarget.dataset.id);save.worn[s]=k;store();sfx('pick');e.currentTarget.hidden=true;$('#gsOut span').textContent+='. Now worn';$('#bSpin').focus()};$('#gspin .chest').addEventListener('pointerdown',()=>{if(gsp)gspFast=true;if(gsp&&gsp.end)gsp.end();$('#gspin .chest').classList.toggle('hurry',!!gsp)});
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.tc');if(b)choose(+b.dataset.i)});
 $('#bLoot').onclick=e=>{e.stopPropagation();lootEnd()};$('#loot').addEventListener('click',lootSkip);
 $('#bReroll').onclick=()=>{if(R.rerolls>0){R.rerolls--;state='play';openLvl()}};
