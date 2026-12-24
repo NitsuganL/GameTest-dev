@@ -414,7 +414,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=70;const GAME_LABEL='0.9.20';
+const GAME_VER=71;const GAME_LABEL='0.9.21';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -910,7 +910,8 @@ const SYN={
  win(t){const e=sEcho(.14,.3,.3);[[523,0],[659,.12],[784,.24],[1047,.42]].forEach(([fr,d],i)=>{sTone('sawtooth',fr,fr,t+d,.01,.09,i===3?.9:.2,sLp(3000));sTone('triangle',fr,fr,t+d,.01,.2,i===3?.9:.2,e)});[523,659,784].forEach(fr=>sTone('triangle',fr,fr,t+.42,.02,.1,.9,e));sBurst('highpass',7000,9000,.7,t+.42,.1,.06,.7)},
  over(t){const e=sEcho(.25,.35,.3),f=sLp(1400);f.connect(e);[[392,0],[349,.35],[311,.7],[294,1.05]].forEach(([fr,d])=>{sTone('triangle',fr,fr*.99,t+d,.02,.25,.5,f);sTone('sine',fr/2,fr/2,t+d,.02,.15,.5,f)});sTone('sine',98,73,t+1.05,.05,.3,1.3,f)}};
 const SG={case:1,ice:.235,smite:.12,atk:.086,boom:.15,hurt:.09,beam:.1,reap:.18,heart:.2,zap:.2,met:.25,hole:.22,cleave:1.06,pick:.225,lvl:.65,boss:.45,chest:1.08,win:1.92,over:.51};// per-sound level, balanced against the older beeps
-function sfx(n,gap=60){if(save.mute||document.hidden)return;const now=performance.now();if(now-(sT[n]||0)<gap)return;sT[n]=now;
+const away=()=>document.hidden&&!save.bg;// hidden and not set to keep playing: no sound effects. Brave and Chrome also call a fully covered window hidden
+function sfx(n,gap=60){if(save.mute||away())return;const now=performance.now();if(now-(sT[n]||0)<gap)return;sT[n]=now;
  const sv=vset('sfxv');if(!sv)return;// sound-effects volume slider (0-1)
  if(REC[n]){const a=REC[n].cloneNode();a.volume=REC[n].volume*sv;a.play().catch(()=>{});return}
  if(SYN[n]){try{ac=ac||new AudioContext();const b=ac.createGain();b.gain.value=SG[n]*sv;b.connect(ac.destination);SO=b;SYN[n](ac.currentTime);setTimeout(()=>b.disconnect(),4500)}catch(e){}finally{SO=null}return}
@@ -1551,7 +1552,7 @@ const hz=n=>440*Math.pow(2,(n-69)/12);let lootIR=null;
 function lootBus(){if(loot.bus)return loot.bus;const b=ac.createGain(),k=ac.createDynamicsCompressor(),o=ac.createGain();o.gain.value=.85;b.gain.value=vset('sfxv');k.threshold.value=-9;k.knee.value=6;k.ratio.value=8;k.attack.value=.002;k.release.value=.16;b.connect(k);k.connect(o).connect(ac.destination);
  if(!GFX_LOW){if(!lootIR){const L=ac.sampleRate*1.7|0;lootIR=ac.createBuffer(1,L,ac.sampleRate);const d=lootIR.getChannelData(0);let y=0;for(let i=0;i<L;i++){y+=((Math.random()*2-1)-y)*.55;d[i]=y*Math.pow(1-i/L,3.2)}}const c=ac.createConvolver(),w=ac.createGain();c.buffer=lootIR;w.gain.value=.34;b.connect(c);c.connect(w);w.connect(k)}
  return loot.bus={b,k:o}}
-function lootSnd(fn){if(!loot||save.mute||document.hidden||!vset('sfxv'))return;try{ac=ac||new AudioContext();SO=lootBus().b;fn(ac.currentTime+.005)}catch(e){}finally{SO=null}}
+function lootSnd(fn){if(!loot||save.mute||away()||!vset('sfxv'))return;try{ac=ac||new AudioContext();SO=lootBus().b;fn(ac.currentTime+.005)}catch(e){}finally{SO=null}}
 const sBell=(n,t,v,d=1.1)=>{const f=hz(n);sTone('sine',f,f,t,.002,v,d);sTone('sine',f*2,f*2,t,.002,v*.38,d*.6);sTone('sine',f*2.76,f*2.76,t,.001,v*.13,d*.25);sTone('triangle',f*4,f*4,t,.001,v*.06,d*.15)},
  // held note with a bright start: two slightly detuned saws through a closing filter
  sHorn=(n,t,v,h,rel=.25)=>{const f=ac.createBiquadFilter(),g=ac.createGain(),F=hz(n);f.type='lowpass';f.Q.value=.8;f.frequency.setValueAtTime(F*1.5,t);f.frequency.linearRampToValueAtTime(Math.min(5200,F*7),t+.05);f.frequency.linearRampToValueAtTime(Math.min(3000,F*3.6),t+h+rel);
@@ -1758,7 +1759,7 @@ function fxRun(now){const c=$('#fxc'),x=c.getContext('2d'),q=Math.min(1.5,device
 const fxAdd=(k,n,x,y,o)=>{if(RM)return;for(let i=0;i<n;i++){const a=(o.a==null?-Math.PI/2:o.a)+(Math.random()-.5)*(o.sp==null?Math.PI*2:o.sp),v=o.v*(.35+Math.random()*.65);
   fxP.push({k,x:x+(Math.random()-.5)*(o.w||0),y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.g||0,dr:o.dr||0,r:o.r*(.7+Math.random()*.6),c:pickR(o.c||['#ffd257']),L:o.L*(.6+Math.random()*.4),t:-(o.del||0)*Math.random(),w:6+Math.random()*9,o:Math.random()*7,f:o.f||9999})}fxGo()};
 // chest sounds with changing pitch; same mute, volume and output rules as sfx()
-const chSnd=(v,fn,ms=1800)=>{if(save.mute||document.hidden)return;const sv=vset('sfxv');if(!sv)return;try{ac=ac||new AudioContext();const b=ac.createGain();b.gain.value=v*sv;b.connect(ac.destination);SO=b;fn(ac.currentTime);setTimeout(()=>b.disconnect(),ms)}catch(e){}finally{SO=null}};
+const chSnd=(v,fn,ms=1800)=>{if(save.mute||away())return;const sv=vset('sfxv');if(!sv)return;try{ac=ac||new AudioContext();const b=ac.createGain();b.gain.value=v*sv;b.connect(ac.destination);SO=b;fn(ac.currentTime);setTimeout(()=>b.disconnect(),ms)}catch(e){}finally{SO=null}};
 const chTick=v=>chSnd(.13+.12*(1-v),t=>{const f=430+820*v;sTone('triangle',f,f*.55,t,.001,.6,.03+.045*(1-v));sBurst('bandpass',1900+2200*v,1500,5,t,.0008,.75,.02)}),// each tile passing the pointer: a light rattle at speed, a deep wooden knock when slow
  chSlam=v=>chSnd(v,t=>{sTone('sine',120,34,t,.003,.9,.42);sBurst('lowpass',1100,110,.8,t,.003,.7,.24);sBurst('bandpass',2300,1500,4,t,.001,.3,.05)}),
  chLock=()=>chSnd(.3,t=>{sTone('square',260,150,t,.001,.25,.05,sLp(1400));sBurst('bandpass',2600,1700,6,t,.001,.7,.035);sTone('sine',1318,1318,t,.002,.22,.5);sTone('sine',1976,1976,t,.002,.1,.35)});
@@ -4458,13 +4459,18 @@ addEventListener('blur',()=>{keys={};if(!save.bg)pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!save.bg)pause()});
 // ...and with that box ticked the run also goes on while the page is hidden (other tab, minimised, phone app switch). Browsers stop
 // drawing a hidden page and let its timers fire only about once a second (less after a few minutes), so this timer steps the game
-// instead, catching up the time that passed in 0.05 s steps, at most 20 s per tick. Sound effects stay quiet while hidden.
+// instead, catching up the time that passed in 0.05 s steps, at most 20 s per tick. A small worker (bgClock, dev 0.9.21) ticks
+// 20 times a second meanwhile, because browsers don't slow workers down: the run stays smooth and its sound effects come at the right time.
 // A level-up or the end of the run stops it there, waiting for the player to come back.
 let bgLast=0;
-setInterval(()=>{if(!document.hidden||!save.bg||state!=='play'){bgLast=0;return}
+const bgTick=()=>{if(!document.hidden||!save.bg||state!=='play'){bgLast=0;return}
  const now=performance.now();if(!bgLast){bgLast=now;return}
  let t=Math.min(20,(now-bgLast)/1000);bgLast=now;
- while(t>0&&state==='play'){const d=Math.min(.05,t);t-=d;if(hold>0)hold-=d;else step(d)}},250);
+ while(t>0&&state==='play'){const d=Math.min(.05,t);t-=d;if(hold>0)hold-=d;else step(d)}};
+setInterval(bgTick,250);
+let bgW=null;const bgClock=()=>{const on=document.hidden&&save.bg;if(on&&!bgW)try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'}));bgW=new Worker(u);bgW.onmessage=bgTick;bgW.onerror=()=>{};URL.revokeObjectURL(u)}catch(e){bgW=null}// no worker: the timer above still runs
+ else if(!on&&bgW){bgW.terminate();bgW=null}};
+document.addEventListener('visibilitychange',bgClock);
 const mouse={x:0,y:0,on:0};// mouse position over the canvas, for the HUD icon tooltips
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.on=1});cv.addEventListener('pointerleave',()=>mouse.on=0);
 // settings gear: opens the small panel with zoom, fullscreen, DPS and sound; tapping the play area closes it
