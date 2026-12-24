@@ -24,6 +24,7 @@ html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscro
 .cab{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#070405}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #pcv{inset:auto;left:0;top:0;width:0;height:0;display:none;pointer-events:none}
+#fps{position:absolute;left:calc(12px + var(--sal));bottom:calc(52px + var(--sab));padding:2px 7px;background:rgba(8,5,9,.75);color:#ece2cf;font-weight:700;font-size:13px;pointer-events:none}#fps:empty{padding:0}
 h1,h2,h3{margin:0;font-family:"Cinzel",Georgia,serif;font-weight:700;color:var(--ink);line-height:1.05;text-wrap:balance}
 h2{font-size:clamp(24px,5.6vh,42px)}h3{font-size:clamp(16px,2.8vh,20px)}
 p{margin:0}
@@ -376,7 +377,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=67;const GAME_LABEL='0.9.17';
+const GAME_VER=68;const GAME_LABEL='0.9.18';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2017,18 +2018,22 @@ function drawPlayer(){
  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,21,12-bob*.8,3.5,0,0,7);g.fill();
  g.scale(R.face,1);g.translate(0,-4-bob);const s=(R.moving?-2.5:0)+(RM?0:Math.sin(R.t*4)*.8);
  if(!OUTLINE){drawSkin(s,0,R.moving);g.restore();return}
- // outline: draw the hero on an offscreen canvas with the same on-screen transform, tint a copy to the outline colour,
- // stamp that copy at 8 offsets around him, then draw him on top. The tint keeps each pixel's alpha, so soft glows only get a faint edge
- const m=g.getTransform(),k=Math.hypot(m.a,m.b),N=Math.ceil(100*k),ox=N/2,oy=N*.6,
-  o=OL.a||(OL.a=document.createElement('canvas')),t=OL.b||(OL.b=document.createElement('canvas'));
- if(o.width!==N){o.width=o.height=t.width=t.height=N}
- const oc=o.getContext('2d'),tc=t.getContext('2d'),g0=g;
- oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,N,N);oc.setTransform(m.a,m.b,m.c,m.d,ox,oy);
- g=oc;try{drawSkin(s,0,R.moving)}finally{g=g0}
- tc.globalCompositeOperation='copy';tc.drawImage(o,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=outlineCol(save.skin);tc.fillRect(0,0,N,N);
- g.setTransform(1,0,0,1,0,0);const x0=m.e-ox,y0=m.f-oy,w=Math.max(1.2,k*.75);
- for(let i=0;i<8;i++){const a=i*Math.PI/4;g.drawImage(t,x0+Math.cos(a)*w,y0+Math.sin(a)*w)}
- g.drawImage(o,x0,y0);g.restore();
+ // outline: draw the hero on an offscreen canvas with the same on-screen transform, tint a copy to the outline colour, stamp that copy at 8 offsets
+ // around him, then draw him on top. The tint keeps each pixel's alpha, so soft glows only get a faint edge.
+ // He is by far the most detailed thing on screen (almost half of a busy frame), so the finished picture (OL.c) is kept and only redrawn every second
+ // frame, or at once when he turns, starts or stops moving, or changes size or look. His place on screen and the hover still move every frame
+ const m=g.getTransform(),k=Math.hypot(m.a,m.b),N=Math.ceil(100*k),ox=N/2,oy=N*.6,w=Math.max(1.2,k*.75),pd=Math.ceil(w)+1,M=N+pd*2,
+  cn=i=>OL[i]||(OL[i]=document.createElement('canvas')),o=cn('a'),t=cn('b'),c=cn('c'),key=[N,save.skin,lookOf(save.skin),R.face,R.moving?1:0,GFX_LOW].join();
+ if(OL.run!==R||OL.key!==key||OL.old){
+  OL.run=R;OL.key=key;OL.old=0;
+  if(o.height!==N||c.height!==M){o.width=o.height=t.width=t.height=N;c.width=c.height=M}// height: a new canvas is 300x150, so its width alone could match by chance
+  const oc=o.getContext('2d'),tc=t.getContext('2d'),cc=c.getContext('2d'),g0=g;
+  oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,N,N);oc.setTransform(m.a,m.b,m.c,m.d,ox,oy);
+  g=oc;try{drawSkin(s,0,R.moving)}finally{g=g0}
+  tc.globalCompositeOperation='copy';tc.drawImage(o,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=outlineCol(save.skin);tc.fillRect(0,0,N,N);
+  cc.clearRect(0,0,M,M);for(let i=0;i<8;i++){const a=i*Math.PI/4;cc.drawImage(t,pd+Math.cos(a)*w,pd+Math.sin(a)*w)}cc.drawImage(o,pd,pd)}
+ else OL.old=1;
+ g.setTransform(1,0,0,1,0,0);g.drawImage(c,m.e-ox-pd,m.f-oy-pd);g.restore();
 }
 // PLAYER PATCH (Graphics: Low): the game canvas runs at 1x, so the player gets his own small full-resolution canvas (#pcv) laid over it and moved with him.
 // Each frame it takes a copy of the ground and monsters behind him, then draws him and everything that passes in front of him (over), so the layering is
@@ -2047,7 +2052,7 @@ function playerPatch(over){const q=Math.min(2,devicePixelRatio||1);if(!GFX_LOW||
  const rnd=Math.random,seed=rnd()*2147483647|0,roll=()=>{let k=seed;Math.random=()=>(k=(k*48271+1)%2147483647)/2147483647};
  try{onPatch(()=>{g.transform(m.a/DPR,0,0,m.d/DPR,m.e/DPR,m.f/DPR);drawPlayer();roll();over()});roll();over()}finally{Math.random=rnd}
  return true}
-let OUTLINE=1;const OL={};// hero outline on/off; OL holds its two reusable offscreen canvases
+let OUTLINE=1;const OL={};// hero outline on/off; OL holds its reusable offscreen canvases (a body, b tint, c finished picture) and what the picture was drawn for
 // outline colour: a deep shade of the skin's own colour (30% of it over near-black), so the hero separates from the dark ground without a hard black line
 const outlineCol=k=>{const h=SKIN_COL[k]||'#c0304a',c=[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*.3+6));return`rgb(${c})`};
 // body of the selected skin at the origin; also used by the menu preview (R may be null there)
@@ -4161,7 +4166,11 @@ let wlk=null,wlBusy=false,wlNext=0;
 function wakeSync(){const want=(state==='play'||state==='lvl'||state==='ask')&&!document.hidden;if(!('wakeLock' in navigator)||wlBusy||performance.now()<wlNext)return;
  if(want&&!wlk){wlBusy=true;navigator.wakeLock.request('screen').then(l=>{wlk=l;l.addEventListener('release',()=>{if(wlk===l)wlk=null})}).catch(()=>{wlNext=performance.now()+5000}).finally(()=>{wlBusy=false})}
  else if(!want&&wlk){const l=wlk;wlk=null;l.release().catch(()=>{})}}
-function loop(ts){wakeSync();const raw=(ts-last)/1000||0,dt=Math.min(.05,raw);last=ts;slowCheck(raw);zoomT=Math.max(0,zoomT-dt);if(state==='play'&&!(document.hidden&&save.bg)){if(hold>0)hold-=dt;else step(dt)}draw();requestAnimationFrame(loop)}
+// FPS COUNTER, dev site only: frames per second and the slowest frame, once a second during a run (never shown on the main site)
+const fpsTick=DEV_CH?(()=>{const d=document.createElement('div');d.id='fps';d.setAttribute('aria-hidden','true');d.hidden=true;$('.cab').append(d);let n=0,s=0,w=0;
+ return raw=>{const on=state==='play';if(d.hidden===on)d.hidden=!on;if(!on||raw>.5){n=s=w=0;return}
+  n++;s+=raw;w=Math.max(w,raw);if(s>=1){d.textContent=Math.round(n/s)+' FPS, slowest frame '+Math.round(w*1000)+' ms';n=s=w=0}}})():()=>{};
+function loop(ts){wakeSync();const raw=(ts-last)/1000||0,dt=Math.min(.05,raw);last=ts;slowCheck(raw);fpsTick(raw);zoomT=Math.max(0,zoomT-dt);if(state==='play'&&!(document.hidden&&save.bg)){if(hold>0)hold-=dt;else step(dt)}draw();requestAnimationFrame(loop)}
 
 // ---------- input ----------
 addEventListener('keydown',e=>{keys[e.code]=true;
