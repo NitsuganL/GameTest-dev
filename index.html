@@ -82,7 +82,7 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 /* UPGRADES and WEAPON PICK: tiles left, details right */
 .tabs{display:flex;gap:4px}.tabs button{border:0;border-bottom:3px solid transparent;background:none;padding:4px 10px;font:700 clamp(15px,2.8vh,19px) "Cinzel",Georgia,serif;color:var(--dim)}.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:#c22a3a}
 .two{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(224px,29vw,360px);gap:clamp(10px,2.4vw,34px);max-height:780px}
-.tg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(5px,1.1vh,10px);height:100%}.tg[hidden]{display:none}.tg.w{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(5px,1.1vh,10px);height:100%}.tg[hidden]{display:none}.tg.w{grid-template-columns:repeat(5,minmax(0,1fr))}.tg.r{grid-template-columns:repeat(3,minmax(0,1fr))}.tg.r .tl svg{width:clamp(34px,12vh,92px);height:clamp(34px,12vh,92px)}.tg.r .tl[aria-pressed=true]{background:#13212e}.need.ok{color:#9fe08a}.need.hint{color:var(--dim)}
 .tl{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,.9vh,8px);min-height:0;padding:5px 3px;background:var(--panel);text-align:center;font-size:clamp(12px,2.2vh,16px);line-height:1.1}
 .tl svg{width:clamp(24px,6.4vh,46px);height:clamp(24px,6.4vh,46px);color:var(--c)}
 .tl small{font-size:clamp(11px,1.9vh,14px);font-weight:500;color:var(--dim)}.tl small.pr{color:var(--cy)}.tl small.ok{color:#9fe08a}
@@ -157,7 +157,7 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 .rD .drank li{grid-template-columns:26px minmax(84px,150px) 74px minmax(16px,1fr) 100px}
 .chest{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.8vh,16px);padding:clamp(10px,3vh,28px) 18px;text-align:center;background:radial-gradient(ellipse at 50% 35%,rgba(229,176,76,.2),transparent 62%),rgba(13,9,13,.9);border:1px solid #e5b04c99;outline:1px solid #e5b04c44;outline-offset:-6px}
 .chest[hidden]{display:none}
-.chest>svg{width:clamp(96px,27vh,200px);height:auto;aspect-ratio:4/3;flex:none;overflow:visible;filter:drop-shadow(0 0 18px #ffb34766);transition:width .3s}.chest.spin>svg,.chest.open>svg{width:clamp(48px,10vh,84px)}
+.chest>svg{width:clamp(110px,30vh,230px);height:auto;aspect-ratio:6/5;flex:none;overflow:visible;filter:drop-shadow(0 0 18px #ffb34766);transition:width .3s}
 #bChest{width:min(100%,360px);font-size:clamp(16px,2.9vh,20px)}
 .cwin{position:relative;width:min(760px,94vw);height:152px;overflow:hidden;border:2px solid #3e5178;background:#0a0e1f;box-shadow:inset 0 0 30px #000}
 .cwin::before,.cwin::after{content:'';position:absolute;top:0;bottom:0;width:16%;z-index:2;pointer-events:none;background:linear-gradient(90deg,#0a0e1f,transparent)}.cwin::after{right:0;transform:scaleX(-1)}
@@ -174,7 +174,6 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 #fxc{position:fixed;z-index:30;pointer-events:none;display:none}
 .chest{min-height:min(47vh,350px);justify-content:center;overflow:hidden}
 .chest>svg{position:relative;z-index:1;transform-origin:50% 92%}
-.chest .lid{transform-origin:6px 22px;transition:none}
 .chest.wind #bChest{visibility:hidden}.chest.spin #bChest{display:none}.chest.spin{cursor:pointer}
 .chest.spin::after{content:'Tap to speed up';color:var(--dim);font-size:14px}.chest.spin.hurry::after{visibility:hidden}
 .chest.spin .rwin{border-color:color-mix(in srgb,var(--c,#e5b04c) 75%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--c,#e5b04c) 45%,transparent)}
@@ -190,12 +189,15 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 .prize{position:absolute;left:50%;top:50%;width:0;height:0;z-index:4;animation:chBob 3.4s 1s ease-in-out infinite}
 .prize .bst{position:absolute;left:-190px;top:-190px;width:380px;height:380px;color:var(--c);animation:chRays .5s ease-out both,chTurn 50s linear infinite}
 .prize .ctile{position:absolute;left:-45px;top:-53px;width:90px;box-shadow:0 0 0 2px var(--c),0 0 34px var(--c);animation:chPop .62s cubic-bezier(.2,.8,.3,1) both}
-.chest.cel-star .prize .bst,.chest.cel-skin .prize .bst{filter:drop-shadow(0 0 7px var(--c))}
+.chest.cel-star .prize .bst,.chest.cel-relic .prize .bst,.chest.cel-skin .prize .bst{filter:drop-shadow(0 0 7px var(--c))}
 .flash{position:absolute;left:-60px;right:-60px;top:-70px;bottom:-70px;z-index:6;pointer-events:none;background:radial-gradient(closest-side,#fff8e6,color-mix(in srgb,var(--c) 60%,transparent) 55%,transparent);animation:chFlash .45s ease-out both}
 #chR{position:relative;z-index:5}.chest.open #chR{padding-top:10px}
 .chest.open #chR small{animation:chIn .3s .16s both}.chest.open #chR b{animation:chSlam .38s .24s cubic-bezier(.2,.9,.3,1) both}.chest.open #chR>span{animation:chIn .35s .5s both}
-.chest.cel-skin.open #chR b{background:linear-gradient(90deg,#e0c8ff,#ffd27a,#ff8ad8,#e0c8ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:chSlam .38s .24s cubic-bezier(.2,.9,.3,1) both,celShine 2.5s linear infinite}
-.chest.cel-up{animation:chEdge 1.4s ease-out}.chest.cel-star,.chest.cel-skin{animation:chEdge 2.4s ease-out}
+.chest.cel-star.open #chR b,.chest.cel-skin.open #chR b{background:linear-gradient(90deg,#e0c8ff,#ffd27a,#ff8ad8,#e0c8ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:chSlam .38s .24s cubic-bezier(.2,.9,.3,1) both,celShine 2.5s linear infinite}
+.chest.cel-up{animation:chEdge 1.4s ease-out}.ctile.seal{justify-content:center;background:radial-gradient(circle at 50% 42%,#5a3fb0,#1a1036 72%);color:#cbb6ff}.ctile.seal b{font:700 54px/1 "Cinzel",Georgia,serif;color:#e6dcff;text-shadow:0 0 18px #a98bff}
+.chest.sealed .prize{animation:none}.chest.sealed .prize .ctile{animation:chPop .5s cubic-bezier(.2,.8,.3,1) both,chQuake 1.3s .2s linear both}.chest.sealed>svg{transform-origin:50% 88%;animation:chTrem .09s linear infinite alternate}.chest.cel-star .prize .ctile,.chest.cel-skin .prize .ctile{animation:chTurnUp .62s cubic-bezier(.2,.8,.3,1) both}
+@keyframes chQuake{0%{translate:0.0px 0.0px;rotate:-0.0deg}4%{translate:1.1px 0.0px;rotate:0.6deg}8%{translate:-1.2px 0.1px;rotate:-0.7deg}12%{translate:1.4px -0.2px;rotate:0.8deg}15%{translate:-1.6px 0.0px;rotate:-1.0deg}19%{translate:1.8px 0.4px;rotate:1.1deg}23%{translate:-2.0px -0.4px;rotate:-1.3deg}27%{translate:2.3px 0.0px;rotate:1.5deg}31%{translate:-2.5px 0.6px;rotate:-1.7deg}35%{translate:2.8px -0.8px;rotate:1.9deg}38%{translate:-3.0px 0.0px;rotate:-2.1deg}42%{translate:3.3px 1.0px;rotate:2.3deg}46%{translate:-3.6px -1.1px;rotate:-2.5deg}50%{translate:3.8px 0.0px;rotate:2.7deg}54%{translate:-4.1px 1.3px;rotate:-3.0deg}58%{translate:4.4px -1.5px;rotate:3.2deg}62%{translate:-4.7px 0.0px;rotate:-3.4deg}65%{translate:5.0px 1.7px;rotate:3.7deg}69%{translate:-5.3px -1.9px;rotate:-3.9deg}73%{translate:5.7px 0.0px;rotate:4.2deg}77%{translate:-6.0px 2.1px;rotate:-4.4deg}81%{translate:6.3px -2.3px;rotate:4.7deg}85%{translate:-6.6px 0.0px;rotate:-4.9deg}88%{translate:7.0px 2.6px;rotate:5.2deg}92%{translate:-7.3px -2.7px;rotate:-5.5deg}96%{translate:7.7px 0.0px;rotate:5.7deg}100%{translate:0.0px 0.0px;rotate:-0.0deg}}@keyframes chTrem{from{translate:-4px 0;rotate:-4deg}to{translate:4px -2px;rotate:4deg}}@keyframes chTurnUp{0%{transform:scale(1.5) scaleX(0)}45%{transform:scale(1.7)}100%{transform:scale(1.34)}}
+.chest.cel-relic,.chest.cel-star,.chest.cel-skin{animation:chEdge 2.4s ease-out}
 @keyframes chPop{0%{transform:scale(1.1)}28%{transform:scale(1.62) rotate(-3deg)}55%{transform:scale(1.26) rotate(1deg)}78%{transform:scale(1.38)}100%{transform:scale(1.34)}}
 @keyframes chBob{50%{transform:translateY(-4px)}}
 @keyframes chRays{from{opacity:0;scale:.2}to{opacity:.5;scale:1}}
@@ -206,14 +208,17 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 @keyframes chEdge{from{border-color:var(--c);box-shadow:0 0 46px var(--c)}}
 @keyframes celShine{to{background-position:-300% 0}}
 @media(prefers-reduced-motion:reduce){.chest,.chest *,.chest.open.more #bChest{animation:none!important}.flash{display:none}.prize .ctile{transform:scale(1.34)}.prize .bst{opacity:.5}}
-.chest.open>svg,.chest.spin>svg{filter:drop-shadow(0 0 14px #ffb347)}
-.chest[data-k=skin].open>svg{filter:drop-shadow(0 0 18px #a98bff)}.chest[data-k=star].open>svg{filter:drop-shadow(0 0 16px #4fc3ff)}
+#chT{margin:0;font-size:clamp(17px,3vh,24px);color:#ece2cf}.chest.spin #chT,.chest.open #chT{display:none}
+.chest[data-box=silver]{border-color:#b9c9e099;outline-color:#b9c9e044;background:radial-gradient(ellipse at 50% 35%,rgba(170,195,230,.24),transparent 62%),rgba(13,9,13,.9)}.chest[data-box=silver]>svg{filter:drop-shadow(0 0 20px #bcd4ff88)}.chest[data-box=silver] #chT{color:#d5e3f7}
+.chest[data-box=gold]{border-color:#ffd257;background:radial-gradient(ellipse at 50% 35%,rgba(255,200,80,.36),transparent 66%),rgba(13,9,13,.9)}.chest[data-box=gold]>svg{filter:drop-shadow(0 0 26px #ffc247aa)}.chest[data-box=gold] #chT{color:#ffd257}
+.chest[data-box=wood].open>svg,.chest[data-box=wood].spin>svg{filter:drop-shadow(0 0 14px #ffb347)}
+.chest[data-k=skin].open>svg,.chest[data-k=star].open>svg{filter:drop-shadow(0 0 18px #a98bff)}.chest[data-k=relic].open>svg{filter:drop-shadow(0 0 16px #4fc3ff)}
 #chR{display:none;margin:0;flex-direction:column}.chest.open #chR,.chest.spin #chR:not(:empty){display:flex}#chPrev{margin:0;flex:1 1 100%;font-size:14px;color:var(--dim)}#chPrev:empty{display:none}
 .cwin::before{left:0}#over{scrollbar-gutter:stable}
-.chest.open>svg{width:clamp(44px,8.6vh,64px)}.chest.more #bChest{order:1;min-height:44px;margin-top:4px}.chest #chPrev{order:2;flex:none}
+.chest.spin>svg,.chest.open>svg{width:clamp(64px,13vh,116px);margin-top:clamp(14px,3vh,26px)}.chest.more #bChest{order:1;min-height:44px;margin-top:4px}.chest #chPrev{order:2;flex:none}
 #chR small{text-transform:uppercase;letter-spacing:.14em;font-size:13px;font-weight:700}
 #chR b{font:700 22px "Cinzel",Georgia,serif;color:var(--ink)}#chR span{color:var(--dim)}
-.chest[data-k=boost] small,.chest[data-k=gold] small{color:#ff9a3a}.chest[data-k=star] small{color:#4fc3ff}.chest[data-k=up] small{color:#d9a441}.chest[data-k=skin] small{color:#c9a0ff}
+.chest[data-k=boost] small{color:#ff9a3a}.chest[data-k=relic] small{color:#4fc3ff}.chest[data-k=up] small{color:#d9a441}.chest[data-k=skin] small,.chest[data-k=star] small{color:#c9a0ff}
 .cwin{border:1px solid var(--line);background:#0d090d}.cwin::before,.cwin::after{background:linear-gradient(90deg,#0d090d,transparent)}
 .ctile{background:linear-gradient(#1c1318,color-mix(in srgb,var(--c) 22%,#0e090d))}.cmark{background:var(--ink);box-shadow:0 0 10px var(--ink)}
 .rwin{flex:none;width:100%}#chR{align-items:center}#chR small{letter-spacing:0;text-transform:none;font-size:15px}#chPrev{flex:none}
@@ -270,7 +275,7 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 /* BOSS CHEST (dev 0.9.19): the chest shakes and opens, cards slam down 1, 3 or 5 at a time around the first one */
 #loot{background:radial-gradient(ellipse at 50% 45%,rgba(10,6,12,.8),rgba(10,6,12,.95))}
 #loot .wrap{position:relative;max-width:1180px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2vh,18px)}
-#lootS{height:clamp(56px,13vh,110px)}#lootS svg{height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,200,90,.55))}#lootS .lid{transform-box:fill-box;transform-origin:8% 100%;transition:transform .18s cubic-bezier(.2,1.6,.4,1)}
+#lootS{height:clamp(84px,21vh,190px)}#lootS svg{height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,80,96,.6))}
 /* turning light rays and a flash behind the cards, stronger at 3 and again at 5 */
 #lootF{position:fixed;inset:0;overflow:hidden;pointer-events:none;--c:#d9a441;--o:.16}#lootF.n3{--c:#4fc3ff;--o:.26}#lootF.n5{--c:#ffc247;--o:.42}#lootF i{position:absolute;left:50%;top:50%;opacity:0}
 #lootF .ry{width:180vmax;height:180vmax;margin:-90vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 75%,transparent) 0 6deg,transparent 9deg 21deg,color-mix(in srgb,var(--c) 75%,transparent) 24deg);-webkit-mask:radial-gradient(#000,transparent 62%);mask:radial-gradient(#000,transparent 62%)}#lootF .ry.b{background:repeating-conic-gradient(#fff3 0 3deg,transparent 5deg 34deg,#fff3 36deg)}
@@ -283,16 +288,16 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 .lc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,250,230,.42) 50%,transparent 58%) 130% 0/260% 100% no-repeat;animation:ltShine 1.5s ease-out .35s backwards}#lootH.n5~#lootC .lc::after{animation:ltShine 2.6s ease-out .35s infinite}#lootH.n5~#lootC .lc{animation:chSlam .26s cubic-bezier(.3,0,.2,1.3) backwards,ltGlow 1.8s ease-in-out .6s infinite}
 .lc .pips i.on:not(:has(+i.on)){animation:ltPip .7s ease-in-out .45s 3}
 #lootS.wind svg{animation:ltShake .07s linear infinite alternate!important;scale:calc(1 + .07*var(--k,1))}#lootS svg{transition:scale .5s}#lootS.max svg{filter:drop-shadow(0 0 40px rgba(255,215,120,1))}
-#lootS.shut svg,#lootS.more svg{animation:ltShake .12s linear infinite alternate}#lootS.more svg{animation-delay:.3s}#lootS.open .lid{transform:rotate(-34deg) translateY(-3px)}#lootS.open svg{filter:drop-shadow(0 0 26px rgba(255,210,110,.95))}
+#lootS.shut svg,#lootS.more svg{animation:ltShake .12s linear infinite alternate}#lootS.more svg{animation-delay:.3s}#lootS.open svg{filter:drop-shadow(0 0 26px rgba(255,210,110,.95))}
 @keyframes ltShake{from{transform:rotate(-3deg) translateX(-1px)}to{transform:rotate(3deg) translateX(1px)}}
 #lootH{font-size:clamp(20px,min(5vh,7vw),40px);color:#ece2cf;margin:0;text-align:center}#lootH.n5{font-size:clamp(19px,min(6vh,6vw),50px)}#lootH.n3{color:#8fdcff}#lootH.n5{color:#ffd257;text-shadow:0 0 26px rgba(255,190,70,.7)}
 #lootC{display:flex;justify-content:center;align-items:stretch;gap:clamp(6px,1.4vw,18px);width:100%;min-height:clamp(170px,44vh,330px)}
 .lc{position:relative;flex:0 1 200px;min-width:0;display:flex;flex-direction:column;align-items:center;padding:12px 10px 16px;text-align:center;color:#d3c7b7;border:2px solid var(--c);outline:1px solid color-mix(in srgb,var(--c) 40%,transparent);outline-offset:-8px;background:linear-gradient(#2a1b22,#0e090d);box-shadow:0 14px 34px #000c,0 0 30px color-mix(in srgb,var(--c) 38%,transparent);animation:chSlam .26s cubic-bezier(.3,0,.2,1.3) backwards}.lc[hidden]{display:none}
-.lc .art{position:relative;flex:none;width:100%;height:clamp(76px,22vh,160px);display:grid;place-items:center;color:var(--c)}.lc .art>*{grid-area:1/1}.lc .bst{width:100%;height:100%;opacity:.55}.lc .ic svg{display:block;width:clamp(34px,9vh,68px);height:clamp(34px,9vh,68px);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c) 70%,transparent))}
+.lc .art{position:relative;flex:none;width:100%;height:clamp(76px,22vh,160px);display:grid;place-items:center;color:var(--c)}.lc .art>*{grid-area:1/1}.lc .ic{position:relative;z-index:1}.lc .bst{width:100%;height:100%;opacity:.55}.lc .ic svg{display:block;width:clamp(34px,9vh,68px);height:clamp(34px,9vh,68px);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c) 70%,transparent))}
 .lc .t{font:700 clamp(14px,2.6vh,19px)/1.1 "Cinzel",Georgia,serif;color:#ece2cf}.lc .lv{margin-top:3px;font-size:14px;font-weight:700;color:var(--c)}.lc .delta{margin:5px 0 0;font-size:14px;line-height:1.2;font-weight:700;color:#9fe08a}
 .lc .pips{display:flex;justify-content:center;gap:5px;margin-top:auto;padding-top:9px}.lc .pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--c);opacity:.5}.lc .pips i.on{background:var(--c);opacity:1}
 #bLoot{min-width:min(280px,70vw)}#bLoot:disabled{opacity:.25}
-@media (prefers-reduced-motion:reduce){.lc,.lc::after,.lc .pips i,#lootS svg,#lootH,#lootF i{animation:none!important}.lc::after{display:none}#lootS .lid{transition:none}}
+@media (prefers-reduced-motion:reduce){.lc,.lc::after,.lc .pips i,#lootS svg,#lootH,#lootF i{animation:none!important}.lc::after{display:none}}
 @media (max-height:520px) and (orientation:landscape){#loot{padding-top:8px;padding-bottom:8px}#loot .wrap{gap:5px}#lootS{height:44px}#lootC{min-height:180px}.lc{padding:7px 8px 10px;outline-offset:-6px}.lc .art{height:19vh}.lc .lv,.lc .delta{font-size:12.5px;margin-top:2px}.lc .pips{padding-top:5px}.lc .pips i{width:7px;height:7px}#bLoot{min-height:40px;padding:2px 20px}}
 @media (orientation:portrait) and (max-width:600px){#lootS{height:clamp(48px,9vh,84px)}#lootC{flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:min(58vh,480px)}.lc{flex:none;width:100%;max-width:420px;display:grid;grid-template-columns:62px 1fr;column-gap:12px;justify-items:start;align-content:center;min-height:clamp(70px,10.4vh,90px);padding:8px 14px 9px 8px;text-align:left;outline-offset:-6px}.lc>*{grid-column:2}.lc .art{grid-column:1;grid-row:1/span 5;align-self:center;height:62px}.lc .ic svg{width:32px;height:32px}.lc .t{font-size:16px}.lc .lv,.lc .delta{margin-top:1px;font-size:13px;line-height:1.15}.lc .pips{position:absolute;top:14px;right:16px;padding:0;gap:4px}.lc .pips i{width:7px;height:7px}}
 #lvl{background:radial-gradient(ellipse at 50% 45%,rgba(10,6,12,.8),rgba(10,6,12,.95))}
@@ -341,11 +346,11 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
       <button class="go" id="bStart">Play</button>
       <div class="mnav"><button id="bUpg">Upgrades<span id="mUp"></span></button><button id="bSkins">Characters<span id="mSk"></span></button><button id="bSet">Settings<span>Help, sound, save</span></button><button id="bInstall" hidden>Install app<span>Play offline</span></button></div>
     </div>
-    <p class="mT" role="status"><span class="coins" id="mCoins"></span><span id="mBest"></span><span id="mBoost"></span></p>
+    <p class="mT" role="status"><span class="coins" id="mCoins"></span><span id="mBest"></span><span id="mRel"></span><span id="mBoost"></span></p>
     <button class="mC" id="bSkinBox"></button><span class="mV" id="mVer"></span></section>
   <section class="ov" id="upg"><div class="sc">
-    <div class="hd"><button class="back">Back</button><h2>Upgrades</h2><div class="tabs" role="tablist" aria-label="Shop sections"><button role="tab" id="tU" aria-controls="pU">Powers</button><button role="tab" id="tW" aria-controls="pW">Weapons</button></div><span class="coins" id="uCoins" role="status"></span></div>
-    <div class="two"><div><div id="pU" class="tg" role="tabpanel" aria-labelledby="tU"></div><div id="pW" class="tg w" role="tabpanel" aria-labelledby="tW" hidden></div></div><div class="det fr" id="udet"></div></div>
+    <div class="hd"><button class="back">Back</button><h2>Upgrades</h2><div class="tabs" role="tablist" aria-label="Shop sections"><button role="tab" id="tU" aria-controls="pU">Powers</button><button role="tab" id="tW" aria-controls="pW">Weapons</button><button role="tab" id="tR" aria-controls="pR">Relics</button></div><span class="coins" id="uCoins" role="status"></span></div>
+    <div class="two"><div><div id="pU" class="tg" role="tabpanel" aria-labelledby="tU"></div><div id="pW" class="tg w" role="tabpanel" aria-labelledby="tW" hidden></div><div id="pR" class="tg r" role="tabpanel" aria-labelledby="tR" hidden></div></div><div class="det fr" id="udet"></div></div>
   </div></section>
   <section class="ov" id="skins"><div class="sk">
     <div class="hd"><button class="back">Back</button><h2>Characters</h2><span id="sCount"></span><span class="coins" id="sCoins" role="status"></span></div>
@@ -389,13 +394,13 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
   </div></section>
   <section class="ov" id="vchoice" role="dialog" aria-modal="true" aria-labelledby="vcT"><div class="wrap">
     <h2 id="vcT">Ten minutes survived</h2><p class="sub" id="vcS"></p>
-    <div class="tcs"><button class="tc new" id="bClaim" style="--c:#e5b04c"><span class="art"><span class="ic"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 9c0-4 3-6 8-6s8 2 8 6h-6V8H8v1zM2 10.500h6V13h4v-2.500h6V17H2z"/></svg></span></span><span class="t">Claim victory</span><span class="lv">Two chest spins</span><span class="d">End the run now and spin the treasure chest twice.</span></button>
-     <button class="tc" id="bEndless" style="--c:#ff5a62"><span class="art"><span class="ic"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1C5 1 2 4.500 2 9c0 2.500 1 4 3 5v4h10v-4c2-1 3-2.500 3-5 0-4.500-3-8-8-8zM6.800 11.500a2 2 0 110-4 2 2 0 010 4zm6.400 0a2 2 0 110-4 2 2 0 010 4z"/></svg></span></span><span class="t">Keep fighting</span><span class="lv">Endless mode</span><span class="d">A boss comes every 90 seconds. You can still claim victory later from the pause menu.</span></button></div>
+    <div class="tcs"><button class="tc new" id="bClaim" style="--c:#e5b04c"><span class="art"><span class="ic"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 9c0-4 3-6 8-6s8 2 8 6h-6V8H8v1zM2 10.500h6V13h4v-2.500h6V17H2z"/></svg></span></span><span class="t">Claim victory</span><span class="lv">Wooden and silver chest</span><span class="d">End the run now with 3 prizes: 1 wooden, 2 silver.</span></button>
+     <button class="tc" id="bEndless" style="--c:#ff5a62"><span class="art"><span class="ic"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1C5 1 2 4.500 2 9c0 2.500 1 4 3 5v4h10v-4c2-1 3-2.500 3-5 0-4.500-3-8-8-8zM6.800 11.500a2 2 0 110-4 2 2 0 010 4zm6.400 0a2 2 0 110-4 2 2 0 010 4z"/></svg></span></span><span class="t">Keep fighting</span><span class="lv">Endless mode</span><span class="d">Last until 20:00 for a golden chest with 3 prizes. A boss comes every 90 seconds, and you can claim victory later from the pause menu.</span></button></div>
   </div></section>
   <section class="ov" id="over"><div class="ro">
     <div class="rl"><div class="rT"><h2 id="oT"></h2><p id="oS"></p></div><div class="stats" id="oStats"></div><div class="rB"><button class="go" id="bAgain">Play again</button><button id="bMenu">Return to menu</button></div></div>
     <div class="rr"><div class="chest" id="chest" hidden>
-      <svg viewBox="0 0 64 48" aria-hidden="true"><g class="lid"><path d="M6 22 Q32 2 58 22Z" fill="#7a4a24" stroke="#1a0e06" stroke-width="3"/><rect x="6" y="19" width="52" height="5" fill="#d9a441"/></g><rect x="6" y="24" width="52" height="21" fill="#5a3418" stroke="#1a0e06" stroke-width="3"/><rect x="6" y="24" width="52" height="4" fill="#d9a441"/><rect x="28" y="21" width="8" height="12" fill="#d9a441" stroke="#1a0e06" stroke-width="2"/></svg>
+      <svg viewBox="-66 -84 132 110" aria-hidden="true"></svg><h3 id="chT"></h3>
       <button class="go" id="bChest">Spin the chest</button>
       <div class="cwin rwin" id="rwin" aria-hidden="true"><div class="cstrip" id="rstrip"></div><i class="stk"></i><div class="cmark"><i></i></div></div><p id="chR" aria-live="polite"></p><p id="chPrev"></p>
     </div>
@@ -409,7 +414,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=69;const GAME_LABEL='0.9.19';
+const GAME_VER=70;const GAME_LABEL='0.9.20';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -627,6 +632,16 @@ Object.assign(NEW,{
  sword:G('translate(16.8 23.2) rotate(-45) scale(.94)',P('#d62f16',F1(1,1),'stroke-width="3"')+N('#ff8a22',F1(.87,.66))+N('#fff3c4',F1(.72,.32))),
  smite:`<g stroke="none"><path fill="#ffcf4a" opacity=".28" d="M6-1H34V31H6z"/><path fill="#ffd95e" opacity=".55" d="M10-1H30V31H10z"/></g>`+`<ellipse cx="20" cy="31" rx="18.5" ry="7.3" stroke="#ffc233" stroke-width="2.6"/>`+E('#ffdf7a',20,31,14,5.2)+N('#ffe99a','M13-1H27V31a7 2.6 0 01-14 0z')+E('#fffdf0',20,31,9.5,3.4)+N('#ffffff','M16.3-1H23.7V31.5a3.7 1.4 0 01-7.4 0z')+N('#fff6cf','M10 29L2.5 22 12 26.5z M30 29L37.5 22 28 26.5z M13.5 26L9 17 16 24.5z M26.5 26L31 17 24 24.5z'),
  cleave:[[.62,.86,.4],[.31,.93,.7]].map(([a,s,o])=>G(`translate(20.5 20.5) rotate(${-135-a*57.3}) scale(${s})`,`<g opacity="${o}">${N('#1fa3b3','M-7-4.5L10-5.5 24 0 10 5-7 4.5z')}</g>`)).join('')+G('translate(20.5 20.5) rotate(-135)',P('#1b2a34','M-23.5 0L-21-3.2-18.5-1.7H-12.5L-15.5-9.5-8.5-4.8 0-5.6 2-3.7 9-5.2 11-3.4 16.5-4.2 25 0 16.5 4.2 13 3 8 5.2 5 3.6-8.5 4.8-15.5 9.5-12.5 1.7H-18.5L-21 3.2z','stroke="#36e6f7" stroke-width="1.7" paint-order="normal"')+N('#4a6678','M-7.5-3.3L-.5-4.1 1.5-2.2 8.5-3.7 10.5-1.9 16-2.6 21.5 0H-7.5z')+[[-4.5,1.2],[-.8,1.2],[6,1],[9.7,1]].map(([x,y])=>O('#7ff8ff',x,y,1.35)).join(''))});
+// relics and the newer next-run boosts (dev 0.9.20)
+Object.assign(NEW,{
+ rkey:G('rotate(38 20 20)',L('#e9dcc0',3.8,'M20 18V38')+L('#e9dcc0',3.6,'M20 30.500H27M20 37H28.500')+P('#efe4cc','M20 -1C13 -1 9.500 3.500 10 9 10.200 12 12 13.500 13.500 14.500L14 19H26L26.500 14.500C28 13.500 29.800 12 30 9 30.500 3.500 27 -1 20 -1z')+N('#c4b393','M24 0C28 2.500 28.500 7 27.500 10.500 26.500 13 25 13.500 24.800 14.500L24.300 18H22C26 12 26.500 5 24 0z')+N('#1a0c12','M12.500 8.500C13 6 18 6.500 18.300 9 18.300 12 13 12.500 12.500 8.500z M27.500 8.500C27 6 22 6.500 21.700 9 21.700 12 27 12.500 27.500 8.500z M20 11.500L18.400 14.500H21.600z')+O('#4fc3ff',15.600,9,1.300)+O('#4fc3ff',24.400,9,1.300)),
+ rlantern:L('#c9a04a',2.6,'M12 11C12 -1 28 -1 28 11')+P('#3b2d49','M10 14L14 8H26L30 14z')+P('#123247','M11 14H29L31 31H9z')+N('#1e5a78','M13 16H27L28.500 29H11.500z')+N('#4fd8ff','M20 15C25 20 26 23 25 26 24 29 16 29 15 26 14 23 17 21 17 18.500 18.500 19.500 19 17.500 20 15z')+N('#e6fcff','M20 20.500C22.500 23 23 25 22 27 21 28 18.500 28 18 26.500 17.700 24.500 19.500 23.500 20 20.500z')+L('#c9a04a',1.800,'M15 14.500L13.500 30.500M25 14.500L26.500 30.500')+P('#3b2d49','M7 31H33V37H7z')+N('#6d5688','M9 32.500H31V34H9z'),
+ rheart:P('#4aa3e0',HEART)+N('#c9f0ff','M6 15C6 10 9 7.500 12.500 7.800 10 11 11 16 20 35 11 28 6 21 6 15z')+N('#8ad2f7','M12.500 7.800C16 8 18.500 10 20 13L20 35C12 20 10 12 12.500 7.800z')+N('#2a6fb0','M20 36C32 27 37 21 37 14c0-1.500-.4-3-1-4.200C32 18 27 27 20 36z')+`<path d="M20 12V28M13 16L27 24M27 16L13 24M17.500 13.500L20 16 22.500 13.500M17.500 26.500L20 24 22.500 26.500" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+ rbell:L('#8a6a3a',3,'M15 5C15 0 25 0 25 5')+O('#4a3a2a',20,34,4.200,1)+P('#c08a34','M20 4C28 4 30.500 11 31 18 31.300 24 33 27 37 30V33H3V30C7 27 8.700 24 9 18 9.500 11 12 4 20 4z')+N('#f0c977','M18 6C12.500 7 11.500 13 11.300 18 11 24 9.500 27.500 7 30H12C15 24 13 12 18 6z')+N('#7d5418','M25 6C28 9 28.800 14 29 18.500 29.300 24 31 27.500 33.500 30H28C27 22 28 13 25 6z')+N('#5a3a10','M5 30H35V31.500H5z')+`<path d="M21 9L18.500 14 22 17.500 19.500 23" stroke="#3a240a" stroke-width="1.800" stroke-linecap="round"/>`,
+ rcrown:P('#4a2f63','M3 10L11 18 14 4 20 15 26 4 29 18 37 10 33 32H7z')+N('#8a63b8','M4.500 13L11.500 20.500 14.500 8 16 11C14 18 12 24 12.500 30H8.500z')+P('#2c1a3d','M6.500 29H33.500V37H6.500z')+N('#6d4a94','M8 30.500H32V32H8z')+P('#ff3a4e','M20 20L24 25.500 20 31 16 25.500z','stroke-width="2"')+N('#ffb0b8','M20 21.500L17.500 25.500H20z')+O('#ff3a4e',3,9,2.400,1)+O('#ff3a4e',37,9,2.400,1)+O('#ff3a4e',14,3.500,2.400,1)+O('#ff3a4e',26,3.500,2.400,1),
+ rbane:P('#d9c9a2','M20 9C9 9 4 15 5 23 5.500 28 9 30 11.500 31L12.500 38H27.500L28.500 31C31 30 34.500 28 35 23 36 15 31 9 20 9z')+N('#a8956c','M27 10.500C33 13 34.500 18 33.500 23 32.500 28 29 28.500 27 30L26 36.500H23C30 28 31 18 27 10.500z')+N('#2a1218','M9 21L17.500 23.500C17.500 28.500 10 29 9 21z M31 21L22.500 23.500C22.500 28.500 30 29 31 21z M20 27L18 31H22z')+P('#efe4cc','M4 17C-1 13 -1 6 3 2 4 7 7 10 10 12z M36 17C41 13 41 6 37 2 36 7 33 10 30 12z')+P('#dfe8f2','M17.600 -1H22.400V20L20 25 17.600 20z')+N('#9fb0c4','M20 -1H22.400V20L20 25z')+L('#d9a441',2.800,'M14.500 3H25.500'),
+ bEarly:N('#ffd257','M18.700 1h2.600v6h-2.600z M4 8.500L5.900 6.700 10.200 11 8.400 12.800z M36 8.500L34.100 6.700 29.800 11 31.600 12.800z')+P('#ff9a3a','M6 29A14 14 0 0134 29z')+N('#ffe08a','M10 29A10 10 0 0120 19V29z')+P('#5b2f6a','M1 29H39V37H1z')+N('#8a5aa0','M3 30.500H37V32H3z')+P('#8be36b','M20 13L28 22H23.500V34H16.500V22H12z'),
+ bbone:P('#6d5688','M20 1L36 7V19C36 29 29 35.500 20 39 11 35.500 4 29 4 19V7z')+N('#4a3862','M20 4.500L33 9.300V19C33 27.500 27.500 32.700 20 35.800z')+[45,-45].map(a=>G(`rotate(${a} 20 19.500)`,P('#efe4cc','M18 9.500C16 9.500 14.500 7.500 15.500 6 16.500 4.500 18.500 5 20 6.500 21.500 5 23.500 4.500 24.500 6 25.500 7.500 24 9.500 22 9.500V29.500C24 29.500 25.500 31.500 24.500 33 23.500 34.500 21.500 34 20 32.500 18.500 34 16.500 34.500 15.500 33 14.500 31.500 16 29.500 18 29.500z','stroke-width="2.200"'))).join('')});
 for(const[a,b]of Object.entries({health:'hp',power:'dmg',speed:'spd',reach:'area',wisdom:'xpg',projectile:'pspd',cooldown:'cdr',heal:'regen'}))NEW[a]=NEW[b];
 return NEW})();
 // canvas copies of the same icons for the in-game bar
@@ -768,7 +783,7 @@ console.assert(need(1)===7&&need(10)===54,'xp curve');
 
 // ---------- save ----------
 const KEY=DEV_CH?'overclock-v1-dev':'overclock-v1';// the dev copy has its own save
-let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins:{},skin:'default'};
+let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins:{},skin:'default',rel:{},relic:'',boost:[]};
 // Dark Lord (key 'default', formerly Bone Sovereign) is free; the others only come from end-of-run treasure chests (or the dev code)
 const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1,price:3000},pyro:{name:'Pyromancer',price:1500},fallen:{name:'The Fallen Sorcerer',chest:1,price:3000},archangel:{name:'Archangel',chest:1,price:3000},wraith:{name:'Frost Wraith',price:2000},astral:{name:'Astral Herald',chest:1,price:3000},countess:{name:'Blood Countess',chest:1,price:3000},revenant:{name:'Dread Revenant',chest:1,price:3000},wanderer:{name:'Azure Wanderer',price:2500}};
 // skin buffs (owner's request, dev 0.7.4): one general buff per skin while it is equipped, never tied to a weapon; [label, change to the stats in calc()]
@@ -787,16 +802,26 @@ const buffTxt=k=>SKIN_BUFF[k][0](MSTM(k));
 // skins with chest:1 are spin-only (end-of-run chest and the mystery skin case). Skins won earlier stay owned either way.
 const SPIN=k=>!!SKINS[k].chest;
 const owned=k=>!(SKINS[k].chest||SKINS[k].price)||!!save.skins[k];
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{...s.up},unlock:{missiles:1,...s.unlock},skins:{...s.skins}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{...s.up},unlock:{missiles:1,...s.unlock},skins:{...s.skins},rel:{...s.rel},boost:[].concat(s.boost||[])}}catch(e){}// boost: older saves held a single one
 if(!save.won||typeof save.won!=='object'||Array.isArray(save.won))save.won=save.best>=600?{cave:1}:{};// maps beaten, each unlocks its Frenzy mode (dev 0.8.4); older saves only knew the cave
 if((save.skinV||0)<2){save.skinV=2;save.skin='default'}// one-time switch of older saves to the new default skin
 // debug mode (menu toggle, or #debug in the address): everything unlocked and nothing saved; realSave holds the real progress to restore when it is turned off
 // owner's request (dev 0.9.1): on by default on the dev site only; turning it off there is remembered (DBGKEY)
 const DBGKEY='dl-dev-debug';
 let DEBUG=location.hash==='#debug',realSave=null;if(DEV_CH&&!DEBUG)try{DEBUG=localStorage.getItem(DBGKEY)!=='off'}catch(e){DEBUG=true}
-const unlockAll=s=>({...s,coins:99999,unlock:Object.fromEntries(Object.keys(WP).map(k=>[k,1])),up:Object.fromEntries(SHOP.map(it=>[it.id,it.max])),skins:Object.fromEntries(Object.keys(SKINS).map(k=>[k,1])),won:Object.fromEntries(Object.keys(MAPS).map(k=>[k,1]))});
+// RELICS (owner's request, dev 0.9.20): permanent finds from end-of-run chests, levels 1 to 3; one is worn per run (save.relic). d: what it does at a level, e: the short version
+const RELICS={
+ rkey:{name:'Skeleton Key',d:l=>`Boss chests always give at least 3 upgrades, with a ${[10,20,35][l-1]}% chance of 5.`,e:l=>[10,20,35][l-1]+'% for 5'},
+ rlantern:{name:'Soul Lantern',d:l=>`${[12,18,25][l-1]}% of slain enemies release a soul that hunts another enemy.`,e:l=>[12,18,25][l-1]+'% souls'},
+ rheart:{name:'Frozen Heart',d:l=>`When you are hit, nearby enemies freeze for ${[1.5,2,2.5][l-1]} seconds. Works every ${[12,10,8][l-1]} seconds.`,e:l=>`${[1.5,2,2.5][l-1]}s every ${[12,10,8][l-1]}s`},
+ rbell:{name:'Grave Bell',d:l=>`Every ${[60,50,40][l-1]} seconds it tolls, slaying the weak enemies around you and badly hurting the big ones.`,e:l=>`every ${[60,50,40][l-1]}s`},
+ rcrown:{name:'Cursed Crown',d:l=>`Deal ${[40,50,60][l-1]}% more damage, but take 25% more.`,e:l=>`+${[40,50,60][l-1]}% damage`},
+ rbane:{name:"Giant's Bane",d:l=>`Deal ${[30,45,60][l-1]}% more damage to bosses.`,e:l=>`+${[30,45,60][l-1]}% to bosses`}};
+const RL=k=>save.rel[k]||0,rel=k=>R.relic===k?R.rl:0;// owned level; level while worn in this run
+const unlockAll=s=>({...s,coins:99999,unlock:Object.fromEntries(Object.keys(WP).map(k=>[k,1])),up:Object.fromEntries(SHOP.map(it=>[it.id,it.max])),skins:Object.fromEntries(Object.keys(SKINS).map(k=>[k,1])),won:Object.fromEntries(Object.keys(MAPS).map(k=>[k,1])),rel:Object.fromEntries(Object.keys(RELICS).map(k=>[k,3]))});
 if(DEBUG){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
 if(!SKINS[save.skin]||!owned(save.skin))save.skin='default';
+if(!RL(save.relic))save.relic='';
 Z=Math.min(1.8,Math.max(.6,+save.zoom||1));
 const store=()=>{if(DEBUG)return;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 // Lich ward was merged into Armor (formerly Obsidian mantle): older saves keep the higher of the two levels and get back the gold paid for the other
@@ -805,30 +830,36 @@ if('dr' in save.up){const a=save.up.armor||0,d=save.up.dr||0,paid=(b,n)=>{let s=
 const U=id=>save.up[id]||0;
 const cost=it=>Math.round(it.base*(1+U(it.id)*.8));
 
-// ---------- end-of-run treasure chest: earned by surviving 5:00, better odds for a full 10:00 run ----------
+// ---------- end-of-run chests: wooden for surviving 5:00, silver for winning at 10:00, golden for lasting to 20:00 in Endless ----------
 // boosts last one run: [name, text, stat key in S, multiplier]; 'wpn' starts the chosen weapon at level 2
 const BOOSTS={wpn:['Head start','Your starting weapon begins at level 2'],xp:['Extra XP','+50% experience','xpm',1.5],spd:['Extra speed','+15% move speed','spd',1.15],
- cd:['Faster cooldowns','-15% cooldowns','cdm',.85],dmg:['Extra damage','+20% damage','dmg',1.2],hp:['Extra health','+25% max health','maxhp',1.25],gold:['Extra gold','+50% gold','coinm',1.5]};
-// chest rework (dev 0.7.6): Common = next-run boost or a gold pouch (half each), Rare = free upgrade level,
-// Epic = mastery star for a skin (the one worn, else another owned one), Legendary = a skin not owned yet; once all are owned that chance goes to the mastery star (owner's request, dev 0.9.16: no gold jackpot)
-// spins stack (owner's request, dev 0.8.2): 1 for surviving 5:00 ('half' odds) and a 2nd for winning ('full' odds); the harder graveyard has better odds (half2 / full2)
-const CHEST_ODDS={half:{boost:.60,up:.28,star:.10,skin:.02},full:{boost:.30,up:.37,star:.25,skin:.08},half2:{boost:.45,up:.33,star:.17,skin:.05},full2:{boost:.15,up:.37,star:.33,skin:.15}};
-const chestOdds=full=>CHEST_ODDS[(full?'full':'half')+(MAP==='grave'?'2':'')];
-for(const o of Object.values(CHEST_ODDS))console.assert(Math.abs(o.boost+o.up+o.star+o.skin-1)<1e-9,'chest odds');
-const chestTier=o=>{const r=Math.random();return r<o.skin?'skin':r<o.skin+o.star?'star':r<o.skin+o.star+o.up?'up':'boost'};
+ cd:['Faster cooldowns','-15% cooldowns','cdm',.85],dmg:['Extra damage','+20% damage','dmg',1.2],hp:['Extra health','+25% max health','maxhp',1.25],gold:['Extra gold','+50% gold','coinm',1.5],
+ lvl:['Early Riser','Start at level 3 with 2 upgrade picks'],luck:["Fate's Favor",'2 extra rerolls'],bone:['Bone Shield','Blocks the first 3 hits']};
+// prizes (owner's table, dev 0.9.20): Common = next-run boost (several different ones can wait; no gold any more), Rare = free upgrade level, Epic = relic (again = a level higher),
+// Legendary = a new character, or a mastery star (for the one worn, else another owned one). When nothing is left to win, the prize falls one step down
+// chests stack: wooden gives 1 prize, silver 2, golden 3, one roulette spin each; the harder graveyard has better odds (the '2' rows)
+const CHEST_ODDS={wood:{boost:.40,up:.30,relic:.20,star:.05,skin:.05},silver:{boost:.17,up:.28,relic:.30,star:.12,skin:.13},gold:{boost:.05,up:.20,relic:.35,star:.15,skin:.25},
+ wood2:{boost:.28,up:.30,relic:.26,star:.08,skin:.08},silver2:{boost:.10,up:.24,relic:.33,star:.14,skin:.19},gold2:{boost:.03,up:.12,relic:.33,star:.17,skin:.35}},PRIZES={wood:1,silver:2,gold:3};
+const BOXN={wood:'Wooden chest',silver:'Silver chest',gold:'Golden chest'};
+const boxesFor=(t,win)=>[...(t>=300?['wood']:[]),...(win||t>=600?['silver']:[]),...(win&&t>=1200?['gold']:[])].flatMap(b=>Array(PRIZES[b]).fill(b));
+const chestOdds=box=>CHEST_ODDS[box+(MAP==='grave'?'2':'')];
+for(const o of Object.values(CHEST_ODDS))console.assert(Math.abs(o.boost+o.up+o.relic+o.star+o.skin-1)<1e-9,'chest odds');
+const chestTier=o=>{let r=Math.random();for(const k of['skin','star','relic','up'])if((r-=o[k])<0)return k;return'boost'};
 const pickR=a=>a[Math.random()*a.length|0];
-function openChest(full){
- const o=chestOdds(full),locked=Object.keys(SKINS).filter(k=>!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
+function openChest(box){
+ const o=chestOdds(box),locked=Object.keys(SKINS).filter(k=>!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
  const mast=owned(save.skin)&&MST(save.skin)<3?[save.skin]:Object.keys(SKINS).filter(k=>owned(k)&&MST(k)<3);
  let k=chestTier(o);
  if(k==='skin'&&!locked.length)k='star'; // every character owned
- if(k==='star'&&!mast.length)k='up';   // nothing left to win: fall back down the table
+ const rs=Object.keys(RELICS).filter(x=>RL(x)<3),bs=Object.keys(BOOSTS).filter(x=>!save.boost.includes(x));
+ if(k==='star'&&!mast.length)k='relic';   // nothing left to win: fall back down the table
+ if(k==='relic'&&!rs.length)k='up';
  if(k==='up'&&!open.length)k='boost';
- if(k==='skin'){const s=pickR(locked);save.skins[s]=1;return{k,full,id:s,tier:'Legendary',t:'New character: '+SKINS[s].name,d:'Play them from the Characters menu.'}}
- if(k==='star'){const s=pickR(mast);save.mast={...(save.mast||{}),[s]:MST(s)+1};return{k,full,id:s,tier:'Epic',t:'Mastery star: '+SKINS[s].name,d:`Buff is now ${buffTxt(s)} (${MST(s)} of 3 stars).`}}
- if(k==='boost'&&(save.boost||Math.random()<.5)){const n=Math.round((150+Math.random()*250)/10)*10;save.coins+=n;return{k:'gold',full,id:n,tier:'Common',t:'Gold pouch: '+n+' gold',d:'Added to your gold.'}}
- if(k==='up'){const it=pickR(open);save.up[it.id]=U(it.id)+1;return{k,full,id:it.id,tier:'Rare',t:'Upgrade table: '+it.name,d:'Raised to level '+U(it.id)+' for free.'}}
- const b=pickR(Object.keys(BOOSTS));save.boost=b;return{k,full,id:b,tier:'Common',t:'Next-run boost: '+BOOSTS[b][0],d:BOOSTS[b][1]+' for your next run.'}
+ if(k==='skin'){const s=pickR(locked);save.skins[s]=1;return{k,box,id:s,tier:'Legendary',t:'New character: '+SKINS[s].name,d:'Play them from the Characters menu.'}}
+ if(k==='star'){const s=pickR(mast);save.mast={...(save.mast||{}),[s]:MST(s)+1};return{k,box,id:s,tier:'Legendary',t:'Mastery star: '+SKINS[s].name,d:`Buff is now ${buffTxt(s)} (${MST(s)} of 3 stars).`}}
+ if(k==='relic'){const x=pickR(rs),l=RL(x)+1;save.rel[x]=l;const auto=!save.relic;if(auto)save.relic=x;return{k,box,id:x,tier:'Epic',t:(l>1?'Relic level '+l+': ':'New relic: ')+RELICS[x].name,d:RELICS[x].d(l)+(auto?' Worn from your next run.':l>1?'':' Wear it from Upgrades, Relics.')}}
+ if(k==='up'){const it=pickR(open);save.up[it.id]=U(it.id)+1;return{k,box,id:it.id,tier:'Rare',t:'Upgrade table: '+it.name,d:'Raised to level '+U(it.id)+' for free.'}}
+ const b=pickR(bs.length?bs:Object.keys(BOOSTS));if(bs.length)save.boost.push(b);return{k,box,id:b,tier:'Common',t:'Next-run boost: '+BOOSTS[b][0],d:BOOSTS[b][1]+(b==='bone'||b==='lvl'||b==='wpn'?' in your next run.':' for your next run.')}
 }
 
 // ---------- audio ----------
@@ -917,15 +948,17 @@ const joy={on:0,x0:0,y0:0,dx:0,dy:0,id:null};
 function calc(){const p=k=>R.p[k]||0;
  S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen')+.15*U('regen'),
   dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet'))*(1+.1*U('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi')+U('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed'),crit:.04*U('crit')};
- const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3];
+ for(const k of R.boost){const b=BOOSTS[k];if(b[2])S[b[2]]*=b[3]}
+ if(rel('rcrown')){S.dmg*=1.3+.1*R.rl;S.dr*=1.25}
  {const sb=SKIN_BUFF[save.skin];if(sb)sb[1](S,MSTM(save.skin))}// the equipped skin's buff
  const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
 function newRun(){setMap(save.map);
- R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost==='wpn'?2:1},p:{},boost:save.boost,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
+ R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost.includes('wpn')?2:1},p:{},boost:save.boost,relic:RL(save.relic)?save.relic:'',rl:RL(save.relic),rcd:0,souls:[],bone:0,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
   x:0,y:0,hp:0,inv:0,face:1,moving:0,pu:{},en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smq:0,db:[],shots:[],acid:[],globs:[],web:0,nn:0,
   acc:0,bossAt:[120,240,360,480],jug:0,rerolls:U('luck'),revived:0,blade:0,auraT:0,cds:{},queue:0,shake:0,toast:null,fz:save.fz&&save.won[MAP]?1:0};
+ if(R.boost.includes('lvl')){R.lvl=3;R.queue=2}if(R.boost.includes('luck'))R.rerolls+=2;if(R.boost.includes('bone'))R.bone=3;if(R.relic==='rbell')R.rcd=[60,50,40][R.rl-1];
  calc();R.hp=S.maxhp;
- if(R.boost){delete save.boost;store();toast('Boost: '+BOOSTS[R.boost][0])}// a boost is spent by the run it starts
+ if(R.boost.length){save.boost=[];store();toast((R.boost.length>1?'Boosts: ':'Boost: ')+R.boost.map(b=>BOOSTS[b][0]).join(', '))}// boosts are spent by the run they start
 }
 const toast=text=>R.toast={text,t:3};
 function spawn(type,a0){
@@ -1061,7 +1094,7 @@ function beamLine(ox,oy,a,len,hw,d,main,linger){// holy beam: damage every enemy
  for(let i=0;i<(main?6:2)&&R.fx.length<FXMAX;i++){const t=Math.random()*len,s=20+Math.random()*40,q=Math.random()<.5?1:-1;// light motes drifting off the beam
   R.fx.push({k:'sp',x:ox+cx*t,y:oy+cy*t,vx:-cy*s*q,vy:cx*s*q,life:.45,L:.45,col:'#fff1a8'})}}
 const kfmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(Math.round(n));
-function dmg(e,amt,dot){if(e.dead)return;const cr=S.crit>0&&Math.random()<S.crit,v=amt*S.dmg*(cr?2:1);logDmg(Math.min(v,Math.max(0,e.hp)));e.hp-=v;e.flash=.08;// dot: damage-over-time tick, never knocks back
+function dmg(e,amt,dot){if(e.dead)return;const cr=S.crit>0&&Math.random()<S.crit,v=amt*S.dmg*(cr?2:1)*(R.relic==='rbane'&&EN[e.type].boss?1.15+.15*R.rl:1);logDmg(Math.min(v,Math.max(0,e.hp)));e.hp-=v;e.flash=.08;// dot: damage-over-time tick, never knocks back
  if(R.nn<60&&R.fx.length<FXMAX){R.nn++;R.fx.push({k:'num',x:e.x+(Math.random()-.5)*10,y:e.y-e.r-4,v:Math.round(v),c:cr,life:.6,L:.6})}if(e.hp<=0){kill(e);return}// at most 60 damage numbers at once: text is the costliest thing to draw
  const d=EN[e.type];
  if(d.boss)return;// bosses: no slow, no knockback
@@ -1124,9 +1157,40 @@ function kill(e){e.dead=1;R.kills++;if(save.skin==='countess'&&R.kills%5===0&&R.
  else{if(R.cb>=1&&Math.random()<(d.elite?.25:.07)){R.cb--;drop('coin',e.x+8,e.y,1)}const r=Math.random();if(r<.002)drop('hp',e.x,e.y,1);else if(r<.002+MAG_P)puDrop('magnet',e.x,e.y);else if(r<.002+MAG_P+PU_P*PUK.length)puDrop(PUK[(r-.002-MAG_P)/PU_P|0],e.x,e.y)}
  for(let i=0;i<(d.boss?30:5)&&R.fx.length<FXMAX;i++){const a=Math.random()*7,s=60+Math.random()*160;R.fx.push({k:'sp',x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35,L:.35,col:COL[e.type]})}
  sfx('boom');
+ if(!d.boss&&rel('rlantern')&&R.souls.length<40&&Math.random()<[.12,.18,.25][R.rl-1]){const a=Math.random()*7;R.souls.push({x:e.x,y:e.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,d:e.max,life:4,tg:null,ph:Math.random()*7})}
 }
-function hurt(d){if(R.pu.shield>0)return;R.hp-=Math.max(1,d*S.dr-S.armor);R.shake=.2;sfx('hurt');// % reduction (wards) first, then flat armor
- if(R.hp>0)return;
+// ---- relics in battle. R.rcd: seconds until a relic with a timer is ready again
+function boneHit(){sfx('smite');R.fx.push({k:'ring',x:R.x,y:R.y-10,max:60,life:.35,L:.35,col:'#efe4cc'});for(let i=0;i<14;i++){const a=Math.random()*7,s=90+Math.random()*150;spark(R.x,R.y-14,Math.cos(a)*s,Math.sin(a)*s,'#efe4cc',.5)}}
+// Frozen Heart: everything close stops; bosses only for a moment
+function frostBurst(){const l=R.rl-1,Q=190;R.rcd=[12,10,8][l];for(const e of R.en)if(!e.dead&&Math.hypot(e.x-R.x,e.y-R.y)<Q+e.r)e.frz=e.stun=Math.max(e.stun||0,EN[e.type].boss?.8:[1.5,2,2.5][l]);
+ sfx('icec');R.fx.push({k:'ring',x:R.x,y:R.y,max:Q,life:.5,L:.5,col:'#8fe6ff'});for(let i=0;i<22;i++){const a=i/22*Math.PI*2,s=260+Math.random()*120;spark(R.x,R.y,Math.cos(a)*s,Math.sin(a)*s,i%2?'#dff8ff':'#8fe6ff',.55)}}
+// Grave Bell: slays ordinary enemies in reach, ogres lose 40% of their health, bosses don't care
+function bellToll(){const Q=340;R.rcd=[60,50,40][R.rl-1];R.belT=1.4;R.shake=Math.max(R.shake,.25);
+ chSnd(.5,t=>{for(const[n,v,d]of[[41,.5,2.6],[53,.34,2.2],[56,.22,1.6],[60,.2,1.3],[65,.14,.9]]){const f=hz(n);sTone('sine',f,f,t,.004,v,d)}sBurst('bandpass',900,500,2,t,.002,.35,.1)});
+ for(const m of[Q,Q*.72,Q*.42])R.fx.push({k:'ring',x:R.x,y:R.y,max:m,life:.7,L:.7,col:'#f0c977'});
+ const s0=SRC;SRC='relic';for(const e of[...R.en])if(!e.dead&&!EN[e.type].boss&&!(e.rise>0)&&Math.hypot(e.x-R.x,e.y-R.y)<Q+e.r){if(EN[e.type].elite)dmg(e,e.max*.4/S.dmg,1);else{logDmg(Math.max(0,e.hp));kill(e)}}SRC=s0}
+function relics(dt){
+ if(R.belT>0)R.belT-=dt;if(R.rcd>0)R.rcd-=dt;if(R.relic==='rbell'&&R.rcd<=0)bellToll();
+ if(!R.souls.length)return;const s0=SRC;SRC='relic';// a soul hits as hard as the health its body had
+ for(const s of R.souls){s.life-=dt;if(!s.tg||s.tg.dead)s.tg=s.life<3.75?nearest(s.x,s.y,null,520):null;
+  if(s.tg){const dx=s.tg.x-s.x,dy=s.tg.y-s.y,q=Math.hypot(dx,dy)||1,k=Math.min(1,dt*7);s.vx+=(dx/q*430-s.vx)*k;s.vy+=(dy/q*430-s.vy)*k;if(q<s.tg.r+10){s.life=0;dmg(s.tg,s.d/S.dmg,.4);for(let i=0;i<6;i++){const a=Math.random()*7;spark(s.x,s.y,Math.cos(a)*120,Math.sin(a)*120,'#7fe4ff',.35)}continue}}
+  s.x+=s.vx*dt;s.y+=s.vy*dt}
+ SRC=s0;R.souls=R.souls.filter(s=>s.life>0)}
+// drawn over the monsters: hunting souls, the bones left in the shield, and the bell above your head while it tolls
+function drawRelics(vis){
+ if(R.relic==='rheart')for(const e of R.en)if(e.frz&&!(e.stun>0))e.frz=0;else if(e.frz&&!e.dead&&vis(e.x,e.y,e.r*3)){const r=e.r*1.25,P=[[-.9,.75],[-1.1,-.3],[-.55,-1.35],[-.1,-.95],[.4,-1.7],[.95,-.7],[1.1,.35],[.7,.85]];// a block of ice around whoever is frozen
+  g.save();g.translate(e.x,e.y);g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x*r,y*r):g.moveTo(x*r,y*r));g.closePath();g.globalAlpha=.42;g.fillStyle='#7fd0ff';g.fill();g.globalAlpha=.9;g.strokeStyle='#dff6ff';g.lineWidth=1.8;g.lineJoin='round';g.stroke();
+  g.globalAlpha=.6;g.lineWidth=1.3;g.beginPath();g.moveTo(-.55*r,-1.35*r);g.lineTo(-.3*r,-.2*r);g.lineTo(-.9*r,.75*r);g.moveTo(.4*r,-1.7*r);g.lineTo(.5*r,-.3*r);g.lineTo(.7*r,.85*r);g.stroke();g.restore()}
+ for(const s of R.souls){if(!vis(s.x,s.y,30))continue;const a=Math.atan2(s.vy,s.vx);g.save();g.globalAlpha=Math.min(1,s.life*2);g.translate(s.x,s.y+(RM?0:Math.sin(R.t*9+s.ph)*2));g.rotate(a);
+  g.shadowColor='#4fd8ff';g.shadowBlur=GFX_LOW?0:10;g.fillStyle='#4fd8ff';g.beginPath();g.moveTo(7,0);g.quadraticCurveTo(5,-6,-1,-5);g.quadraticCurveTo(-9,-4,-21,0);g.quadraticCurveTo(-9,4,-1,5);g.quadraticCurveTo(5,6,7,0);g.fill();g.shadowBlur=0;
+  g.fillStyle='#e6fcff';g.beginPath();g.ellipse(1.5,0,3.6,2.8,0,0,7);g.fill();g.fillStyle='#0d3a4c';g.fillRect(1.6,-1.7,1.6,1.3);g.fillRect(1.6,.5,1.6,1.3);g.restore()}
+ for(let i=0;i<R.bone;i++){const a=(RM?0:R.t*1.8)+i*Math.PI*2/3;g.save();g.translate(R.x+Math.cos(a)*32,R.y-8+Math.sin(a)*15);g.rotate(a*1.5);g.strokeStyle=OUT;g.lineCap='round';g.lineWidth=6;g.beginPath();g.moveTo(-6,0);g.lineTo(6,0);g.stroke();g.fillStyle=OUT;for(const x of[-7,7])for(const y of[-2,2]){g.beginPath();g.arc(x,y,3.6,0,7);g.fill()}
+  g.strokeStyle='#efe4cc';g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(-6,0);g.lineTo(6,0);g.stroke();g.fillStyle='#efe4cc';for(const x of[-7,7])for(const y of[-2,2]){g.beginPath();g.arc(x,y,2.3,0,7);g.fill()}g.restore()}
+ if(R.belT>0){const u=1.4-R.belT,im=icon('rbell');if(im.complete&&im.naturalWidth){g.save();g.globalAlpha=Math.min(1,R.belT*2.5,u*8);g.translate(R.x,R.y-92);g.rotate(RM?0:Math.sin(u*11)*.35*Math.exp(-u*1.4));g.drawImage(im,-19,0,38,38);g.restore()}}}
+function hurt(d){if(R.pu.shield>0)return;
+ if(R.bone>0){R.bone--;R.inv=Math.max(R.inv,.6);boneHit();return}// Bone Shield boost
+ R.hp-=Math.max(1,d*S.dr-S.armor);R.shake=.2;sfx('hurt');// % reduction (wards) first, then flat armor
+ if(R.hp>0){if(rel('rheart')&&R.rcd<=0)frostBurst();return}
  if(U('revive')&&!R.revived){R.revived=1;R.hp=S.maxhp*.5;R.inv=2;
   for(const e of R.en)if(!EN[e.type].boss&&Math.hypot(e.x-R.x,e.y-R.y)<280)kill(e);
   R.fx.push({k:'ring',x:R.x,y:R.y,max:280,life:.5,L:.5,col:'#d9a441'});toast('The phylactery restores you')}
@@ -1258,7 +1322,7 @@ function update(dt){
  for(const s of R.shots){s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(Math.hypot(s.x-R.x,s.y-R.y)<(s.r||17)){s.life=0;if(R.inv<=0){R.inv=.5;hurt(s.d||11);if(s.web&&!(R.pu.shield>0))R.web=1.8}}}
  R.shots=R.shots.filter(s=>s.life>0);hazards(dt);
  separate();for(const e of R.en)if(!e.chg)collide(e,e.r,dt);/* a charging horseman gallops over everything */
- weapons(dt);
+ weapons(dt);relics(dt);
  SRC='missiles';for(const mi of R.mis){
   mi.life-=dt;mi.sp=Math.min(520*S.pspd,mi.sp+500*S.pspd*dt);mi.x+=Math.cos(mi.a)*mi.sp*dt;mi.y+=Math.sin(mi.a)*mi.sp*dt;
   // flies straight; bursts on the first enemy it touches. Level 6 (mi.hit set): pierces, bursting once on each new enemy, never re-hitting one
@@ -1399,14 +1463,81 @@ function delta(o){
 // boss chest (owner's idea, dev 0.9.19): no choice, it opens by itself and gives 1, 3 or 5 random upgrades. Only things already held are raised,
 // so it never fills a free slot with something unwanted; once they are all maxed it gives bonus upgrades. Everything is applied the moment it opens
 const LOOT=[[5,.10],[3,.30],[1,.60]];
+// the chests (owner's request, dev 0.9.20): small 3D models seen three-quarter from above, so the lid really swings open. Four designs of their own:
+// boss = black iron with horns, fangs and a skull (also the one lying on the ground); wood, silver and gold = the end-of-run chests.
+// chestArt(kind, a) gives the svg contents with the lid open by a radians; every flat side is drawn plain and then laid onto the model
+const CHB=['-66 -84 132 110','-66 -118 132 144'];// view: shut (tight), and with room for the open lid
+const CHC={wood:{m:'#96602f',t:'#8f97a6',l:'#5b2f1c',g:'#ffcf6a',x:[[-37,-26],[26,37]]},silver:{m:'#b4c3d8',t:'#eef5ff',l:'#24407c',g:'#a9d8ff',x:[[-50,-41],[-6,6],[41,50]]},
+ gold:{m:'#eeb02f',t:'#ffe07a',l:'#8c1428',g:'#ffe08a',x:[[-50,-40],[-24,-17],[17,24],[40,50]]},boss:{m:'#3b2d49',t:'#8e2438',l:'#5a0f24',g:'#ff4a5e',x:[[-50,-42],[-19,-11],[11,19],[42,50]]}};
+const chMix=(h,k)=>{const n=parseInt(h.slice(1),16),q=k<0?[10,4,14]:[255,250,235],e=Math.abs(k);return'#'+[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+(q[i]-v)*e).toString(16).padStart(2,'0')).join('')};
+const chCoins=a=>a.map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.62}" fill="#f2b632" stroke="#7a4a10" stroke-width="1.2"/><ellipse cx="${x-r*.1}" cy="${y-r*.08}" rx="${r*.58}" ry="${r*.32}" fill="#ffe08a"/>`).join('');
+const chGem=(x,y,r,c)=>`<path d="M${x} ${y-r}L${x+r*.85} ${y}L${x} ${y+r}L${x-r*.85} ${y}Z" fill="${c}" stroke="#140a0c" stroke-width="1.4"/><path d="M${x} ${y-r*.7}L${x-r*.55} ${y}L${x} ${y}Z" fill="#fff" opacity=".6"/>`;
+const chDot=(c,...a)=>a.map(([x,y,r=1.7])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#140a0c" stroke-width=".8"/>`).join('');
+const chRect=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+// flat drawings: front 100x46, side 60x46, both with 0,0 at the top left
+const CHF={
+ wood:c=>chRect(0,0,100,15,chMix(c.m,.08))+chRect(0,15,100,16,c.m)+chRect(0,31,100,15,chMix(c.m,-.12))+'<path d="M0 15H100M0 31H100" stroke="#4a2812" stroke-width="1.8"/><path d="M30 6H62M40 10H70M4 22H11M42 24H72M30 38H54M60 41H72M88 8H97M88 37H96" stroke="#6b3f1c" stroke-width="1.3" stroke-linecap="round"/>'
+  +[13,76].map(x=>chRect(x,0,11,46,c.t)+chRect(x,0,3,46,chMix(c.t,.4))+chRect(x+9,0,2,46,chMix(c.t,-.35))).join('')+chRect(0,41,100,5,chMix(c.t,-.2))+chDot('#dfe5ef',[18.5,7],[18.5,23],[18.5,38],[81.500,7],[81.500,23],[81.500,38])
+  +'<path d="M39 0H61V15Q61 22 50 25Q39 22 39 15Z" fill="#a7afbd" stroke="#140a0c" stroke-width="1.8"/><circle cx="50" cy="9" r="3.400" fill="#1a0f10"/><path d="M48.600 10L47.400 18H52.600L51.400 10Z" fill="#1a0f10"/>',
+ silver:c=>chRect(0,0,100,46,c.m)+chRect(0,0,100,6,c.t)+chRect(0,40,100,6,chMix(c.m,-.25))+[11,56].map(x=>chRect(x,10,33,26,c.l,'rx="3" stroke="#f6faff" stroke-width="2"')).join('')
+  +[27.5,72.5].map(x=>`<path d="M${x} 13.500V32.500M${x-12} 23Q${x-6} 14 ${x} 23Q${x+6} 32 ${x+12} 23M${x-12} 23Q${x-6} 32 ${x} 23Q${x+6} 14 ${x+12} 23" fill="none" stroke="#9cc4f5" stroke-width="1.7" stroke-linecap="round"/>`+chGem(x,23,4,'#d9ecff')).join('')
+  +'<path d="M0 0H13L0 15ZM100 0H87L100 15ZM0 46H13L0 31ZM100 46H87L100 31Z" fill="#fff" stroke="#6f7f99" stroke-width="1"/>'+'<path d="M37 0H63L60 21L50 30L40 21Z" fill="#dfeaf8" stroke="#140a0c" stroke-width="1.800"/>'+chGem(50,13,8.500,'#3fa4ff'),
+ gold:c=>chRect(0,0,100,46,c.m)+chRect(0,0,100,7,c.t)+chRect(0,39,100,7,chMix(c.m,-.22))+[13,58].map(x=>`<path d="M${x} 15Q${x+4} 15 ${x+4} 11H${x+25}Q${x+25} 15 ${x+29} 15V31Q${x+25} 31 ${x+25} 35H${x+4}Q${x+4} 31 ${x} 31Z" fill="${c.l}" stroke="#fff0b0" stroke-width="2"/>`).join('')
+  +[27.5,72.5].map(x=>`<path d="M${x-10} 27Q${x-10} 17 ${x} 19Q${x+10} 17 ${x+10} 27M${x-6} 29Q${x} 24 ${x+6} 29" fill="none" stroke="#ffd45c" stroke-width="1.900" stroke-linecap="round"/>`+chGem(x,24,4,'#fff3c8')).join('')
+  +chDot('#fff6da',[6,12,2.200],[6,23,2.200],[6,34,2.200],[94,12,2.200],[94,23,2.200],[94,34,2.200])+'<path d="M50 -2L65 4L62 20Q58 28 50 32Q42 28 38 20L35 4Z" fill="#ffd95e" stroke="#140a0c" stroke-width="1.800"/><path d="M50 2L61 6L58.500 19Q55 25 50 28Q45 25 41.500 19L39 6Z" fill="#c98a18"/>'+chGem(50,14.500,9.500,'#ff3a56'),
+ boss:(c,o)=>chRect(0,0,100,46,c.m)+chRect(0,0,100,6,c.t)+chRect(0,40,100,6,chMix(c.t,-.3))+chRect(0,0,9,46,c.t)+chRect(91,0,9,46,chMix(c.t,-.15))
+  +'<path d="M15 12L25 23L15 34M85 12L75 23L85 34" fill="none" stroke="#6d5688" stroke-width="3" stroke-linejoin="round"/>'+chDot('#e9a0a8',[4.500,11],[4.500,23],[4.500,35],[95.500,11],[95.500,23],[95.500,35])
+  +'<path d="M50 3C35 3 29 12 30 22C30 28 33 30 35.500 32L37 42Q50 46 63 42L64.500 32C67 30 70 28 70 22C71 12 65 3 50 3Z" fill="#eadfc8" stroke="#140a0c" stroke-width="2"/><path d="M58 4.500C67 8 69 15 68 22C67.500 27 65 29 63 31L61.500 41Q58 43 54 43.500C62 34 64 18 58 4.500Z" fill="#b9a68c"/>'
+  +'<path d="M33.500 17L47 22.500Q47 30 41 30Q34 29 33.500 17ZM66.500 17L53 22.500Q53 30 59 30Q66 29 66.500 17Z" fill="#1c0a12"/><path d="M50 28L46.800 34.500H53.200Z" fill="#1c0a12"/><path d="M42 37V43M46 37.500V44M50 37.500V44.500M54 37.500V44M58 37V43" stroke="#1c0a12" stroke-width="1.500"/>'
+  +`<circle cx="41" cy="25" r="${2.600+o}" fill="#ff2f49"/><circle cx="59" cy="25" r="${2.600+o}" fill="#ff2f49"/><circle cx="41" cy="25" r="1.200" fill="#ffe0c8"/><circle cx="59" cy="25" r="1.200" fill="#ffe0c8"/>`};
+const CHD={
+ wood:c=>chRect(0,0,60,15,chMix(c.m,-.14))+chRect(0,15,60,16,chMix(c.m,-.22))+chRect(0,31,60,15,chMix(c.m,-.32))+'<path d="M0 15H60M0 31H60" stroke="#3a1f0e" stroke-width="1.800"/>'+chRect(0,41,60,5,chMix(c.t,-.42))+'<path d="M20 17Q30 32 40 17" fill="none" stroke="#140a0c" stroke-width="5.500"/><path d="M20 17Q30 32 40 17" fill="none" stroke="#a7afbd" stroke-width="2.600"/>'+chDot('#a7afbd',[20,17,3],[40,17,3]),
+ silver:c=>chRect(0,0,60,46,chMix(c.m,-.25))+chRect(0,0,60,6,chMix(c.t,-.15))+chRect(0,40,60,6,chMix(c.m,-.45))+chRect(12,10,36,26,chMix(c.l,-.25),'rx="3" stroke="#c4d2e6" stroke-width="2"')+chGem(30,23,7,'#7fb4ee'),
+ gold:c=>chRect(0,0,60,46,chMix(c.m,-.24))+chRect(0,0,60,7,chMix(c.t,-.15))+chRect(0,39,60,7,chMix(c.m,-.42))+`<path d="M11 15Q15 15 15 11H45Q45 15 49 15V31Q45 31 45 35H15Q15 31 11 31Z" fill="${chMix(c.l,-.25)}" stroke="#e8c469" stroke-width="2"/>`+chGem(30,23,7,'#ffd257'),
+ boss:c=>chRect(0,0,60,46,chMix(c.m,-.3))+chRect(0,0,60,6,chMix(c.t,-.3))+chRect(0,40,60,6,chMix(c.t,-.5))+chRect(0,0,8,46,chMix(c.t,-.3))+chRect(52,0,8,46,chMix(c.t,-.4))+'<circle cx="30" cy="22" r="9" fill="none" stroke="#140a0c" stroke-width="6"/><circle cx="30" cy="22" r="9" fill="none" stroke="#8b7a9c" stroke-width="3"/>'};
+let chN=0;
+function chestArt(k,a=0){const c=CHC[k],TH=.45,PH=.38,ct=Math.cos(TH),st=Math.sin(TH),cf=Math.cos(PH),sf=Math.sin(PH),ca=Math.cos(a),sa=Math.sin(a),o=Math.min(1,a/1.2),id='chg'+ ++chN,LIP=9,ARC=k==='wood'?18:k==='gold'?24:21,OL='#140a0c',n1=v=>v.toFixed(2);
+ const P=([x,y,z])=>[x*ct-z*st,-y*cf+(x*st+z*ct)*sf],L=(x,y,z)=>[x,46+(z+30)*sa+y*ca,-30+(z+30)*ca-y*sa],pts=q=>'M'+q.map(v=>P(v).map(n1).join(' ')).join('L')+'Z';
+ const lay=(O,u,v,art)=>`<g transform="matrix(${[...P(u),...P(v),...P(O)].map(n1).join(' ')})">${art}</g>`,quad=(q,f)=>`<path d="${pts(q)}" fill="${f}" stroke="${f}" stroke-width=".7"/>`;
+ // lid: a straight lip and an arc, front to back; only the parts that face us are drawn
+ const pr=[[0,30]];for(let i=0;i<=8;i++)pr.push([LIP+ARC*Math.sin(i*Math.PI/8),30*Math.cos(i*Math.PI/8)]);pr.push([0,-30]);
+ let lid='',rim='',edge=[];
+ for(let i=1;i<pr.length;i++){const[p,q]=[pr[i-1],pr[i]],l=Math.hypot(q[0]-p[0],q[1]-p[1]),ny=(p[1]-q[1])/l,nz=(q[0]-p[0])/l,Y=ny*ca+nz*sa,Z=-ny*sa+nz*ca;if(Y*sf+Z*ct*cf<=.01)continue;
+  const s=Math.max(-.45,Math.min(.38,(Y*.85+Z*.45-.62)*.9)),S=(x0,x1,g=0)=>{const w=v=>[v[0]+(v[0]>LIP?g:0),v[1]*(1+g/40)];const[A,B]=[w(p),w(q)];return[L(x0,...A),L(x1,...A),L(x1,...B),L(x0,...B)]};
+  edge.push(S(-50,50));lid+=quad(S(-50,50),chMix(k==='gold'||k==='silver'?(i>1?c.l:c.m):c.m,s));if(k==='wood'&&i>1)lid+=`<path d="M${P(L(-50,...p)).map(n1)}L${P(L(50,...p)).map(n1)}" stroke="#4a2812" stroke-width="1.500"/>`;
+  for(const[x0,x1]of c.x)lid+=quad(S(x0,x1,1.2),chMix(c.t,s-.04));if(i===1)rim=quad([L(-50,0,30),L(50,0,30),L(50,3.500,30),L(-50,3.500,30)],chMix(c.t,s))}
+ const cap=pr.map(p=>L(50,...p)),cap2=pr.map(([y,z])=>L(50,3+y*.76,z*.8)),under=[L(-50,0,30),L(50,0,30),L(50,0,-30),L(-50,0,-30)],uv=-ca*sf+sa*ct*cf>.01;edge.push(cap);if(uv)edge.push(under);
+ const capA=quad(cap,chMix(c.t,-.3))+quad(cap2,chMix(k==='gold'||k==='silver'?c.l:c.m,-.28));
+ const undA=uv?quad(under,chMix(c.t,-.18))+quad([L(-44,0,25),L(44,0,25),L(44,0,-27),L(-44,0,-27)],chMix(c.l,-.5+o*.3))+`<path d="${pts([L(-36,0,8),L(36,0,8),L(44,0,-27),L(-44,0,-27)])}" fill="${c.g}" opacity="${n1(.32*o)}"/>`:'';
+ const up=[0,ca,-sa],dn=[0,-ca,sa],F=[[-50,46,30],[50,46,30],[50,0,30],[-50,0,30]],D=[[50,46,30],[50,46,-30],[50,0,-30],[50,0,30]],B=[[-50,46,30],[50,46,30],[50,46,-30],[-50,46,-30]];
+ // horns and the open lid's fangs always stand upright, so the lid turns into a gaping mouth instead of flat sticks
+ const hs=.86+.14*Math.max(0,ca),horn=s=>lay(L(s*45,LIP+(s>0?11:7),s>0?-4:0),[s,0,0],[0,-hs,0],`<path d="M-5 9C12 11 25 3 28 -12C30 -24 26 -34 17 -43C19 -29 14 -17 -3 -8Z" fill="#eadfc8" stroke="${OL}" stroke-width="2.400" stroke-linejoin="round"/><path d="M28 -12C30 -24 26 -34 17 -43C18.500 -35 18 -29 16 -23Q23 -19 28 -12Z" fill="#8e2438"/><path d="M8 7.500Q9 -4 4 -11M17 2Q15 -9 10 -16" fill="none" stroke="#a08c74" stroke-width="1.800"/>`);
+ const crown=lay(L(0,LIP+ARC,0),[1,0,0],dn,`<path d="M-17 3L-21 -15L-10 -7L0 -21L10 -7L21 -15L17 3Z" fill="#ffd95e" stroke="${OL}" stroke-width="2.200" stroke-linejoin="round"/><path d="M-17 3L-16 -2H16L17 3Z" fill="#c98a18"/>${chDot('#fff6da',[-21,-15,2.600],[21,-15,2.600],[0,-21,3])}${chGem(0,-5,5,'#ff3a56')}`);
+ const hasp=c=>chRect(43,2,14,10,c,`rx="2" stroke="${OL}" stroke-width="1.600"`);
+ const teeth=lay(L(-50,0,30),[1,0,0],a>.9?[0,-1,0]:dn,[14,24,76,86].map((x,i)=>`<path d="M${x-4.500} -1L${x} ${i%3?10:13}L${x+4.500} -1Z" fill="#f3ead6" stroke="${OL}" stroke-width="1.500" stroke-linejoin="round"/>`).join(''));
+ // feet stand under the three corners we can see
+ const foot=k==='wood'?'':[[-46,0,28],[47,0,28],[49,0,-26]].map(v=>{const[x,y]=P(v);return k==='gold'?`<path d="M${n1(x-6)} ${n1(y-2)}Q${n1(x-8)} ${n1(y+7)} ${n1(x)} ${n1(y+7)}Q${n1(x+8)} ${n1(y+7)} ${n1(x+6)} ${n1(y-2)}Z" fill="#d99a22" stroke="${OL}" stroke-width="2"/>`:k==='boss'?`<path d="M${n1(x-6)} ${n1(y-2)}L${n1(x-2)} ${n1(y+8)}L${n1(x+6)} ${n1(y-2)}Z" fill="#eadfc8" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`:`<circle cx="${n1(x)}" cy="${n1(y+2)}" r="4.500" fill="#dfeaf8" stroke="${OL}" stroke-width="2"/>`}).join('');
+ // what lies inside, and the light it throws
+ const heap=k==='boss'?`<path d="M-31 -38Q-36 -58 -24 -66Q-25 -56 -17 -52Q-16 -70 -3 -80Q-5 -66 5 -60Q12 -66 11 -76Q24 -64 21 -50Q28 -52 29 -60Q37 -48 31 -36Z" fill="#c41f3c"/><path d="M-20 -38Q-24 -50 -15 -57Q-13 -49 -7 -47Q-5 -60 3 -67Q2 -55 10 -51Q14 -54 15 -60Q22 -48 18 -36Z" fill="#ff7a5a"/><path d="M-8 -38Q-9 -47 -1 -54Q0 -47 6 -44Q9 -40 7 -36Z" fill="#ffe6b8"/>`
+  :chCoins(k==='wood'?[[-20,-42,7],[18,-44,7],[-4,-47,7],[6,-41,7]]:[[-34,-41,7],[30,-46,7],[-22,-48,7],[17,-51,7],[-3,-53,7.500],[-12,-44,7],[8,-46,7],[24,-41,7],[-1,-41,7]])+(k==='wood'?'':chGem(-13,-56,7,k==='gold'?'#ff3a56':'#3fa4ff')+chGem(14,-59,6,k==='gold'?'#4fe08a':'#d9ecff'))+(k==='gold'?chCoins([[-30,-52,6.500],[31,-54,6.500],[2,-63,7]])+chGem(-1,-73,6,'#a98bff'):'');
+ const inside=o<.04?'':quad(B,chMix(c.t,-.1))+quad([[-45,46,25],[45,46,25],[45,46,-26],[-45,46,-26]],chMix(c.l,-.72))+`<g transform="translate(0 ${n1((1-o)*16)})" opacity="${n1(Math.min(1,o*1.6))}">${heap}</g><ellipse cx="0" cy="-52" rx="62" ry="38" fill="url(#${id})" opacity="${n1(o)}"/>`+quad([[-50,46,30],[50,46,30],[50,46,25],[-50,46,25]],chMix(c.t,.1));
+ const fangs=k==='boss'&&o>.3?lay([-50,46,30],[1,0,0],[0,-1,0],[12,22,78,88].map(x=>`<path d="M${x-4} 1L${x} -9L${x+4} 1Z" fill="#f3ead6" stroke="${OL}" stroke-width="1.500" stroke-linejoin="round"/>`).join('')):'';
+ const back=a>.9,line=q=>`<path d="${q.map(pts).join('')}" fill="${OL}" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>`;
+ return`<radialGradient id="${id}"><stop offset="0" stop-color="#fffbe8" stop-opacity=".75"/><stop offset=".35" stop-color="${c.g}" stop-opacity=".6"/><stop offset="1" stop-color="${c.g}" stop-opacity="0"/></radialGradient>`
+  +(k==='boss'?horn(-1):'')+(k==='gold'&&back?crown:'')+line(edge)+lid+rim+(ca>.35?lay(L(-50,LIP,30),[1,0,0],dn,k==='wood'?hasp('#a7afbd'):''):'')+capA+undA+(k==='boss'&&back?teeth:'')+(k==='boss'?horn(1):'')+(k==='gold'&&!back?crown:'')
+  +foot+line([F,D])+inside+lay([50,46,30],[0,0,-1],[0,-1,0],CHD[k](c))+lay([-50,46,30],[1,0,0],[0,-1,0],CHF[k](c,o))+fangs+(k==='boss'&&!back?teeth:'')}
+const boxSvg=(k,a=0,v=a?1:0)=>`<svg viewBox="${CHB[v]}" aria-hidden="true">${chestArt(k,a)}</svg>`;
+// the boss chest as a picture for the battlefield
+const bossSpr=document.createElement('canvas');bossSpr.width=396;bossSpr.height=432;{const i=new Image;i.onload=()=>bossSpr.getContext('2d').drawImage(i,0,0,396,432);
+ i.src='data:image/svg+xml,'+encodeURIComponent(boxSvg('boss',0,1).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="396" height="432" '))}
 let loot=null;// the chest being shown: {n, shown, done, t0, tm: timers}
 // had: what this chest already gave. The same thing comes twice only when there is nothing else left to raise
 function lootPick(had){const id=x=>x.k+(x.b||''),fresh=a=>{const f=a.filter(x=>!had.has(id(x)));return pickR(f.length?f:a)},o=[];for(const k in R.w)if(R.w[k]<WMAX)o.push({k,type:'w'});for(const k in R.p)if(R.p[k]<pmax(k))o.push({k,type:'p'});const x=fresh(o.length?o:bonusPool());had.add(id(x));return x}
 function openLoot(){
- state='lvl';R.opts=[];let q=Math.random(),n=1;for(const[c,p]of LOOT){if(q<p){n=c;break}q-=p}
+ state='lvl';R.opts=[];let q=Math.random(),n=1;if(rel('rkey'))n=q<[.1,.2,.35][R.rl-1]?5:3;else for(const[c,p]of LOOT){if(q<p){n=c;break}q-=p}
  const cards=[],had=new Set();for(let i=0;i<n;i++){const o=lootPick(had),[name,lv,d,col,l,mx]=cardInfo(o),dl=delta(o)||d;applyUp(o);
   cards.push(`<div class="lc" hidden style="--c:${col};order:${[0,-1,1,-2,2][i]}"><span class="art">${BURST}<span class="ic">${svg(o.k)}</span></span><span class="t">${name}</span><span class="lv">${lv}</span><span class="delta">${dl}</span>${pips(l,mx)}</div>`)}
- $('#lootC').innerHTML=cards.join('');$('#lootS').replaceChildren($('#chest svg').cloneNode(true));$('#lootS').className='shut';$('#lootF').className='';
+ $('#lootC').innerHTML=cards.join('');$('#lootS').innerHTML=boxSvg('boss',0,1);$('#lootS').className='shut';$('#lootF').className='';
  const h=$('#lootH'),b=$('#bLoot');h.textContent='Treasure chest';h.className='';b.disabled=true;
  loot={n,shown:0,done:false,t0:performance.now(),tm:[]};show('#loot');musVol();
  if(RM){lootAll();return}
@@ -1450,11 +1581,13 @@ function lootFire(i){if(!loot||RM)return;const w=innerWidth,h=innerHeight,x=w*(i
  fxP.push({k:'s',x,y:h,vx:0,vy:-(h-y)/L,g:0,dr:0,r:3,c:c[1],L,t:0,w:0,o:0,f:9999});fxGo();
  lootAt(L*1000,()=>{fxP.push({k:'r',x,y,r:90,c:c[0],L:.5,t:0});fxAdd('s',lootN(38),x,y,{v:520,g:260,dr:2.4,r:2.6,L:1.15,c});lootSnd(t=>{sTone('sine',170,55,t,.002,.2,.22);sBurst('bandpass',2400,800,1.2,t,.002,.13,.3);[0,1].forEach(k=>sBell([84,88,91,96,93,88,91,96,100][i]+(k?-5:0),t+.05+k*.07,.06,.9))})})}
 // turn over cards up to number m, with a bigger burst each time: 1, then 3, then 5
+// swings the boss chest's lid to an angle, a little past it and back; it opens wider with every step
+function lootLid(to){const me=loot,s=$('#lootS svg'),from=me.a||0;me.to=to;if(RM){me.a=to;s.innerHTML=chestArt('boss',to);return}const t0=performance.now(),f=n=>{if(loot!==me||me.to!==to)return;const p=Math.min(1,Math.max(0,(n-t0)/360)),e=p-1;me.a=from+(to-from)*(1+2.9*e*e*e+1.9*e*e);s.innerHTML=chestArt('boss',me.a);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function lootShow(m){if(!loot||loot.shown>=m)return;const cs=$('#lootC').children;for(let i=loot.shown,j=0;i<m;i++,j++){const e=cs[i],ms=j*130;e.hidden=false;e.style.animationDelay=ms+'ms';// cards land one after another, each with its own knock, ring and sparks
   lootAt(ms+170,()=>{lootLand(i);if(RM)return;const[x,y]=lootXY(e),c=[getComputedStyle(e).getPropertyValue('--c').trim(),'#fff6dc'];fxP.push({k:'r',x,y,r:130,c:c[0],L:.45,t:0});fxAdd('s',lootN(20),x,y,{v:760,g:500,dr:3,r:2.6,L:.7,c});fxS=Math.max(fxS,3+m)})}loot.shown=m;
- const s=$('#lootS'),h=$('#lootH');s.className='';void s.offsetWidth;s.className='open'+(m<loot.n||m===1?' more':'')+(m===5?' max':'');h.textContent=m===1?'1 upgrade':m===3?'3 upgrades!':'Jackpot! 5 upgrades';h.className='n'+m;const F=$('#lootF');F.className='';void F.offsetWidth;F.className='n'+m;
+ const s=$('#lootS'),h=$('#lootH');s.className='';void s.offsetWidth;s.className='open'+(m<loot.n||m===1?' more':'')+(m===5?' max':'');h.textContent=m===1?'1 upgrade':m===3?'3 upgrades!':'Jackpot! 5 upgrades';h.className='n'+m;lootLid(m===1?1.3:m===3?1.65:1.95);const F=$('#lootF');F.className='';void F.offsetWidth;F.className='n'+m;
  lootTune(m);if(navigator.vibrate)try{navigator.vibrate(m===5?[60,40,120]:35)}catch(e){}
- if(RM)return;const sp=CEL[m===5?'skin':m===3?'star':'up'],r=$('#lootC').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,c=m===5?['#ffd257','#fff0b0','#ff9a3a','#a98bff']:m===3?sp.c:['#d9a441','#fff0b0'];
+ if(RM)return;const sp=CEL[m===5?'skin':m===3?'relic':'up'],r=$('#lootC').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,c=m===5?['#ffd257','#fff0b0','#ff9a3a','#a98bff']:m===3?sp.c:['#d9a441','#fff0b0'];
  fxS=sp.sh;for(let i=0;i<sp.rings;i++)fxP.push({k:'r',x,y,r:sp.d*.42+i*34,c:c[i%c.length],L:.75,t:-i*.1});if(m===5)fxP.push({k:'b',x,y:innerHeight,r:170,c:'#ffd98a',L:1.5,t:0});
  fxAdd('s',sp.n,x,y,{v:sp.d*2,g:420,dr:2.6,r:3,L:1.1,c});
  // the chest itself erupts: sparks and coins shoot out of it, more each time
@@ -1511,28 +1644,32 @@ const fmtN=n=>Math.floor(n).toLocaleString('en');
 const dots=(n,m)=>`<span class="pips${m>6?' many':''}" aria-hidden="true">${'<i class="on"></i>'.repeat(Math.min(n,m))+'<i></i>'.repeat(Math.max(0,m-n))}</span>`;
 const artBox=k=>`<div class="art">${BURST}<span class="ic">${svg(k)}</span></div>`;
 const effV=s=>(s.match(/[+-]?\d.*$/)||[s])[0];// just the number part of an EFF text
-let upSel='hp',wuSel='missiles',wSel='missiles';// tile shown in detail: Powers tab, Weapons tab, weapon pick
+let upSel='hp',wuSel='missiles',wSel='missiles',rSel='rkey';// tile shown in detail: Powers tab, Weapons tab, weapon pick, Relics tab
 const tile=(k,ic,name,foot,o)=>`<button class="tl${o.c||''}" data-sel="${k}" aria-pressed="${!!o.on}" aria-label="${name}, ${o.say}"${o.col?` style="--c:${o.col}"`:''}>${o.top||''}${svg(ic)}<span>${name}</span>${foot}</button>`;
 function powDet(){const it=SHOP.find(i=>i.id===upSel)||SHOP[0],l=U(it.id),mx=l>=it.max,need=cost(it)-save.coins,ef=EFF[it.id],a=l?effV(ef(l)):'None',b=mx?'':effV(ef(l+1));
  return`${artBox(it.id)}<h3>${it.name}</h3><p>${it.d}</p><div class="nx${(a+b).length>18?' sm':''}"><span><small>Now</small>${a}</span>${mx?'':`<span aria-hidden="true">\u2192</span><em><small>Next level</small>${b}</em>`}</div>${dots(l,it.max)}`
   +`<button class="go" data-buy="${it.id}" ${mx||need>0?'disabled':''}>${mx?'Complete':`Buy for ${fmtN(cost(it))} gold`}</button><span class="need">${!mx&&need>0?fmtN(Math.ceil(need))+' gold to go':''}</span>`}
+function relDet(){const x=RELICS[rSel],l=RL(rSel),on=l&&save.relic===rSel;
+ return`${artBox(rSel)}<h3>${x.name}</h3><p>${x.d(l||1)}</p>${l?`<div class="nx sm"><span><small>Now</small>${x.e(l)}</span>${l<3?`<span aria-hidden="true">\u2192</span><em><small>Next level</small>${x.e(l+1)}</em>`:''}</div>`:''}${dots(l,3)}`
+  +(l?`<button class="${on?'':'go'}" data-eq="${rSel}">${on?'Take off':'Wear'}</button><span class="need ${on?'ok':'hint'}">${on?'Worn in your next run':l<3?'Win it again to level it up':''}</span>`:'<button class="go" disabled>Not found yet</button><span class="need hint">Win it from end-of-run chests</span>')}
 const wepDet=(k,btn)=>`${artBox(k)}<h3>${WP[k].name}</h3><span class="tag">${WTAG[k]||'Weapon'}</span><p>${WP[k].d[0]}</p><p class="wst">${wstat(k)}</p>${btn}`;
 function renderShop(){
  $('#pU').innerHTML=SHOP.map(it=>{const l=U(it.id),mx=l>=it.max,far=!mx&&cost(it)>save.coins;return tile(it.id,it.id,it.name,mx?'<small>Complete</small>':dots(l,it.max),{on:upSel===it.id,c:mx?' mx':far?' far':'',say:mx?'complete':`level ${l} of ${it.max}, ${cost(it)} gold`})}).join('');
  $('#pW').innerHTML=Object.keys(WP).map(k=>{const own=!!save.unlock[k],p=WP[k].price;return tile(k,k,WP[k].name,own?'<small class="ok">Owned</small>':`<small class="pr">${fmtN(p)} gold</small>`,{on:wuSel===k,col:WP[k].col,c:own||p<=save.coins?'':' far',say:own?'owned':p+' gold'})}).join('');
+ $('#pR').innerHTML=Object.keys(RELICS).map(k=>{const l=RL(k),on=l&&save.relic===k;return tile(k,k,RELICS[k].name,on?'<small class="ok">Worn</small>':l?dots(l,3):'<small>Not found</small>',{on:rSel===k,col:'#4fc3ff',c:l?'':' far',say:l?`level ${l} of 3${on?', worn':''}`:'not found yet'})}).join('');
  // weapon pick: owned weapons first (number keys start with them), locked ones dimmed
  const ks=Object.keys(WP);$('#wpk').innerHTML=ks.filter(k=>save.unlock[k]).concat(ks.filter(k=>!save.unlock[k])).map(k=>{const own=!!save.unlock[k];return tile(k,k,WP[k].name,`<small>${own?WTAG[k]||'Weapon':'Locked'}</small>`,{on:wSel===k,col:WP[k].col,c:own?'':' far',say:own?WTAG[k]||'weapon':'locked',top:k===save.start&&own?'<span class="last">Last used</span>':''})}).join('');
  $('#wdet').style.setProperty('--c',WP[wSel].col);$('#wdet').innerHTML=wepDet(wSel,save.unlock[wSel]?`<button class="go" data-go="${wSel}">Start run</button>`:`<button data-toupg="1">Unlock it in Upgrades</button>`);
  setTabs()}
-function setTabs(){if(!upTab)upTab='tU';for(const[t,p]of[['tU','#pU'],['tW','#pW']]){$('#'+t).setAttribute('aria-selected',String(upTab===t));$(p).hidden=upTab!==t}
- const d=$('#udet'),w=upTab==='tW',own=save.unlock[wuSel],need=WP[wuSel].price-save.coins;d.style.setProperty('--c',w?WP[wuSel].col:'#e5b04c');
- d.innerHTML=!w?powDet():wepDet(wuSel,own?'<button class="go" disabled>Owned</button><span class="need"></span>':`<button class="go" data-unl="${wuSel}" ${need>0?'disabled':''}>Unlock for ${fmtN(WP[wuSel].price)} gold</button><span class="need">${need>0?fmtN(Math.ceil(need))+' gold to go':''}</span>`)}
+function setTabs(){if(!upTab)upTab='tU';for(const[t,p]of[['tU','#pU'],['tW','#pW'],['tR','#pR']]){$('#'+t).setAttribute('aria-selected',String(upTab===t));$(p).hidden=upTab!==t}
+ const d=$('#udet'),w=upTab==='tW',own=save.unlock[wuSel],need=WP[wuSel].price-save.coins;d.style.setProperty('--c',w?WP[wuSel].col:upTab==='tR'?'#4fc3ff':'#e5b04c');
+ d.innerHTML=upTab==='tR'?relDet():!w?powDet():wepDet(wuSel,own?'<button class="go" disabled>Owned</button><span class="need"></span>':`<button class="go" data-unl="${wuSel}" ${need>0?'disabled':''}>Unlock for ${fmtN(WP[wuSel].price)} gold</button><span class="need">${need>0?fmtN(Math.ceil(need))+' gold to go':''}</span>`)}
 function renderSkins(){const ks=Object.keys(SKINS);$('#sCount').textContent=ks.filter(owned).length+' of '+ks.length+' collected';
  $('#ssel').innerHTML=ks.map(k=>{const o=owned(k),eq=save.skin===k,m=MST(k);return`<button class="skt${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}" aria-label="${SKINS[k].name}, ${buffTxt(k)}${m?`, ${m} of 3 mastery stars`:''}, ${eq?'playing':o?'owned':'locked, costs '+SKINS[k].price+' gold'}"><span class="sn">${SKINS[k].name}</span>${m?`<span class="sst">${'\u2605'.repeat(m)}</span>`:''}<small${o?' class="ok"':''}>${eq?'Playing':o?'Owned':fmtN(SKINS[k].price)}</small></button>`}).join('');
  $('#ssel').querySelectorAll('.skt').forEach(t=>{const c=skinPic(t.dataset.skin);c.setAttribute('aria-hidden','true');t.prepend(c)})}
 function renderMenu(){
  $('#mCoins').textContent=$('#uCoins').textContent=$('#sCoins').textContent=fmtN(save.coins)+' gold';
- $('#mBest').textContent=DEBUG?'Debug: nothing is saved':save.best?'Best '+fmt(save.best).replace(/^0(?=\d:)/,''):'';$('#mBoost').textContent=save.boost?'Next run: '+BOOSTS[save.boost][0]:'';$('#mVer').textContent=$('#gVer').textContent;
+ $('#mBest').textContent=DEBUG?'Debug: nothing is saved':save.best?'Best '+fmt(save.best).replace(/^0(?=\d:)/,''):'';$('#mBoost').textContent=save.boost.length?'Next run: '+save.boost.map(b=>BOOSTS[b][0]).join(', '):'';$('#mRel').textContent=RL(save.relic)?'Relic: '+RELICS[save.relic].name:'';$('#mVer').textContent=$('#gVer').textContent;
  const n=SHOP.filter(it=>U(it.id)<it.max&&cost(it)<=save.coins).length,m=$('#mUp');m.className=n?'hot':'';m.textContent=n?n+' you can afford':SHOP.filter(it=>U(it.id)>=it.max).length+' of '+SHOP.length+' complete';
  $('#mSk').textContent=Object.keys(SKINS).filter(owned).length+' of '+Object.keys(SKINS).length;
  if(buyPick&&owned(buyPick))buyPick=null;previewSkin=null;renderShop();renderSkins();showSkinLabel()}
@@ -1555,7 +1692,7 @@ const fzNews=()=>R.newFz?` Frenzy mode unlocked for the ${MAPS[MAP].name}!`:'';
 function step(dt){const v=R.fz?dt*FRENZY:dt,n=v>.05?2:1;for(let i=0;i<n&&state==='play';i++)update(v/n)}// Frenzy: never a bigger step than the normal game takes
 function start(){applyOri(false);newRun();state='play';show(null);musStart()}
 // powers held, with their level dots (pause and results)
-const powHTML=()=>Object.entries(R.p).map(([k,l])=>`<span>${svg(k)}${PS[k].name}${dots(l,pmax(k))}</span>`).join('')||'<span class="sub">No powers yet</span>';
+const powHTML=()=>(R.relic?`<span>${svg(R.relic)}${RELICS[R.relic].name}${dots(R.rl,3)}</span>`:'')+(Object.entries(R.p).map(([k,l])=>`<span>${svg(k)}${PS[k].name}${dots(l,pmax(k))}</span>`).join('')||(R.relic?'':'<span class="sub">No powers yet</span>'));
 // held weapons ranked by run damage, with level dots and each one's share of all weapon damage (pause and results)
 const rankHTML=()=>{const ds=R.dsum,v=k=>ds[k]||0,ks=Object.keys(R.w).sort((a,b)=>v(b)-v(a)),all=ks.reduce((a,k)=>a+v(k),0);
  return ks.map(k=>`<li style="--c:${WP[k].col}">${svg(k)}<span>${WP[k].name}</span>${dots(R.w[k],WMAX)}<span class="rbar"><b style="width:${all?v(k)/v(ks[0])*100:0}%"></b></span><span class="rv">${kfmt(v(k))} \u00b7 ${all?Math.round(v(k)/all*100):0}%</span></li>`).join('')};
@@ -1577,13 +1714,13 @@ function end(win){
  if(state==='over')return;state='over';
  win=win||!!R.endless;// slaying the final boss already won the run; endless only adds time
  if(win)markWin();musStop(1.2);sfx(win?'win':'over');
- const t=R.endless?R.t:Math.min(600,R.t),earned=Math.floor(R.coins)+(win?100:0),chests=t>=300?[openChest(false)]:[],chest=chests.length;if(win||t>=600)chests.push(openChest(true));// reward is rolled and saved now, so skipping the reveal loses nothing
+ const t=R.endless?R.t:Math.min(600,R.t),earned=Math.floor(R.coins)+(win?100:0),chests=boxesFor(t,win).map(openChest),chest=chests.length;// reward is rolled and saved now, so skipping the reveal loses nothing
  const best=save.best>0&&t>save.best;save.coins+=earned;save.best=Math.max(save.best,t);store();
  $('#oT').textContent=R.claimed?'The dominion stands':R.endless?'Endless run over':win?'The dominion stands':'Your bones scatter';
- $('#oS').textContent=R.claimed?`You slew the ${finName()} and held the dead lands for the full ten minutes. +100 gold bonus.`:R.endless?`You slew the ${finName()} and held on for ${fmt(t)}. +100 gold bonus.`+(chest?'':' Survive 5:00 to earn a treasure chest.'):(win?'You held the dead lands for the full ten minutes. +100 gold bonus.':'The horde overran you. Your gold is kept.')+(chest?'':' Survive 5:00 to earn a treasure chest.');
+ $('#oS').textContent=R.claimed?`You slew the ${finName()} and held the dead lands for the full ten minutes. +100 gold bonus.`:R.endless?`You slew the ${finName()} and held on for ${fmt(t)}. +100 gold bonus.`+(chest?'':' Survive 5:00 to earn a wooden chest.'):(win?'You held the dead lands for the full ten minutes. +100 gold bonus.':'The horde overran you. Your gold is kept.')+(chest?'':' Survive 5:00 to earn a wooden chest.');
  if(R.fz)$('#oS').prepend('Frenzy mode. ');$('#oS').append(fzNews());
  const ch=$('#chest');ch.hidden=!chest;ch.className='chest';delete ch.dataset.k;spinning=false;chestReset();$('#bChest').disabled=false;
- chestQ=chests.map(c=>({k:c.k,full:c.full,id:c.id,t:c.t,html:`<small>${c.tier}</small><b>${c.t}</b><span>${c.d}</span>`}));chestN=chestQ.length;chestRes=chestQ.shift()||null;$('#chR').innerHTML=$('#chPrev').textContent='';$('#bChest').textContent=chestN>1?`Spin the chest (${chestN} spins)`:'Spin the chest';
+ chestQ=chests.map(c=>({k:c.k,box:c.box,id:c.id,t:c.t,html:`<small>${c.tier}</small><b>${c.t}</b><span>${c.d}</span>`}));chestN=chestQ.length;chestRes=chestQ.shift()||null;$('#chR').innerHTML=$('#chPrev').textContent='';if(chestRes)boxSet(chestRes.box);
  $('#bMenu').textContent=win?'Finish':'Return to menu';$('#bMenu').disabled=$('#bAgain').disabled=!!chest;// the chest has to be spun before leaving
  $('#oStats').innerHTML=[[fmt(t)+(best?'<span class="newbest">New best</span>':''),'Survived'],[R.lvl,'Level reached'],[R.kills,'Enemies slain'],[earned,'Gold earned']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#oBuild').innerHTML=powHTML();$('#oDmg').innerHTML=rankHTML();
@@ -1591,11 +1728,13 @@ function end(win){
 }
 let chestRes=null,chestQ=[],chestN=0,chestOld=[],spinning=false;// chestQ: spins still to come after chestRes
 // chest roulette: a prize reel mixed at the chest's real odds slides past and eases to a stop on the prize already rolled in end()
-const BICON={wpn:'missiles',xp:'xpg',spd:'spd',cd:'cdr',dmg:'dmg',hp:'hp',gold:'greed'},RCOL={boost:'#ff9a3a',gold:'#ff9a3a',up:'#d9a441',star:'#4fc3ff',skin:'#a98bff'};
+const BICON={wpn:'missiles',xp:'xpg',spd:'spd',cd:'cdr',dmg:'dmg',hp:'hp',gold:'greed',lvl:'bEarly',luck:'luck',bone:'bbone'},RCOL={boost:'#ff9a3a',up:'#d9a441',relic:'#4fc3ff',star:'#a98bff',skin:'#a98bff'};
+const prizeName=(k,id)=>k==='skin'?SKINS[id].name:k==='star'?'\u2605 '+SKINS[id].name:k==='relic'?RELICS[id].name:k==='up'?SHOP.find(i=>i.id===id).name:BOOSTS[id][0];
 function prizeTile(k,id){const d=document.createElement('div');d.className='ctile';d.style.setProperty('--c',RCOL[k]);
  if(k==='skin'||k==='star'){const p=document.createElement('canvas');p.width=p.height=96;p.getContext('2d').drawImage(skinPic(id),0,0);d.append(p)}
- else{const ic=k==='up'?id:k==='gold'?'cash':BICON[id],s=document.createElement('span');s.className='ric';s.style.color=RCOL[k];s.innerHTML=ICON[ic]?svg(ic):'✦';d.append(s)}
- const n=document.createElement('span');n.textContent=k==='skin'?SKINS[id].name:k==='star'?'\u2605 '+SKINS[id].name:k==='up'?SHOP.find(i=>i.id===id).name:k==='gold'?id+' gold':BOOSTS[id][0];d.append(n);return d}
+ else{const ic=k==='boost'?BICON[id]:id,s=document.createElement('span');s.className='ric';s.style.color=RCOL[k];s.innerHTML=ICON[ic]?svg(ic):'✦';d.append(s)}
+ const n=document.createElement('span');n.textContent=prizeName(k,id);d.append(n);return d}
+const isLeg=k=>k==='skin'||k==='star',sealTile=()=>{const d=document.createElement('div');d.className='ctile seal';d.style.setProperty('--c',RCOL.skin);d.innerHTML='<b>?</b><span>Legendary</span>';return d};
 // ---------- chest effects: one canvas over the results screen for sparks (s), bouncing coins (c), confetti (f), shockwave rings (r), dust (d) and a light pillar (b) ----------
 // its loop runs only while something is still moving; fxS is the screen shake, which dies down by itself
 let fxP=[],fxS=0,fxOn=false,fxT=0;
@@ -1619,45 +1758,60 @@ function fxRun(now){const c=$('#fxc'),x=c.getContext('2d'),q=Math.min(1.5,device
 const fxAdd=(k,n,x,y,o)=>{if(RM)return;for(let i=0;i<n;i++){const a=(o.a==null?-Math.PI/2:o.a)+(Math.random()-.5)*(o.sp==null?Math.PI*2:o.sp),v=o.v*(.35+Math.random()*.65);
   fxP.push({k,x:x+(Math.random()-.5)*(o.w||0),y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.g||0,dr:o.dr||0,r:o.r*(.7+Math.random()*.6),c:pickR(o.c||['#ffd257']),L:o.L*(.6+Math.random()*.4),t:-(o.del||0)*Math.random(),w:6+Math.random()*9,o:Math.random()*7,f:o.f||9999})}fxGo()};
 // chest sounds with changing pitch; same mute, volume and output rules as sfx()
-const chSnd=(v,fn)=>{if(save.mute||document.hidden)return;const sv=vset('sfxv');if(!sv)return;try{ac=ac||new AudioContext();const b=ac.createGain();b.gain.value=v*sv;b.connect(ac.destination);SO=b;fn(ac.currentTime);setTimeout(()=>b.disconnect(),1800)}catch(e){}finally{SO=null}};
+const chSnd=(v,fn,ms=1800)=>{if(save.mute||document.hidden)return;const sv=vset('sfxv');if(!sv)return;try{ac=ac||new AudioContext();const b=ac.createGain();b.gain.value=v*sv;b.connect(ac.destination);SO=b;fn(ac.currentTime);setTimeout(()=>b.disconnect(),ms)}catch(e){}finally{SO=null}};
 const chTick=v=>chSnd(.13+.12*(1-v),t=>{const f=430+820*v;sTone('triangle',f,f*.55,t,.001,.6,.03+.045*(1-v));sBurst('bandpass',1900+2200*v,1500,5,t,.0008,.75,.02)}),// each tile passing the pointer: a light rattle at speed, a deep wooden knock when slow
  chSlam=v=>chSnd(v,t=>{sTone('sine',120,34,t,.003,.9,.42);sBurst('lowpass',1100,110,.8,t,.003,.7,.24);sBurst('bandpass',2300,1500,4,t,.001,.3,.05)}),
  chLock=()=>chSnd(.3,t=>{sTone('square',260,150,t,.001,.25,.05,sLp(1400));sBurst('bandpass',2600,1700,6,t,.001,.7,.035);sTone('sine',1318,1318,t,.002,.22,.5);sTone('sine',1976,1976,t,.002,.1,.35)});
 let chCoinT=0;const chCoin=()=>{const n=performance.now();if(n-chCoinT<45)return;chCoinT=n;chSnd(.07,t=>{const f=loot?pickR([2093,2349,2637,3136,3520]):2300+Math.random()*900;sTone('sine',f,f,t,.001,.6,.12);sTone('sine',f*1.5,f*1.5,t,.001,.3,.08)})};
 // prize celebration, one step bigger per rarity: n sparks, size d, rings, shake, coins, confetti and a light pillar
-const CEL={boost:{n:26,d:330,c:['#ff9a3a','#ffd27a'],rings:1,sh:4},up:{n:46,d:460,c:['#d9a441','#fff0b0','#ffd27a'],rings:2,sh:6},star:{n:70,d:600,c:['#4fc3ff','#bfefff','#ffffff'],rings:3,sh:9},skin:{n:100,d:760,c:['#a98bff','#e0c8ff','#ffd27a','#ff8ad8'],rings:4,sh:15,conf:80,pil:1}};
-function chReveal(res,tile){const kk=res.k,k=kk==='gold'?'boost':kk,ch=$('#chest'),rw=$('#rwin'),sp=CEL[k],col=RCOL[kk],P=document.createElement('div');
- rw.style.scale='';rw.style.setProperty('--c',col);ch.style.setProperty('--c',col);ch.className='chest open cel-'+k;ch.dataset.k=kk;$('.ro').classList.remove('tense');
+const CEL={boost:{n:26,d:330,c:['#ff9a3a','#ffd27a'],rings:1,sh:4},up:{n:46,d:460,c:['#d9a441','#fff0b0','#ffd27a'],rings:2,sh:6},relic:{n:70,d:600,c:['#4fc3ff','#bfefff','#ffffff'],rings:3,sh:9},skin:{n:100,d:760,c:['#a98bff','#e0c8ff','#ffd27a','#ff8ad8'],rings:4,sh:15,conf:80,pil:1}};CEL.star={...CEL.skin,n:84,d:680,conf:50};
+// lands on a "?": the card comes forward and shakes harder and harder, the chest with it, while the tone climbs, then turns over (next = the real reveal)
+function chSealed(tile,next){const ch=$('#chest'),rw=$('#rwin'),P=document.createElement('div');rw.style.scale='';rw.style.setProperty('--c',RCOL.skin);ch.style.setProperty('--c',RCOL.skin);ch.className='chest open sealed';ch.dataset.k='skin';
+ P.className='prize';P.style.setProperty('--c',RCOL.skin);P.innerHTML=BURST;tile.style.scale='';P.append(tile);rw.append(P);$('#chR').innerHTML='<small>Legendary</small><b>What is it?</b>';chSlam(.45);
+ chSnd(.42,t=>[56,59,62,65,68,71,74,77,80,83,86,89].forEach((n,i)=>{const at=t+.1+1.25*Math.pow(i/12,.8);sBell(n,at,.12+.02*i,.4);if(i%2)sBurst('bandpass',210,170,1.2,at,.002,.3+.04*i,.06)}));
+ const r=rw.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ for(let i=0;i<70;i++){const a=Math.random()*7,d=170+Math.random()*170,L=.4+Math.random()*.2;fxP.push({k:'s',x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,vx:-Math.cos(a)*d/L,vy:-Math.sin(a)*d/L,g:0,dr:0,r:2+Math.random()*1.6,c:pickR(['#e0c8ff','#a98bff','#ffd27a']),L,t:-Math.random()*.95,w:0,o:0,f:9999})}fxGo();
+ setTimeout(()=>{if(state!=='over'||!P.isConnected)return;P.remove();next()},1500)}
+// the turn: three brass chords and a race of bells
+const chLegTune=()=>chSnd(.55,t=>{const h=(a,at,l,rel)=>a.forEach(n=>sHorn(n,t+at,.085,l,rel));sHit(t,.9);h([44,56,60,63,68],0,.27,.1);h([46,58,62,65,70],.36,.27,.1);sHit(t+.74,1.2);h([36,48,55,60,64,67,72,76],.74,1.7,1.3);[72,76,79,84,88,91,96,100,103].forEach((n,i)=>sBell(n,t+.74+i*.06,.13,1.5));for(let i=0;i<10;i++)sBell(pickR([84,86,88,91,93,96,98,100]),t+1.5+i*.16,.07*(1-i/14),.8)},4200);
+function chReveal(res,tile){const k=res.k,ch=$('#chest'),rw=$('#rwin'),sp=CEL[k],col=RCOL[k],P=document.createElement('div');
+ rw.style.scale='';rw.style.setProperty('--c',col);ch.style.setProperty('--c',col);ch.className='chest open cel-'+k;ch.dataset.k=k;$('.ro').classList.remove('tense');
  P.className='prize';P.style.setProperty('--c',col);P.innerHTML=BURST;tile.style.scale='';P.append(tile);rw.append(P);rw.insertAdjacentHTML('beforeend','<i class="flash"></i>');
- $('#chR').innerHTML=res.html;chSlam(k==='boost'?.3:.5);sfx('chest');if(k==='up'||k==='star')sfx('lvl');else if(k==='skin')sfx('win');if(navigator.vibrate)try{navigator.vibrate(k==='skin'?[60,40,120]:35)}catch(e){}
+ $('#chR').innerHTML=res.html;chSlam(k==='boost'?.3:.5);sfx('chest');if(k==='up'||k==='relic')sfx('lvl');else if(isLeg(k))chLegTune();if(navigator.vibrate)try{navigator.vibrate(k==='skin'||k==='star'?[60,40,120]:35)}catch(e){}
  const r=rw.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,fl=ch.getBoundingClientRect().bottom-10;
  if(!RM){fxS=sp.sh;for(let i=0;i<sp.rings;i++)fxP.push({k:'r',x,y,r:sp.d*.42+i*34,c:sp.c[i%sp.c.length],L:.75,t:-i*.1});if(sp.pil)fxP.push({k:'b',x,y,r:150,c:'#cdb4ff',L:1.5,t:0})}
  fxAdd('s',sp.n,x,y,{v:sp.d*2,g:420,dr:2.6,r:3,L:1.1,c:sp.c});
- if(sp.conf)fxAdd('f',sp.conf,x,y,{v:900,sp:2.6,g:520,dr:1.6,r:5,L:2.8,c:sp.c,del:.15});
- // gold prizes pay out: coins fly up and bounce while the number counts up to the amount
- if(kk==='gold'){fxAdd('c',26,x,y,{v:820,sp:1.5,g:1500,r:8,L:2.2,del:.35,f:fl});
-  const b=$('#chR b'),full=res.t;if(!RM){$('#chR').setAttribute('aria-busy','true');const t0=performance.now(),cnt=now=>{const u=Math.min(1,Math.max(0,(now-t0-300)/900));if($('#chR b')!==b)return;b.textContent=u<1?full.replace(/\d+/,Math.round(res.id*(1-Math.pow(1-u,2)))):full;if(u<1)requestAnimationFrame(cnt);else $('#chR').removeAttribute('aria-busy')};requestAnimationFrame(cnt)}}}
+ if(sp.conf)fxAdd('f',sp.conf,x,y,{v:900,sp:2.6,g:520,dr:1.6,r:5,L:2.8,c:sp.c,del:.15});}
 let hurry=false;// tapping the chest during the reel plays the rest of the spin four times as fast
-function chestReset(){const ch=$('#chest'),s=ch.querySelector('svg'),rw=$('#rwin');s.style.transform=s.style.translate=s.querySelector('.lid').style.transform='';rw.style.scale='';rw.querySelectorAll('.prize,.flash').forEach(e=>e.remove());$('.ro').classList.remove('tense');$('#chR').removeAttribute('aria-busy')}
+// puts a closed chest of this kind on the panel
+let chOpen='';// the chest standing open on the panel
+function boxSet(box){const ch=$('#chest');chOpen='';ch.dataset.box=box;ch.querySelector('svg').innerHTML=chestArt(box);$('#chT').textContent=BOXN[box]+(PRIZES[box]>1?': '+PRIZES[box]+' prizes':'');$('#bChest').textContent='Spin the '+BOXN[box].toLowerCase()}
+function chestReset(){const ch=$('#chest'),s=ch.querySelector('svg'),rw=$('#rwin');s.style.transform=s.style.translate='';rw.style.scale='';rw.querySelectorAll('.prize,.flash').forEach(e=>e.remove());$('.ro').classList.remove('tense');$('#chR').removeAttribute('aria-busy')}
+// how a chest shakes before it bursts open. T: seconds, n: fits, each stronger than the last (only the chest picture moves, not the rewards or the panel), px/dg: sway, hop: how high it jumps, lid: how far the lid is knocked up, k: how fast a fit dies down
+const SHAKE={wood:{T:1,n:2,px:3,dg:1.8,hop:0,lid:0,k:3.4,v:.22,s:3},silver:{T:1.4,n:3,px:7,dg:4.5,hop:7,lid:.1,k:2.2,v:.34,s:5},gold:{T:2.1,n:4,px:17,dg:11,hop:22,lid:.3,k:1,v:.5,s:9}};
+const chKnock=(v,g,n)=>chSnd(v,t=>{for(let i=0;i<n;i++){const a=t+i*.075,w=.9-.5*i/n;sTone('sine',150+40*g,60,a,.002,w*.8,.13);sBurst('lowpass',900+500*g,180,.8,a,.002,w*.6,.08);sBurst('bandpass',2600,1900,6,a+.012,.001,w*.22*g,.05)}});
 function spinChest(){
  const ch=$('#chest');if(!chestRes||spinning)return;
  if(chestN-chestQ.length===1)chestOld=[];else $('#chPrev').textContent='Already won: '+chestOld.join(', ');
- chestReset();spinning=true;hurry=false;ch.className=RM?'chest spin':'chest wind';delete ch.dataset.k;$('#chR').innerHTML='';
- const o=chestOdds(chestRes.full),skins=Object.keys(SKINS).filter(k=>k!=='default'),noNew=chestRes.k!=='skin'&&Object.keys(SKINS).every(owned),N=62,WI=54,STEP=96,st=$('#rstrip'),rw=$('#rwin'),nd=$('#rwin .cmark i'),sv=ch.querySelector('svg'),lid=sv.querySelector('.lid');
- const rand=()=>{let k=chestTier(o);if(k==='boost'&&Math.random()<.5)k='gold';if(k==='skin'&&noNew)k='star';return[k,k==='skin'?pickR(skins):k==='star'?pickR(Object.keys(SKINS)):k==='up'?pickR(SHOP).id:k==='gold'?Math.round((150+Math.random()*250)/10)*10:pickR(Object.keys(BOOSTS))]};
- st.innerHTML='';st.style.transform='';for(let i=0;i<N;i++)st.append(i===WI?prizeTile(chestRes.k,chestRes.id):prizeTile(...rand()));
- const win=st.children[WI],WD=RM?0:.95,RN=RM?.5:5,SN=RM?.01:.26,HD=RM?0:chestRes.k==='skin'?.7:.28;// leap, reel, snap, held breath (longer before a legendary)
+ const again=chOpen===chestRes.box;chestReset();if(!again)boxSet(chestRes.box);chOpen=chestRes.box;spinning=true;hurry=false;ch.className=RM||again?'chest spin':'chest wind';delete ch.dataset.k;$('#chR').innerHTML='';
+ const box=chestRes.box,o=chestOdds(box),skins=Object.keys(SKINS).filter(k=>k!=='default'),noNew=chestRes.k!=='skin'&&Object.keys(SKINS).every(owned),N=62,WI=54,STEP=96,st=$('#rstrip'),rw=$('#rwin'),nd=$('#rwin .cmark i'),sv=ch.querySelector('svg');let la=again?1.75:0;const lid=a=>{if(a!==la){la=a;sv.innerHTML=chestArt(box,a)}};
+ const rand=()=>{let k=chestTier(o);if(k==='skin'&&noNew)k='star';return[k,k==='skin'?pickR(skins):k==='star'?pickR(Object.keys(SKINS)):k==='relic'?pickR(Object.keys(RELICS)):k==='up'?pickR(SHOP).id:pickR(Object.keys(BOOSTS))]};
+ st.innerHTML='';st.style.transform='';for(let i=0;i<N;i++){const[k,id]=i===WI?[chestRes.k,chestRes.id]:rand();st.append(isLeg(k)?sealTile():prizeTile(k,id))}
+ const win=st.children[WI],WD=RM||again?0:SHAKE[box].T+.32,RN=RM?.5:again?3.6:5,Q=SHAKE[box],SN=RM?.01:.26,HD=RM?0:chestRes.k==='skin'||chestRes.k==='star'?.7:.28;// shake and open, reel (shorter for the next prize of a chest that is already open), snap, held breath (longer before a legendary)
  let T=0,prev=performance.now(),last=-1,ph=0,cw=0,mid=0,end=0,na=0,ev=0,big=[],tk=0;
  const at=()=>{const r=sv.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.5,r.width,r.bottom]};
- if(!RM)sfx('case');
+ sv.style.transformOrigin='50% 88%';
  const f=now=>{const dt=Math.min(.05,Math.max(0,(now-prev)/1000))*(hurry?4:1);prev=now;T+=dt;
-  if(T<WD){const p=T/WD;let y=0,rt=0,sx=1,sy=1,a=0;// crouch, leap with three turns, slam down, lid springs open
-   if(p<.18){const q=Math.sin(p/.18*Math.PI/2);sy=1-.24*q;sx=1+.15*q}
-   else if(p<.74){const q=(p-.18)/.56,e=q*q*(3-2*q);y=-Math.min(74,sv.clientHeight*.5)*4*q*(1-q);rt=1080*e;sy=1.07;sx=.96;if(!(ev&1)){ev|=1;chSnd(.35,t=>sBurst('bandpass',260,1900,1.4,t,.22,.6,.2))}}
-   else{const q=(p-.74)/.26,z=Math.exp(-5*q);sy=1-.3*z*Math.cos(9*q);sx=1+.2*z*Math.cos(9*q);a=-32*(1-Math.exp(-6*q)*Math.cos(10*q));
-    if(!(ev&2)){ev|=2;chSlam(.5);fxS=7;const[X,Y,w,b]=at();fxAdd('d',16,X,b-4,{v:190,w,sp:2.6,r:15,L:.7,dr:3,c:['#c9b28a','#8d7a5c']});fxAdd('s',46,X,Y,{v:760,sp:1.5,g:900,dr:1,r:3,L:1,c:['#ffd257','#fff3c0','#ff9a3a']})}}
-   sv.style.transform=`perspective(460px) translateY(${y}px) rotateY(${rt}deg) scale(${sx},${sy})`;lid.style.transform=`rotate(${a}deg)`;requestAnimationFrame(f);return}
-  if(!ph){ph=1;ch.className='chest spin';sv.style.transform='';lid.style.transform='rotate(-32deg) translateY(-3px)';cw=rw.clientWidth;mid=WI*STEP+45-cw/2;end=mid+(Math.random()-.5)*64}
+  if(T<WD){let x=0,y=0,rt=0,sx=1,sy=1,a=0;// something inside wants out: fits of shaking, then the lid springs open
+   if(T<Q.T){const z=T/Q.T*Q.n,b=Math.floor(z),q=z-b,g=(b+1)/Q.n,e=g*Math.exp(-Q.k*q)*Math.min(1,q*12);
+    x=Q.px*e*Math.sin(T*58);rt=Q.dg*e*Math.sin(T*49+1);y=-Q.hop*e*Math.abs(Math.sin(q*Math.PI*2));sy=1+.05*e*Math.sin(T*40);a=Q.lid*e*Math.abs(Math.sin(T*27));
+    if(ev<=b){ev=b+1;chKnock(Q.v*(.55+.45*g),g,box==='wood'?3:box==='silver'?4:6);const[X,,w,bt]=at();fxAdd('d',Math.round(Q.s*(1+g)),X,bt-4,{v:70+60*g,w,sp:2.6,r:9+3*g,L:.5,dr:3,c:['#c9b28a','#8d7a5c']});
+     if(navigator.vibrate)try{navigator.vibrate(box==='gold'?[30,20,40]:box==='silver'?25:12)}catch(e){}}
+    if(box!=='wood'&&Math.random()<dt*(box==='gold'?46:14)*g){const[X,Y,w]=at();fxAdd('s',1,X,Y-6,{w:w*.8,v:box==='gold'?420:240,sp:1.2,g:620,dr:1,r:2.4,L:.7,c:box==='gold'?['#ffd257','#fff3c0','#ff9a3a']:['#dfe8f6','#9fb6d8']})}}
+   else{const q=(T-Q.T)/(WD-Q.T),z=Math.exp(-5*q);sy=1-.3*z*Math.cos(9*q);sx=1+.2*z*Math.cos(9*q);a=1.75*(1-Math.exp(-6*q)*Math.cos(10*q));
+    if(ev<9){ev=9;chSlam(.5);sfx('case');const[X,Y,w,b]=at();fxAdd('d',10+Q.s,X,b-4,{v:190,w,sp:2.6,r:15,L:.7,dr:3,c:['#c9b28a','#8d7a5c']});fxAdd('s',22+Q.s*6,X,Y,{v:560+Q.s*40,sp:1.5,g:900,dr:1,r:3,L:1,c:['#ffd257','#fff3c0','#ff9a3a']})}}
+   sv.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rt.toFixed(2)}deg) scale(${sx},${sy})`;lid(a);requestAnimationFrame(f);return}
+  if(!ph){ph=1;ch.className='chest spin';sv.style.transform='';lid(1.75);cw=rw.clientWidth;mid=WI*STEP+45-cw/2;end=mid+(Math.random()-.5)*64}
   const u=Math.min(1,(T-WD)/RN),v=Math.pow(1-u,2.2);let x=end*(1-Math.pow(1-u,3.2));
   if(ph===1&&u>=1){ph=2;ev=T;win.classList.add('win');chLock()}
   if(ph===2){const s=Math.min(1,(T-ev)/SN)-1;x=end+(mid-end)*(1+2.7*s*s*s+1.7*s*s);if(!RM)sv.style.translate=`${((Math.random()-.5)*5).toFixed(1)}px 0`}
@@ -1670,9 +1824,10 @@ function spinChest(){
    if(u>.5){$('.ro').classList.add('tense');const z=(u-.5)*2;rw.style.scale=(1+.07*z*z*(3-2*z)).toFixed(3)}
    if(u>.6&&u<1)sfx('heart',560)}
   if(ph<2||T-ev<SN+HD){requestAnimationFrame(f);return}
-  sv.style.translate='';spinning=false;chReveal(chestRes,win);chestOld.push(chestRes.t);chestRes=chestQ.shift()||null;
-  if(chestRes){const b=$('#bChest');ch.classList.add('more');b.textContent='Spin again: '+(chestQ.length+1)+' left';b.disabled=true;setTimeout(()=>{b.disabled=false;if(state==='over'&&ch.classList.contains('more'))b.focus({preventScroll:true})},RM?0:750);return}// another spin was earned: leave the prize up until it is used; the short lock stops a speed-up tap from starting it
+  sv.style.translate='';const leg=isLeg(chestRes.k),done=()=>{spinning=false;chReveal(chestRes,leg?prizeTile(chestRes.k,chestRes.id):win);chestOld.push(prizeName(chestRes.k,chestRes.id));chestRes=chestQ.shift()||null;
+  if(chestRes){const b=$('#bChest');ch.classList.add('more');b.textContent=chestRes.box===box?`Spin again: ${1+chestQ.filter(c=>c.box===box).length} left`:'Next: '+BOXN[chestRes.box].toLowerCase();b.disabled=true;setTimeout(()=>{b.disabled=false;if(state==='over'&&ch.classList.contains('more'))b.focus({preventScroll:true})},RM?0:750);return}// another spin was earned: leave the prize up until it is used; the short lock stops a speed-up tap from starting it
   $('#bMenu').disabled=$('#bAgain').disabled=false;$('#bAgain').focus({preventScroll:true})};
+  if(leg&&!RM)chSealed(win,done);else done()};
  requestAnimationFrame(f)}
 const setDps=()=>{const b=$('#bDps');b.textContent=save.dps?'DPS on':'DPS off';b.setAttribute('aria-pressed',String(!!save.dps))};setDps();
 const setDevBtn=()=>{const b=$('#bDev');b.textContent=DEBUG?'Debug: ON (not saved)':'Debug: unlock all';b.setAttribute('aria-pressed',String(DEBUG))};setDevBtn();
@@ -3852,9 +4007,7 @@ function world(px,py){
    const pl=RM?.5:Math.sin(R.t*4)*.5+.5,bm=g.createLinearGradient(0,p.y-170,0,p.y);bm.addColorStop(0,'rgba(255,210,110,0)');bm.addColorStop(1,`rgba(255,210,110,${.28+pl*.17})`);
    g.fillStyle=bm;g.beginPath();g.moveTo(p.x-10,p.y);g.lineTo(p.x-20,p.y-170);g.lineTo(p.x+20,p.y-170);g.lineTo(p.x+10,p.y);g.closePath();g.fill();
    const gl=g.createRadialGradient(p.x,p.y+4,2,p.x,p.y+4,34+pl*8);gl.addColorStop(0,'rgba(255,200,90,.55)');gl.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=gl;g.beginPath();g.ellipse(p.x,p.y+4,42+pl*8,18+pl*4,0,0,7);g.fill();
-   g.save();g.translate(p.x,p.y-(RM?0:Math.abs(Math.sin(R.t*3))*3));g.scale(1.5,1.5);
-   g.shadowColor='#ffd27a';g.shadowBlur=GFX_LOW?0:14+pl*8;g.fillStyle='#5a3418';g.fillRect(-12,-8,24,16);g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=OUT;g.strokeRect(-12,-8,24,16);g.fillStyle='#7a4a24';g.fillRect(-12,-8,24,6);
-   g.fillStyle='#d9a441';g.fillRect(-12,-3,24,2);g.fillRect(-2,-8,4,16);g.fillRect(-3,-2,6,5);g.restore();
+   g.save();g.shadowColor='#ff5a62';g.shadowBlur=GFX_LOW?0:12+pl*8;g.drawImage(bossSpr,p.x-29,p.y-47.5-(RM?0:Math.abs(Math.sin(R.t*3))*3),58,63.3);g.restore();
    if(!RM)for(let i=0;i<3;i++){const t=(R.t*.8+i/3)%1;g.globalAlpha=1-t;g.fillStyle='#fff2b0';g.fillRect(p.x+Math.sin(i*2.1+R.t)*12-1,p.y-14-t*60,2,2)}g.globalAlpha=1}
   else drawPotion(p.x,p.y-(RM?0:Math.sin(R.t*3+p.x)*1.5))}
  g.restore()};
@@ -3928,6 +4081,7 @@ function world(px,py){
  const over=()=>{drawWeb();
  if(R.pu.shield>0){const a=R.pu.shield<1.2&&!RM?(Math.sin(R.t*20)>0?.25:.6):.55;g.globalAlpha=a;g.strokeStyle='#e6e0d8';g.lineWidth=2;g.beginPath();g.arc(R.x,R.y-14,30,0,7);g.stroke();
   g.globalAlpha=a*.25;g.fillStyle='#bfd8ff';g.fill();g.globalAlpha=1}// shield power-up bubble; flickers in its last second
+ drawRelics(vis);
  {const hbw=36,hby=R.y+38;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(R.x-hbw/2-1,hby-1,hbw+2,6);g.fillStyle=R.hp/S.maxhp<.3?'#ff3040':'#d8344a';g.fillRect(R.x-hbw/2,hby,hbw*Math.max(0,R.hp)/S.maxhp,4)}
  for(const mi of R.mis){const z=mi.hit?1.35:mi.r>0?1.15:1;g.save();g.translate(mi.x,mi.y);g.rotate(mi.a);g.scale(z,z);g.drawImage(soulSpr(RM?0:(R.t*16+mi.a*7|0)%6),-26,-11,38,22);g.restore()}// bigger once they explode, biggest once they pierce
  for(const h of R.heads){g.save();g.translate(h.x,h.y);
@@ -4096,7 +4250,7 @@ function hud(){
   const pr=R.endless?1-Math.max(0,(R.t<600?600:R.eb)-R.t)/(R.t<600?600:90):R.t/600;g.fillStyle='rgba(8,5,9,.85)';g.fillRect(tx-1,ty-1,tw+2,6);g.fillStyle=BONE;g.fillRect(tx,ty,tw*Math.max(0,Math.min(1,pr)),4);
   if(R.endless&&R.t>=600){const fin=((R.en2||0)+1)%3===0;mark(HSK,1,fin?s1:s0,fin?'#ff5a62':'#fff')}
   else{for(const b of[120,240,360,480])mark(HSK,b/600,s0,R.t>=b?'#81766e':'#fff');mark(HCH,.5,s0,R.t>=300?GOLD:'#a98a55');mark(HSK,.9,s1,R.t>=540?'#8d4a4c':'#ff5a62')}
-  if(R.t>=300&&!R.chestT){R.chestT=1;toast('Treasure chest earned')}}
+  if(R.t>=300&&!R.chestT){R.chestT=1;toast('Wooden chest earned')}if(R.endless&&R.t>=1200&&!R.chestG){R.chestG=1;toast('Golden chest earned')}}
  const py=o+(sm?12:18);
  // level badge and health with numbers, then gold and slain (upright phones: gold and slain in the corner, health in the row below the clock)
  const hh=sm?18:24,hy=narrow?o+66:py;F(700,sm?13:16);const ls=String(R.lvl),lw=Math.max(hh+4,g.measureText(ls).width+12),hx=lx+lw+4,hw=narrow?Math.min(130,W*.31):Math.min(280,side-hx);
@@ -4108,9 +4262,9 @@ function hud(){
  if(DEBUG){F(700,12);const tx='DEBUG \u00b7 NOT SAVED',tw=g.measureText(tx).width+16;g.fillStyle='rgba(58,14,20,.9)';g.fillRect(lx,ly,tw,20);g.strokeStyle='#c83848';g.lineWidth=1;g.strokeRect(lx+.5,ly+.5,tw-1,19);g.fillStyle='#ffb0b8';g.textAlign='center';g.fillText(tx,lx+tw/2,ly+14);ly+=26}// debug runs are flagged the whole time
  // weapons, then powers, right-aligned beside the buttons; dots show the level, a gold frame means maxed
  let tip=null;{const bR=W-rx-btn-8,GP=sm?4:5,room=narrow?bR-(hx+hw+10):bR-(W/2+half+14),TS=Math.max(22,Math.min(sm?30:42,Math.floor((room+GP)/6)-GP));let y=narrow?hy:py;
-  for(const[grp,ts]of[[Object.keys(R.w).map(k=>[k,R.w[k],WMAX,WP[k].col,WP[k].name]),TS],[Object.keys(R.p).map(k=>[k,R.p[k],pmax(k),GOLD,PS[k].name]),Math.max(20,Math.round(TS*.78))]]){if(!grp.length)continue;const th=ts+5,is=ts*.64,d=ts>=36?4:ts>=28?3:2,dg=ts>=36?2:1;
+  for(const[grp,ts]of[[Object.keys(R.w).map(k=>[k,R.w[k],WMAX,WP[k].col,WP[k].name]),TS],[[...(R.relic?[[R.relic,R.rl,3,'#4fc3ff',RELICS[R.relic].name]]:[]),...Object.keys(R.p).map(k=>[k,R.p[k],pmax(k),GOLD,PS[k].name])],Math.max(20,Math.round(TS*.78))]]){if(!grp.length)continue;const th=ts+5,is=ts*.64,d=ts>=36?4:ts>=28?3:2,dg=ts>=36?2:1;
    grp.forEach(([k,l,mx,col,nm],i)=>{const x=bR-(grp.length-i)*(ts+GP)+GP,full=l>=mx;if(mouse.on&&mouse.x>=x&&mouse.x<x+ts&&mouse.y>=y&&mouse.y<y+th)tip={x,y:y+th,text:`${nm} \u00b7 ${full?'Max level':'Level '+l+' of '+mx}`};
-    g.fillStyle=INK;g.fillRect(x,y,ts,th);g.strokeStyle=full?GOLD:col+'99';g.lineWidth=full?2:1;g.strokeRect(x+.5,y+.5,ts-1,th-1);const im=icon(k);if(im.complete&&im.naturalWidth)g.drawImage(im,x+(ts-is)/2,y+(th-d-4-is)/2+1,is,is);
+    g.fillStyle=INK;g.fillRect(x,y,ts,th);g.strokeStyle=full?GOLD:col+'99';g.lineWidth=full?2:1;g.strokeRect(x+.5,y+.5,ts-1,th-1);const im=icon(k);if(im.complete&&im.naturalWidth)g.drawImage(im,x+(ts-is)/2,y+(th-d-4-is)/2+1,is,is);if(k===R.relic&&R.rcd>0){g.fillStyle='rgba(8,5,9,.68)';g.fillRect(x+1,y+1,ts-2,(th-2)*Math.min(1,R.rcd/(k==='rbell'?[60,50,40]:[12,10,8])[R.rl-1]))}
     const pw=mx*d+(mx-1)*dg,p0=x+(ts-pw)/2,yy=y+th-d-4;for(let j=0;j<mx;j++){g.fillStyle=j<l?(full?GOLD:col):'rgba(255,255,255,.22)';g.fillRect(p0+j*(d+dg),yy,d,d)}});
    y+=th+GP+1}}
  for(const p of R.pick)if(p.k==='chest'){// treasure chest off screen: a gold arrow on the screen edge points at it
@@ -4342,7 +4496,7 @@ $('#bSetBack').onclick=closeSets;$('#bPSet').onclick=openSets;
 const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.closest('.ov');// read before renderMenu replaces b
  if(b.id==='bStart'){openMaps();return}
  if(b.dataset.map||b.dataset.fz){save.map=b.dataset.map||b.dataset.fz;save.fz=b.dataset.fz?1:0;store();openWeps();return}
- if(b.dataset.sel){const k=b.dataset.sel;if(ov.id==='wpick')wSel=k;else if(upTab==='tW')wuSel=k;else upSel=k;renderShop();$(`#${ov.id} [data-sel="${k}"]`).focus();return}
+ if(b.dataset.sel){const k=b.dataset.sel;if(ov.id==='wpick')wSel=k;else if(upTab==='tW')wuSel=k;else if(upTab==='tR')rSel=k;else upSel=k;renderShop();$(`#${ov.id} [data-sel="${k}"]`).focus();return}
  if(b.classList.contains('back')&&ov.id==='wpick'){openMaps();return}
  if(b.dataset.go){save.start=b.dataset.go;store();sfx('lvl');start();return}
  if(b.getAttribute('role')==='tab'){upTab=b.id;setTabs();ov.scrollTop=0;b.focus();return}
@@ -4358,6 +4512,7 @@ const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.c
  else if(b.dataset.look!==undefined){const k=b.dataset.for;buyMsg='';save.look={...save.look,[k]:b.dataset.look};if(owned(k))save.skin=k;focus=`[data-look="${b.dataset.look}"]`}// a locked character's skins can be looked at before buying
  else if(b.dataset.skin){buyMsg='';const sk=b.dataset.skin;if(!owned(sk)){buyPick=sk;renderMenu();($('[data-sbuy]:not(:disabled)')||$(`#ssel [data-skin="${sk}"]`)).focus();return}buyPick=null;save.skin=sk;focus=`[data-skin="${b.dataset.skin}"]`}
  else if(b.dataset.buy){const it=SHOP.find(s=>s.id===b.dataset.buy);if(U(it.id)<it.max&&save.coins>=cost(it)){save.coins-=cost(it);save.up[it.id]=U(it.id)+1;focus=`[data-buy="${it.id}"]`}}
+ else if(b.dataset.eq){save.relic=save.relic===b.dataset.eq?'':b.dataset.eq;sfx('pick');focus=`[data-eq="${b.dataset.eq}"]`}
  store();renderMenu();const f=focus&&$(focus);(f&&!f.disabled?f:ov.querySelector('.back')||$('#bStart')).focus()};
 for(const id of['#menu','#upg','#skins','#mpick','#wpick'])$(id).addEventListener('click',menuClick);
 {const ss=$('#ssel');ss.addEventListener('pointerover',previewOn);ss.addEventListener('focusin',previewOn);ss.addEventListener('pointerleave',()=>{const f=document.activeElement;if(f&&ss.contains(f)&&f.dataset.skin)previewSkin=f.dataset.skin;else previewSkin=null;showSkinLabel()});ss.addEventListener('focusout',e=>{if(!ss.contains(e.relatedTarget))previewOff()})}
@@ -4368,7 +4523,7 @@ $('#bZoomIn').onclick=e=>{setZoom(Z+.1);e.currentTarget.blur()};$('#bZoomOut').o
 $('#bPause').onclick=pause;$('#bResume').onclick=resume;
 document.querySelectorAll('#vchoice .art').forEach(a=>a.insertAdjacentHTML('afterbegin',BURST));
 $('#bClaim').onclick=()=>{if(state==='ask'){R.claimed=1;end(true)}};// win at 10:00: full chest odds
-$('#bEndless').onclick=()=>{if(state==='ask'){toast('Endless mode: a boss every 90 seconds');resume()}};
+$('#bEndless').onclick=()=>{if(state==='ask'){toast('Endless mode: last until 20:00 for a golden chest');resume()}};
 $('#bFs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else{reqFs();setTimeout(()=>applyOri(false),300)}setTimeout(syncFs,100)};// fullscreen only when asked for; then also lock the chosen screen direction
 $('#bDev').onclick=e=>{setDev(!DEBUG);e.currentTarget.blur()};
 $('#bExp').onclick=e=>{exportSave();e.currentTarget.blur()};
