@@ -223,8 +223,8 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 .ctile{background:linear-gradient(#1c1318,color-mix(in srgb,var(--c) 22%,#0e090d))}.cmark{background:var(--ink);box-shadow:0 0 10px var(--ink)}
 .rwin{flex:none;width:100%}#chR{align-items:center}#chR small{letter-spacing:0;text-transform:none;font-size:15px}#chPrev{flex:none}
 @media (max-height:520px){.rwin{height:104px}.rwin .cstrip{top:5px}.rwin .ctile{height:92px}.rwin .ctile canvas{width:58px;height:58px}.mV{display:none}}
-/* GEAR tab (dev 0.9.22): the live character stands between the slots, so this tab lets the hall behind it show through */
-#upg.gr{background:linear-gradient(rgba(9,6,10,.86),rgba(9,6,10,.45) 22%,rgba(9,6,10,.45) 60%,rgba(9,6,10,.88))}
+/* GEAR tab (dev 0.9.22): the live character stands between the slots, so this screen lets the hall behind it show through */
+#gear{background:linear-gradient(rgba(9,6,10,.86),rgba(9,6,10,.45) 22%,rgba(9,6,10,.45) 60%,rgba(9,6,10,.88))}
 .gp{height:100%;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px)}.gp[hidden]{display:none}
 .doll{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:clamp(6px,1.4vw,18px)}
 .gsl{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.1vh,10px)}.sl svg{width:clamp(34px,10.5vh,84px);height:clamp(34px,10.5vh,84px)}.sl.em svg{filter:grayscale(1) brightness(.5);opacity:.42}.sl.em{color:var(--dim)}
@@ -233,10 +233,10 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 #gP{height:auto;flex:none;grid-auto-rows:auto}#gP .tl{min-height:0;padding:6px 3px 8px}#gP .tl svg{width:clamp(30px,8.4vh,66px);height:clamp(30px,8.4vh,66px)}
 .gfx{width:100%;text-align:left;padding-top:clamp(5px,1.2vh,10px);border-top:1px solid var(--line)}.gfx b{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 clamp(15px,2.5vh,19px)/1.2 "Cinzel",Georgia,serif;color:var(--c)}.gfx b span{font:500 14px "Alegreya Sans",sans-serif;color:var(--dim)}
 .gfx ol{list-style:none;margin:5px 0 0;padding:0;display:grid;gap:4px;font-size:clamp(14px,2.1vh,16px);line-height:1.2;color:#a99d91}.gfx li{display:flex;gap:9px}.gfx li i{flex:none;width:20px;height:20px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;border:1px solid currentColor}.gfx li.on{color:var(--ink)}.gfx li.on i{color:#120a0e;background:var(--c);border-color:var(--c)}
-#upg.gr .det{gap:clamp(4px,1vh,10px)}#upg.gr .det button{width:100%}#upg.gr .det .art{min-height:0}
+#gear .det{gap:clamp(4px,1vh,10px)}#gear .det button{width:100%}#gear .det .art{min-height:0}
 .chest.cel-gear .prize .bst{filter:drop-shadow(0 0 7px var(--c))}.chest.cel-gear{animation:chEdge 2.4s ease-out}.chest[data-k=gear].open>svg{filter:drop-shadow(0 0 16px #3fd6a0)}.chest[data-k=gear] small{color:#3fd6a0}
-@media (max-height:520px) and (orientation:landscape){.sl{flex-direction:row;justify-content:flex-start;gap:6px;padding:2px 6px;text-align:left;flex-wrap:wrap}.sl small{display:none}#gP .tl{padding:3px 2px 4px}#gP .tl small,#gP .tl .pips{display:none}#upg.gr .det{overflow-y:auto;justify-content:flex-start}#upg.gr .det h3{font-size:17px}#upg.gr .det button{min-height:36px;padding:3px 8px;font-size:15px}.gfx ol{font-size:13px;gap:2px}.gfx li i{width:17px;height:17px;font-size:12px}.gfx b{font-size:14px}}
-@media (orientation:portrait) and (max-width:700px){.gp{height:auto}.doll{flex:none;height:min(40vh,330px)}.gsl .sl svg{width:clamp(30px,6.4vh,54px);height:clamp(30px,6.4vh,54px)}#gP{grid-template-columns:repeat(6,minmax(0,1fr))}#gP .tl{font-size:12px;padding:5px 1px}#gP .tl svg{width:34px;height:34px}#gP .tl small{font-size:11px}#gP .pips{gap:3px}#gP .pips i{width:6px;height:6px}.hd .tabs button{padding:4px 4px;font-size:15px}#upg.gr .two{grid-template-rows:auto auto;align-content:start}#upg.gr .det{position:static}}
+@media (max-height:520px) and (orientation:landscape){.sl{flex-direction:row;justify-content:flex-start;gap:6px;padding:2px 6px;text-align:left;flex-wrap:wrap}.sl small{display:none}#gP .tl{padding:3px 2px 4px}#gP .tl small,#gP .tl .pips{display:none}#gear .det{overflow-y:auto;justify-content:flex-start}#gear .det h3{font-size:17px}#gear .det button{min-height:36px;padding:3px 8px;font-size:15px}.gfx ol{font-size:13px;gap:2px}.gfx li i{width:17px;height:17px;font-size:12px}.gfx b{font-size:14px}}
+@media (orientation:portrait) and (max-width:700px){.gp{height:auto}.doll{flex:none;height:min(40vh,330px)}.gsl .sl svg{width:clamp(30px,6.4vh,54px);height:clamp(30px,6.4vh,54px)}#gP{grid-template-columns:repeat(6,minmax(0,1fr))}#gP .tl{font-size:12px;padding:5px 1px}#gP .tl svg{width:34px;height:34px}#gP .tl small{font-size:11px}#gP .pips{gap:3px}#gP .pips i{width:6px;height:6px}#gear .two{grid-template-rows:auto auto;align-content:start}#gear .det{position:static}}
 /* gear spin screen: the chest reel on its own, tiles in their set's colour */
 #bGSpin{align-self:center;flex:none;margin-top:6px;min-height:42px;padding:5px 20px;font-size:clamp(15px,2.4vh,18px)}
 .gsw{max-width:880px;min-height:100%;margin:auto;display:flex;flex-direction:column;gap:clamp(8px,2vh,18px)}.gsw .chest{flex:1;gap:clamp(8px,2.2vh,20px);--c:#e5b04c}
@@ -252,6 +252,20 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 @media (max-height:520px) and (orientation:landscape){#bGSpin{min-height:32px;margin-top:3px;padding:2px 16px;font-size:14px}.gmid .hero{min-height:0}#gSets{padding-top:2px}}
 @media (orientation:portrait) and (max-width:700px){.doll{height:min(46vh,370px)}#bGSpin{min-height:40px;padding:4px 10px;font-size:15px;white-space:nowrap}}
 @media (orientation:portrait) and (max-width:600px){#lootC:has(.lc:nth-child(6)){gap:5px}#lootC:has(.lc:nth-child(6)) .lc{min-height:0;padding:5px 14px 6px 8px}#lootC:has(.lc:nth-child(6)) .art{height:50px}}
+@media (max-height:520px) and (orientation:landscape){.gsw{gap:6px}.gsw .chest{gap:5px;padding:4px 12px}.gsw .chest.open .rwin{height:112px;margin-top:10px}#gsOut{padding-top:2px;line-height:1.15}#gsOut b{font-size:20px}#bSpin,#bSpinW{min-height:38px;padding:2px 12px}}
+/* the Choose / Gear tabs take a row of their own on an upright phone: the screen gives that height back so all characters still fit */
+@media (orientation:portrait) and (max-width:700px){#skins .hd .tabs button{min-height:34px;padding:2px 10px}#skins .hd{row-gap:2px}#skins .sk{grid-template-rows:auto minmax(150px,1fr) auto auto}#skins .sk .det{padding:9px 16px}}
+/* SETS tab */
+#gsets{background:linear-gradient(rgba(9,6,10,.86),rgba(9,6,10,.4) 22%,rgba(9,6,10,.4) 60%,rgba(9,6,10,.88))}
+.stl{display:flex;flex-direction:column;gap:clamp(4px,1vh,8px);min-height:0}.stl .hero{flex:1;min-height:0}.stl h3{margin:0;display:flex;align-items:baseline;gap:12px;font:700 clamp(15px,2.5vh,19px)/1.2 "Cinzel",Georgia,serif;color:var(--ink);text-shadow:0 2px 4px #000}.stl h3 span{font:500 14px "Alegreya Sans",sans-serif;color:#d3c7b7}
+.stl .tg{height:auto;flex:none;grid-auto-rows:auto}#stF .tl svg{width:clamp(30px,8vh,60px);height:clamp(30px,8vh,60px)}#stF .tl{padding:6px 3px 8px}#stM{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tl.my{min-height:clamp(74px,14.5vh,112px);padding:6px 4px 7px}.tl.my .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tl.add{color:var(--dim)}.tl.add b{font:500 34px/1 "Alegreya Sans",sans-serif;color:var(--cy)}
+.mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;width:100%;max-width:190px}.mini svg,.tl .mini svg{width:100%;height:auto;aspect-ratio:1}.mini i{aspect-ratio:1;border:1px solid var(--line);opacity:.6;scale:.7}
+#stD{gap:clamp(5px,1.2vh,12px)}#stD button{width:100%}#stD .mini{max-width:300px;gap:5px}.stL{width:100%;display:block;text-align:left;font-size:14px;color:var(--dim)}
+#stI{display:block;width:100%;box-sizing:border-box;margin-top:3px;min-height:42px;padding:4px 10px;font:700 clamp(17px,3vh,22px) "Cinzel",Georgia,serif;color:var(--ink);background:rgba(8,5,9,.7);border:1px solid var(--line);border-radius:0;user-select:text;-webkit-user-select:text}#stI:focus{outline:2px solid #ffd27a;outline-offset:1px}
+.stP{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:3px;text-align:left;font-size:clamp(14px,2.1vh,16px)}.stP li{display:flex;align-items:center;gap:9px}.stP svg,.stP i{flex:none;width:clamp(22px,3.8vh,30px);height:clamp(22px,3.8vh,30px)}.stP .no{color:var(--dim)}.stP i{border:1px solid var(--line);box-sizing:border-box;scale:.7}
+@media (max-height:520px) and (orientation:landscape){.stl .hero{display:none}.stl{justify-content:flex-start}.stl h3{font-size:14px}.stl h3 span{font-size:13px}#stF .tl{padding:3px 2px 4px}#stF .tl svg{width:26px;height:26px}.tl.my{min-height:0;padding:4px 3px;gap:2px}.tl.add b{font-size:22px}#stD{overflow-y:auto;justify-content:flex-start}#stD h3{font-size:17px}#stD button{min-height:36px;padding:3px 8px;font-size:15px}#stI{min-height:34px;font-size:16px}.stP{font-size:13px;gap:1px}.stP svg,.stP i{width:20px;height:20px}#gsets .two{min-height:0;grid-template-rows:minmax(0,1fr);max-height:calc(100vh - 80px)}#stD,#stF,#stM{min-height:0}}
+@media (orientation:portrait) and (max-width:700px){.stl .hero{flex:none;height:150px}#stF{grid-template-columns:repeat(3,minmax(0,1fr))}#stM{grid-template-columns:repeat(2,minmax(0,1fr))}.tl.my{min-height:76px}#gsets .two{grid-template-rows:auto auto;align-content:start}#gsets .det{position:static}}
 /* PHONES HELD SIDEWAYS */
 @media (max-height:520px) and (orientation:landscape){
  .det .art{display:none}.det{justify-content:center;gap:6px;padding:10px 14px}.det p{font-size:14px}.det .go{margin-top:4px}.need{font-size:13px}
@@ -378,16 +392,24 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
     <p class="mT" role="status"><span class="coins" id="mCoins"></span><span id="mBest"></span><span id="mRel"></span><span id="mBoost"></span></p>
     <button class="mC" id="bSkinBox"></button><span class="mV" id="mVer"></span></section>
   <section class="ov" id="upg"><div class="sc">
-    <div class="hd"><button class="back">Back</button><h2>Upgrades</h2><div class="tabs" role="tablist" aria-label="Shop sections"><button role="tab" id="tU" aria-controls="pU">Powers</button><button role="tab" id="tW" aria-controls="pW">Weapons</button><button role="tab" id="tR" aria-controls="pR">Relics</button><button role="tab" id="tG" aria-controls="pG">Gear</button></div><span class="coins" id="uCoins" role="status"></span></div>
-    <div class="two"><div><div id="pU" class="tg" role="tabpanel" aria-labelledby="tU"></div><div id="pW" class="tg w" role="tabpanel" aria-labelledby="tW" hidden></div><div id="pR" class="tg r" role="tabpanel" aria-labelledby="tR" hidden></div><div id="pG" class="gp" role="tabpanel" aria-labelledby="tG" hidden><div class="doll"><div class="gsl" id="gsL"></div><div class="gmid"><div class="hero" aria-hidden="true"></div><div id="gSets"></div><button class="go" id="bGSpin">Spin for gear</button></div><div class="gsl" id="gsR"></div></div><div class="tg" id="gP"></div></div></div><div class="det fr" id="udet"></div></div>
+    <div class="hd"><button class="back">Back</button><h2>Upgrades</h2><div class="tabs" role="tablist" aria-label="Shop sections"><button role="tab" id="tU" aria-controls="pU">Powers</button><button role="tab" id="tW" aria-controls="pW">Weapons</button><button role="tab" id="tR" aria-controls="pR">Relics</button></div><span class="coins" id="uCoins" role="status"></span></div>
+    <div class="two"><div><div id="pU" class="tg" role="tabpanel" aria-labelledby="tU"></div><div id="pW" class="tg w" role="tabpanel" aria-labelledby="tW" hidden></div><div id="pR" class="tg r" role="tabpanel" aria-labelledby="tR" hidden></div></div><div class="det fr" id="udet"></div></div>
+  </div></section>
+  <section class="ov" id="gear"><div class="sc">
+    <div class="hd"><button class="back">Back</button><h2>Characters</h2><div class="tabs" role="tablist" aria-label="Character sections"><button role="tab" data-scr="#skins" aria-selected="false">Choose</button><button role="tab" data-scr="#gear" aria-selected="true">Gear</button><button role="tab" data-scr="#gsets" aria-selected="false">Sets</button></div><span class="coins" id="gCoins" role="status"></span></div>
+    <div class="two"><div class="gp"><div class="doll"><div class="gsl" id="gsL"></div><div class="gmid"><div class="hero" aria-hidden="true"></div><div id="gSets"></div><button class="go" id="bGSpin">Spin for gear</button></div><div class="gsl" id="gsR"></div></div><div class="tg" id="gP"></div></div><div class="det fr" id="gdet"></div></div>
+  </div></section>
+  <section class="ov" id="gsets"><div class="sc">
+    <div class="hd"><button class="back">Back</button><h2>Characters</h2><div class="tabs" role="tablist" aria-label="Character sections"><button role="tab" data-scr="#skins" aria-selected="false">Choose</button><button role="tab" data-scr="#gear" aria-selected="false">Gear</button><button role="tab" data-scr="#gsets" aria-selected="true">Sets</button></div></div>
+    <div class="two"><div class="stl"><div class="hero" aria-hidden="true"></div><h3>Full sets <span>Tap one to wear it</span></h3><div class="tg" id="stF"></div><h3>My sets <span id="stN"></span></h3><div class="tg" id="stM"></div></div><div class="det fr" id="stD"></div></div>
   </div></section>
   <section class="ov" id="gspin" aria-labelledby="gsT"><div class="gsw">
     <div class="hd"><button class="back">Back</button><h2 id="gsT">Gear spin</h2><span id="gsN"></span><span class="coins" id="gsCoins" role="status"></span></div>
     <div class="chest idle"><div class="cwin rwin" id="gsWin" aria-hidden="true"><div class="cstrip" id="gsStrip"></div><i class="stk"></i><div class="cmark"><i></i></div></div><p id="gsOut" aria-live="polite"></p>
-     <div class="gsb"><button class="go" id="bSpin"></button><button id="bSpinW" hidden>Wear it</button></div><p class="fine">Any piece of any set. New pieces are three times as likely as repeats, and a repeat makes the piece stronger.</p></div>
+     <div class="gsb"><button class="go" id="bSpin"></button><button id="bSpinW" hidden>Wear it</button></div><p class="fine" id="gsFine"></p></div>
   </div></section>
   <section class="ov" id="skins"><div class="sk">
-    <div class="hd"><button class="back">Back</button><h2>Characters</h2><span id="sCount"></span><span class="coins" id="sCoins" role="status"></span></div>
+    <div class="hd"><button class="back">Back</button><h2>Characters</h2><div class="tabs" role="tablist" aria-label="Character sections"><button role="tab" data-scr="#skins" aria-selected="true">Choose</button><button role="tab" data-scr="#gear" aria-selected="false">Gear</button><button role="tab" data-scr="#gsets" aria-selected="false">Sets</button></div><span id="sCount"></span><span class="coins" id="sCoins" role="status"></span></div>
     <div class="hero" aria-hidden="true"></div>
     <div class="det fr"><div id="sdet" style="display:contents"></div><p id="sbuy" role="status"></p></div>
     <div id="ssel"></div>
@@ -448,7 +470,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=72;const GAME_LABEL='0.9.22';
+const GAME_VER=73;const GAME_LABEL='0.9.23';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -817,7 +839,7 @@ console.assert(need(1)===7&&need(10)===54,'xp curve');
 
 // ---------- save ----------
 const KEY=DEV_CH?'overclock-v1-dev':'overclock-v1';// the dev copy has its own save
-let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins:{},skin:'default',rel:{},relic:'',boost:[],gear:{},worn:{}};
+let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins:{},skin:'default',rel:{},relic:'',boost:[],gear:{},worn:{},gsets:[],gact:-1};
 // Dark Lord (key 'default', formerly Bone Sovereign) is free; the others only come from end-of-run treasure chests (or the dev code)
 const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1,price:3000},pyro:{name:'Pyromancer',price:1500},fallen:{name:'The Fallen Sorcerer',chest:1,price:3000},archangel:{name:'Archangel',chest:1,price:3000},wraith:{name:'Frost Wraith',price:2000},astral:{name:'Astral Herald',chest:1,price:3000},countess:{name:'Blood Countess',chest:1,price:3000},revenant:{name:'Dread Revenant',chest:1,price:3000},wanderer:{name:'Azure Wanderer',price:2500}};
 // skin buffs (owner's request, dev 0.7.4): one general buff per skin while it is equipped, never tied to a weapon; [label, change to the stats in calc()]
@@ -836,7 +858,7 @@ const buffTxt=k=>SKIN_BUFF[k][0](MSTM(k));
 // skins with chest:1 are spin-only (end-of-run chest and the mystery skin case). Skins won earlier stay owned either way.
 const SPIN=k=>!!SKINS[k].chest;
 const owned=k=>!(SKINS[k].chest||SKINS[k].price)||!!save.skins[k];
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{...s.up},unlock:{missiles:1,...s.unlock},skins:{...s.skins},rel:{...s.rel},boost:[].concat(s.boost||[]),gear:{...s.gear},worn:{...s.worn}}}catch(e){}// boost: older saves held a single one
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{...s.up},unlock:{missiles:1,...s.unlock},skins:{...s.skins},rel:{...s.rel},boost:[].concat(s.boost||[]),gear:{...s.gear},worn:{...s.worn},gsets:[].concat(s.gsets||[])}}catch(e){}// boost: older saves held a single one
 if(!save.won||typeof save.won!=='object'||Array.isArray(save.won))save.won=save.best>=600?{cave:1}:{};// maps beaten, each unlocks its Frenzy mode (dev 0.8.4); older saves only knew the cave
 if((save.skinV||0)<2){save.skinV=2;save.skin='default'}// one-time switch of older saves to the new default skin
 // debug mode (menu toggle, or #debug in the address): everything unlocked and nothing saved; realSave holds the real progress to restore when it is turned off
@@ -1045,20 +1067,22 @@ return[
  {k:'blood',name:'Blood Oath',col:'#e01c38',map:'grave',fx:['+15% max HP','+25% damage while below half health','Every 90s a killing blow leaves you at 1 HP, unhurt for 4s with double damage'],art:blood,names:['Nightwing Visor','Batwing Mantle','Heartbound Vest','Crimson Talons','Midnight Heels','Last Drop']},
  {k:'storm',name:'Stormrider',col:'#59dcff',map:'cave',fx:['+8% move speed','Moving charges a lightning strike on nearby enemies','Each strike makes weapons fire 50% faster for 3s'],art:storm,names:['Thunderwing Helm','Galefeather Mantle','Tempest Vest','Sparkgrip Gloves','Skystriders','Eye of the Storm']},
  {k:'robber',name:'Grave Robber',col:'#e0a52e',map:'grave',fx:['+25% gold','Power-ups drop twice as often','Boss chests give 1 extra upgrade and add 5% damage for the run'],art:robber,names:["Gravedigger's Hat",'Rope and Satchel','Pocketed Coat','Pickpocket Wraps','Muddy Boots','Stolen Skull Ring']}]})();
-// GEAR (owner's request, dev 0.9.22): six sets of six pieces, worn in six slots; sets can be mixed. save.gear['set-slot'] = 1 found, 2 to 4 = +1 to +3 (repeats); save.worn[slot] = set key.
+// GEAR (owner's request, dev 0.9.22): six sets of six pieces, worn in six slots; sets can be mixed. save.gear['set-slot'] = 1 found, 2 = +1, 3 = +2 and so on without an end (repeats); save.worn[slot] = set key.
 // Every piece gives its slot's stat (each + adds half of the base again); 2, 4 and 6 worn pieces of one set switch on its effects. Set effects are never tied to a weapon.
 const GSLOT={helm:['Helm',f=>`+${r2(4*f)}% XP`,(s,f)=>{s.xpm*=1+.04*f}],shoulder:['Shoulders',f=>`+${r2(3*f)}% weapon area`,(s,f)=>{s.area*=1+.03*f}],armor:['Armor',f=>`+${r2(8*f)} max HP`,(s,f)=>{s.maxhp+=8*f}],
  glove:['Gloves',f=>`+${r2(3*f)}% damage`,(s,f)=>{s.dmg*=1+.03*f}],boot:['Boots',f=>`+${r2(2*f)}% move speed`,(s,f)=>{s.spd*=1+.02*f}],ring:['Ring',f=>`+${r2(2*f)}% crit chance`,(s,f)=>{s.crit+=.02*f}]};
-const GSK=Object.keys(GSLOT),GSET=Object.fromEntries(GEAR.map(x=>[x.k,x])),GIDS=GEAR.flatMap(x=>GSK.map(s=>x.k+'-'+s)),GMAX=4;
+const GSK=Object.keys(GSLOT),GSET=Object.fromEntries(GEAR.map(x=>[x.k,x])),GIDS=GEAR.flatMap(x=>GSK.map(s=>x.k+'-'+s));
 for(const x of GEAR)GSK.forEach(s=>ICON[x.k+'-'+s]=`<g stroke="none" stroke-linejoin="miter" paint-order="normal" transform="translate(-1 -1) scale(.3889) translate(4 4)">${x.art[s]}</g>`);
 const GL=id=>save.gear[id]||0,gF=l=>1+.5*(l-1),gPart=id=>id.split('-'),gName=id=>{const[k,s]=gPart(id);return GSET[k].names[GSK.indexOf(s)]},gStat=(id,l)=>GSLOT[gPart(id)[1]][1](gF(l)),
  gCount=w=>{const n={};for(const s of GSK)if(w[s])n[w[s]]=(n[w[s]]||0)+1;return n},gFull=w=>{const n=gCount(w);return GEAR.map(x=>x.k).find(k=>n[k]===6)||''},
  gs=k=>R&&R.gs?R.gs[k]||0:0;// pieces of a set worn in this run
 // where they come from: the cave has the Ashen King, Iron Warden and Stormrider, the graveyard the other three; a piece not found yet is three times as likely as a repeat
-const GEAR_P=.25,gPool=()=>GIDS.filter(id=>GSET[gPart(id)[0]].map===MAP&&GL(id)<GMAX);
+// NO LIMIT (owner's request, dev 0.9.23): pieces go up in rounds of three. Once all 36 are at +3 the next round opens (up to +6, then +9...) and a spin costs 300 gold more
+const gRound=()=>1+Math.max(0,Math.floor((Math.min(...GIDS.map(GL))-1)/3)),gTop=()=>1+3*gRound();
+const GEAR_P=.25,gPool=()=>{const a=GIDS.filter(id=>GSET[gPart(id)[0]].map===MAP),b=a.filter(id=>GL(id)<gTop());return b.length?b:a};// bosses and chests go on past the round when their map's pieces are all there
 function gearPick(){const p=gPool().flatMap(id=>GL(id)?[id]:[id,id,id]);return p.length?p[Math.random()*p.length|0]:''}
 // a piece is yours at once, also when the run is lost; an empty slot puts it on by itself (from the next run)
-function gearAdd(id){const[k,s]=gPart(id),l=Math.min(GMAX,GL(id)+1),auto=!save.worn[s];save.gear[id]=l;if(auto)save.worn[s]=k;return{l,auto}}
+function gearAdd(id){const[k,s]=gPart(id),l=GL(id)+1,auto=!save.worn[s];save.gear[id]=l;if(auto)save.worn[s]=k;return{l,auto}}
 // RELICS (owner's request, dev 0.9.20): permanent finds from end-of-run chests, levels 1 to 3; one is worn per run (save.relic). d: what it does at a level, e: the short version
 const RELICS={
  rkey:{name:'Skeleton Key',d:l=>`Boss chests always give at least 3 upgrades, with a ${[10,20,35][l-1]}% chance of 5.`,e:l=>[10,20,35][l-1]+'% for 5'},
@@ -1069,7 +1093,8 @@ const RELICS={
  rbane:{name:"Giant's Bane",d:l=>`Deal ${[30,45,60][l-1]}% more damage to bosses.`,e:l=>`+${[30,45,60][l-1]}% to bosses`}};
 const RL=k=>save.rel[k]||0,rel=k=>R.relic===k?R.rl:0;// owned level; level while worn in this run
 const unlockAll=s=>({...s,coins:99999,unlock:Object.fromEntries(Object.keys(WP).map(k=>[k,1])),up:Object.fromEntries(SHOP.map(it=>[it.id,it.max])),skins:Object.fromEntries(Object.keys(SKINS).map(k=>[k,1])),won:Object.fromEntries(Object.keys(MAPS).map(k=>[k,1])),rel:Object.fromEntries(Object.keys(RELICS).map(k=>[k,3])),gear:Object.fromEntries(GIDS.map(k=>[k,(s.gear||{})[k]||1])),worn:{...s.worn}});
-for(const id in save.gear){const l=Math.min(GMAX,Math.floor(+save.gear[id])||0);if(!GIDS.includes(id)||l<1)delete save.gear[id];else save.gear[id]=l}for(const s in save.worn)if(!GSLOT[s]||!GL(save.worn[s]+'-'+s))delete save.worn[s];// only real pieces that were found
+for(const id in save.gear){const l=Math.min(9999,Math.floor(+save.gear[id])||0);if(!GIDS.includes(id)||l<1)delete save.gear[id];else save.gear[id]=l}for(const s in save.worn)if(!GSLOT[s]||!GL(save.worn[s]+'-'+s))delete save.worn[s];// only real pieces that were found
+save.gsets=save.gsets.filter(c=>c&&c.w&&typeof c.w==='object').slice(0,10).map(c=>({n:String(c.n||'My set').slice(0,16),w:Object.fromEntries(Object.entries(c.w).filter(([s,k])=>GSLOT[s]&&GL(k+'-'+s)))})).filter(c=>Object.keys(c.w).length);
 if(DEBUG){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
 if(!SKINS[save.skin]||!owned(save.skin))save.skin='default';
 if(!RL(save.relic))save.relic='';
@@ -1109,7 +1134,7 @@ function openChest(box){
  if(k==='skin'){const s=pickR(locked);save.skins[s]=1;return{k,box,id:s,tier:'Legendary',t:'New character: '+SKINS[s].name,d:'Play them from the Characters menu.'}}
  if(k==='star'){const s=pickR(mast);save.mast={...(save.mast||{}),[s]:MST(s)+1};return{k,box,id:s,tier:'Legendary',t:'Mastery star: '+SKINS[s].name,d:`Buff is now ${buffTxt(s)} (${MST(s)} of 3 stars).`}}
  if(k==='relic'){const x=pickR(rs),l=RL(x)+1;save.rel[x]=l;const auto=!save.relic;if(auto)save.relic=x;return{k,box,id:x,tier:'Epic',t:(l>1?'Relic level '+l+': ':'New relic: ')+RELICS[x].name,d:RELICS[x].d(l)+(auto?' Worn from your next run.':l>1?'':' Wear it from Upgrades, Relics.')}}
- if(k==='gear'){const{l,auto}=gearAdd(gp);return{k,box,id:gp,tier:'Epic',t:l>1?gName(gp)+gPlus(l):'New gear: '+gName(gp),d:`${GSET[gPart(gp)[0]].name} ${GSLOT[gPart(gp)[1]][0].toLowerCase()}, ${gStat(gp,l)}.`+(auto?' Worn from your next run.':l>1?'':' Wear it from Upgrades, Gear.')}}
+ if(k==='gear'){const{l,auto}=gearAdd(gp);return{k,box,id:gp,tier:'Epic',t:l>1?gName(gp)+gPlus(l):'New gear: '+gName(gp),d:`${GSET[gPart(gp)[0]].name} ${GSLOT[gPart(gp)[1]][0].toLowerCase()}, ${gStat(gp,l)}.`+(auto?' Worn from your next run.':l>1?'':' Wear it from Characters, Gear.')}}
  if(k==='up'){const it=pickR(open);save.up[it.id]=U(it.id)+1;return{k,box,id:it.id,tier:'Rare',t:'Upgrade table: '+it.name,d:'Raised to level '+U(it.id)+' for free.'}}
  const b=pickR(bs.length?bs:Object.keys(BOOSTS));if(bs.length)save.boost.push(b);return{k,box,id:b,tier:'Common',t:'Next-run boost: '+BOOSTS[b][0],d:BOOSTS[b][1]+(b==='bone'||b==='lvl'||b==='wpn'?' in your next run.':' for your next run.')}
 }
@@ -1967,17 +1992,41 @@ function powDet(){const it=SHOP.find(i=>i.id===upSel)||SHOP[0],l=U(it.id),mx=l>=
 function relDet(){const x=RELICS[rSel],l=RL(rSel),on=l&&save.relic===rSel;
  return`${artBox(rSel)}<h3>${x.name}</h3><p>${x.d(l||1)}</p>${l?`<div class="nx sm"><span><small>Now</small>${x.e(l)}</span>${l<3?`<span aria-hidden="true">\u2192</span><em><small>Next level</small>${x.e(l+1)}</em>`:''}</div>`:''}${dots(l,3)}`
   +(l?`<button class="${on?'':'go'}" data-eq="${rSel}">${on?'Take off':'Wear'}</button><span class="need ${on?'ok':'hint'}">${on?'Worn in your next run':l<3?'Win it again to level it up':''}</span>`:'<button class="go" disabled>Not found yet</button><span class="need hint">Win it from end-of-run chests</span>')}
-// Gear tab: the character between six slots; below, the six pieces that fit the chosen slot
+// Gear (Characters screen, owner's request): the character between six slots; below, the six pieces that fit the chosen slot
 let gSlot='helm',gSet='ash';
 const gPlus=l=>l>1?' +'+(l-1):'';
 function renderGear(){const n=gCount(save.worn),slot=s=>{const k=save.worn[s],id=k?k+'-'+s:'',l=id?GL(id):0;return`<button class="tl sl${k?'':' em'}" data-slot="${s}" aria-pressed="${gSlot===s}" aria-label="${GSLOT[s][0]}: ${k?gName(id)+gPlus(l):'empty'}" style="--c:${k?GSET[k].col:'#8d8279'}">${svg(id||'warden-'+s)}<span>${GSLOT[s][0]}</span>${k?`<small class="ok">${l>1?'+'+(l-1):'Worn'}</small>`:'<small>Empty</small>'}</button>`};
  $('#gsL').innerHTML=GSK.slice(0,3).map(slot).join('');$('#gsR').innerHTML=GSK.slice(3).map(slot).join('');
  $('#gSets').innerHTML=GEAR.filter(x=>n[x.k]>1).map(x=>`<span style="--c:${x.col}">${x.name} ${n[x.k]}</span>`).join('')||'<span class="no">Wear 2 of a set for its first effect</span>';
- $('#gP').innerHTML=GEAR.map(x=>{const id=x.k+'-'+gSlot,l=GL(id),on=l&&save.worn[gSlot]===x.k;return tile(x.k,id,x.name,on?`<small class="ok">Worn${gPlus(l)}</small>`:l?dots(l-1,3):'<small>Not found</small>',{on:gSet===x.k,col:x.col,c:l?'':' far',say:`${gName(id)}, ${l?(on?'worn':'found')+gPlus(l):'not found yet'}`})}).join('')}
+ $('#gP').innerHTML=GEAR.map(x=>{const id=x.k+'-'+gSlot,l=GL(id),on=l&&save.worn[gSlot]===x.k;return tile(x.k,id,x.name,on?`<small class="ok">Worn${gPlus(l)}</small>`:l?(l>4?`<small>+${l-1}</small>`:dots(l-1,3)):'<small>Not found</small>',{on:gSet===x.k,col:x.col,c:l?'':' far',say:`${gName(id)}, ${l?(on?'worn':'found')+gPlus(l):'not found yet'}`})}).join('');const d=$('#gdet');d.style.setProperty('--c',GSET[gSet].col);d.innerHTML=gearDet()}
 function gearDet(){const id=gSet+'-'+gSlot,x=GSET[gSet],l=GL(id),on=l&&save.worn[gSlot]===gSet,n=gCount(save.worn)[gSet]||0,own=GSK.filter(s=>GL(gSet+'-'+s)),more=own.filter(s=>save.worn[s]!==gSet).length;
- return`${artBox(id)}<h3>${gName(id)}</h3><div class="nx sm"><span><small>${GSLOT[gSlot][0]}${l>1?' +'+(l-1):''}</small>${gStat(id,l||1)}</span>${l&&l<GMAX?`<span aria-hidden="true">\u2192</span><em><small>Find it again</small>${gStat(id,l+1)}</em>`:''}</div>${dots(Math.max(0,l-1),3)}`
+ return`${artBox(id)}<h3>${gName(id)}</h3><div class="nx sm"><span><small>${GSLOT[gSlot][0]}${l>1?' +'+(l-1):''}</small>${gStat(id,l||1)}</span>${l?`<span aria-hidden="true">\u2192</span><em><small>Find it again</small>${gStat(id,l+1)}</em>`:''}</div>${dots(l>1?(l-2)%3+1:0,3)}`
   +`<div class="gfx"><b>${x.name}<span>${n} of 6 worn</span></b><ol>${x.fx.map((t,i)=>`<li${n>=i*2+2?' class="on"':''}><i>${i*2+2}</i><span>${t}</span></li>`).join('')}</ol></div>`
   +(l?`<button class="${on?'':'go'}" data-gw="${id}">${on?'Take off':'Wear'}</button>`:`<button class="go" disabled>Not found yet</button>`)+(own.length>1&&more&&(more>1||on||!l)?`<button data-gall="${gSet}">Wear all ${own.length} found</button>`:'')+(l?'':`<span class="need hint">From a gold spin, or bosses and chests: ${MAPS[x.map].name}</span>`)}
+// SETS (Characters screen, owner's request, dev 0.9.23): one tap wears a full set, and up to 10 mixes of your own can be saved. save.gsets = [{n:name,w:{slot:set}}]; save.gact = the one last worn, so changes made in Gear can be saved back to it
+const MYSETS=10;let sPick='',sDel=false;// sPick: a set key, or 'm' + the number of an own set
+const hEsc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),wSame=(a,b)=>GSK.every(s=>(a[s]||'')===(b[s]||'')),gFound=k=>GSK.filter(s=>GL(k+'-'+s)),gMix=w=>{const n=gCount(w);return Object.keys(n).sort((a,b)=>n[b]-n[a]).map(k=>GSET[k].name+' '+n[k]).join(', ')};
+const mini=w=>`<span class="mini">${GSK.map(s=>w[s]?svg(w[s]+'-'+s):'<i></i>').join('')}</span>`,mCol=w=>{const n=gCount(w),k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return k?GSET[k].col:'#8d8279'};
+const myAct=()=>save.gsets[save.gact]?save.gact:-1;
+function renderSets(){const A=save.gsets,act=myAct();if(!sPick||sPick[0]==='m'&&!A[+sPick.slice(1)])sPick=act>=0?'m'+act:gFull(save.worn)||GEAR.map(x=>x.k).sort((a,b)=>gFound(b).length-gFound(a).length)[0];
+ $('#stF').innerHTML=GEAR.map(x=>{const n=gFound(x.k).length,on=gFull(save.worn)===x.k;return`<button class="tl${n?'':' far'}" data-ws="${x.k}" aria-pressed="${sPick===x.k}" style="--c:${x.col}">${svg(x.k+'-helm')}<span>${x.name}</span><small${on?' class="ok">Worn':`>${n} of 6 found`}</small></button>`}).join('');
+ $('#stN').textContent=`${A.length} of ${MYSETS} saved`;const none=!GSK.some(s=>save.worn[s]);
+ $('#stM').innerHTML=A.map((c,i)=>{const on=wSame(c.w,save.worn),ch=!on&&act===i;return`<button class="tl my" data-ms="${i}" aria-pressed="${sPick==='m'+i}" style="--c:${mCol(c.w)}">${mini(c.w)}<span class="nm">${hEsc(c.n)}</span><small${on?' class="ok">Worn':ch?' class="pr">Changed':`>${gCount(c.w)&&Object.keys(c.w).length} pieces`}</small></button>`}).join('')
+  +(A.length<MYSETS?`<button class="tl my add" id="stAdd" ${none?'disabled':''}><b aria-hidden="true">+</b><span>Save what you wear</span></button>`:'');
+ const d=$('#stD');if(sPick[0]!=='m'){const x=GSET[sPick],f=gFound(sPick),n=gCount(save.worn)[sPick]||0;d.style.setProperty('--c',x.col);
+  d.innerHTML=`<h3>${x.name}</h3>${mini(Object.fromEntries(f.map(s=>[s,sPick])))}<div class="gfx"><b>Set effects<span>${n} of 6 worn</span></b><ol>${x.fx.map((t,i)=>`<li${n>=i*2+2?' class="on"':''}><i>${i*2+2}</i><span>${t}</span></li>`).join('')}</ol></div><span class="need hint">${f.length===6?'':f.length?`${f.length} of 6 found. The other slots keep what you wear.`:'No pieces found yet. Spin for gear, or beat bosses.'}</span>`;return}
+ const i=+sPick.slice(1),c=A[i],on=wSame(c.w,save.worn),n=gCount(c.w);d.style.setProperty('--c',mCol(c.w));
+ d.innerHTML=`<label class="stL">Name<input id="stI" type="text" maxlength="16" value="${hEsc(c.n)}" autocomplete="off" spellcheck="false" enterkeyhint="done"></label><ul class="stP">${GSK.map(s=>{const k=c.w[s];return k?`<li style="--c:${GSET[k].col}">${svg(k+'-'+s)}<span>${gName(k+'-'+s)}${gPlus(GL(k+'-'+s))}</span></li>`:`<li class="no"><i></i><span>${GSLOT[s][0]}: empty</span></li>`}).join('')}</ul>`
+  +`<div class="gfx"><b>Set effects</b><ol>${GEAR.filter(x=>n[x.k]>1).flatMap(x=>x.fx.slice(0,n[x.k]>>1).map((t,j)=>`<li class="on" style="--c:${x.col}"><i>${j*2+2}</i><span>${t}</span></li>`)).join('')||'<li><span>None: wear 2 or more of one set</span></li>'}</ol></div>`
+  +(on?'':`<button class="go" data-sv="${i}">Save what you wear here</button>`)+`<button data-dl="${i}">${sDel?'Tap again to delete':'Delete'}</button>`}
+function setClick(b){let f='';const D=b.dataset;if(D.dl===undefined)sDel=false;
+ if(D.ws){sPick=D.ws;const l=gFound(D.ws);if(l.length){for(const s of l)save.worn[s]=D.ws;save.gact=-1;sfx(l.length===6?'lvl':'pick')}f=`[data-ws="${D.ws}"]`}
+ else if(D.ms){const i=+D.ms;sPick='m'+i;save.worn={...save.gsets[i].w};save.gact=i;sfx('lvl');f=`[data-ms="${i}"]`}
+ else if(b.id==='stAdd'){if(save.gsets.length>=MYSETS)return;let n=1;while(save.gsets.some(c=>c.n==='My set '+n))n++;save.gsets.push({n:'My set '+n,w:{...save.worn}});save.gact=save.gsets.length-1;sPick='m'+save.gact;sfx('lvl');f=`[data-ms="${save.gact}"]`}
+ else if(D.sv){save.gsets[+D.sv].w={...save.worn};save.gact=+D.sv;sfx('pick');f=`[data-ms="${D.sv}"]`}
+ else if(D.dl){const i=+D.dl;if(!sDel){sDel=true;f=`[data-dl="${i}"]`}else{sDel=false;save.gsets.splice(i,1);save.gact=save.gact===i?-1:save.gact>i?save.gact-1:save.gact;sPick='';sfx('pick');f='#gsets [data-scr="#gsets"]'}}
+ else return;
+ store();renderMenu();renderSets();const e=$('#gsets').querySelector(f.replace('#gsets ',''));if(e)e.focus({preventScroll:true})}
 const wepDet=(k,btn)=>`${artBox(k)}<h3>${WP[k].name}</h3><span class="tag">${WTAG[k]||'Weapon'}</span><p>${WP[k].d[0]}</p><p class="wst">${wstat(k)}</p>${btn}`;
 function renderShop(){
  $('#pU').innerHTML=SHOP.map(it=>{const l=U(it.id),mx=l>=it.max,far=!mx&&cost(it)>save.coins;return tile(it.id,it.id,it.name,mx?'<small>Complete</small>':dots(l,it.max),{on:upSel===it.id,c:mx?' mx':far?' far':'',say:mx?'complete':`level ${l} of ${it.max}, ${cost(it)} gold`})}).join('');
@@ -1988,14 +2037,14 @@ function renderShop(){
  const ks=Object.keys(WP);$('#wpk').innerHTML=ks.filter(k=>save.unlock[k]).concat(ks.filter(k=>!save.unlock[k])).map(k=>{const own=!!save.unlock[k];return tile(k,k,WP[k].name,`<small>${own?WTAG[k]||'Weapon':'Locked'}</small>`,{on:wSel===k,col:WP[k].col,c:own?'':' far',say:own?WTAG[k]||'weapon':'locked',top:k===save.start&&own?'<span class="last">Last used</span>':''})}).join('');
  $('#wdet').style.setProperty('--c',WP[wSel].col);$('#wdet').innerHTML=wepDet(wSel,save.unlock[wSel]?`<button class="go" data-go="${wSel}">Start run</button>`:`<button data-toupg="1">Unlock it in Upgrades</button>`);
  setTabs()}
-function setTabs(){if(!upTab)upTab='tU';for(const[t,p]of[['tU','#pU'],['tW','#pW'],['tR','#pR'],['tG','#pG']]){$('#'+t).setAttribute('aria-selected',String(upTab===t));$(p).hidden=upTab!==t}
- const d=$('#udet'),w=upTab==='tW',own=save.unlock[wuSel],need=WP[wuSel].price-save.coins;d.style.setProperty('--c',w?WP[wuSel].col:upTab==='tR'?'#4fc3ff':upTab==='tG'?GSET[gSet].col:'#e5b04c');$('#upg').classList.toggle('gr',upTab==='tG');
- d.innerHTML=upTab==='tR'?relDet():upTab==='tG'?gearDet():!w?powDet():wepDet(wuSel,own?'<button class="go" disabled>Owned</button><span class="need"></span>':`<button class="go" data-unl="${wuSel}" ${need>0?'disabled':''}>Unlock for ${fmtN(WP[wuSel].price)} gold</button><span class="need">${need>0?fmtN(Math.ceil(need))+' gold to go':''}</span>`)}
+function setTabs(){if(!upTab)upTab='tU';for(const[t,p]of[['tU','#pU'],['tW','#pW'],['tR','#pR']]){$('#'+t).setAttribute('aria-selected',String(upTab===t));$(p).hidden=upTab!==t}
+ const d=$('#udet'),w=upTab==='tW',own=save.unlock[wuSel],need=WP[wuSel].price-save.coins;d.style.setProperty('--c',w?WP[wuSel].col:upTab==='tR'?'#4fc3ff':'#e5b04c');
+ d.innerHTML=upTab==='tR'?relDet():!w?powDet():wepDet(wuSel,own?'<button class="go" disabled>Owned</button><span class="need"></span>':`<button class="go" data-unl="${wuSel}" ${need>0?'disabled':''}>Unlock for ${fmtN(WP[wuSel].price)} gold</button><span class="need">${need>0?fmtN(Math.ceil(need))+' gold to go':''}</span>`)}
 function renderSkins(){const ks=Object.keys(SKINS);$('#sCount').textContent=ks.filter(owned).length+' of '+ks.length+' collected';
  $('#ssel').innerHTML=ks.map(k=>{const o=owned(k),eq=save.skin===k,m=MST(k);return`<button class="skt${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}" aria-label="${SKINS[k].name}, ${buffTxt(k)}${m?`, ${m} of 3 mastery stars`:''}, ${eq?'playing':o?'owned':'locked, costs '+SKINS[k].price+' gold'}"><span class="sn">${SKINS[k].name}</span>${m?`<span class="sst">${'\u2605'.repeat(m)}</span>`:''}<small${o?' class="ok"':''}>${eq?'Playing':o?'Owned':fmtN(SKINS[k].price)}</small></button>`}).join('');
  $('#ssel').querySelectorAll('.skt').forEach(t=>{const c=skinPic(t.dataset.skin);c.setAttribute('aria-hidden','true');t.prepend(c)})}
 function renderMenu(){
- $('#mCoins').textContent=$('#uCoins').textContent=$('#sCoins').textContent=fmtN(save.coins)+' gold';
+ $('#mCoins').textContent=$('#uCoins').textContent=$('#gCoins').textContent=$('#sCoins').textContent=fmtN(save.coins)+' gold';
  $('#mBest').textContent=DEBUG?'Debug: nothing is saved':save.best?'Best '+fmt(save.best).replace(/^0(?=\d:)/,''):'';$('#mBoost').textContent=save.boost.length?'Next run: '+save.boost.map(b=>BOOSTS[b][0]).join(', '):'';$('#mRel').textContent=RL(save.relic)?'Relic: '+RELICS[save.relic].name:'';$('#mVer').textContent=$('#gVer').textContent;
  const n=SHOP.filter(it=>U(it.id)<it.max&&cost(it)<=save.coins).length,m=$('#mUp');m.className=n?'hot':'';m.textContent=n?n+' you can afford':SHOP.filter(it=>U(it.id)>=it.max).length+' of '+SHOP.length+' complete';
  $('#mSk').textContent=Object.keys(SKINS).filter(owned).length+' of '+Object.keys(SKINS).length;
@@ -2117,16 +2166,17 @@ let hurry=false;// tapping the chest during the reel plays the rest of the spin 
 let chOpen='';// the chest standing open on the panel
 function boxSet(box){const ch=$('#chest');chOpen='';ch.dataset.box=box;ch.querySelector('svg').innerHTML=chestArt(box);$('#chT').textContent=BOXN[box]+(PRIZES[box]>1?': '+PRIZES[box]+' prizes':'');$('#bChest').textContent='Spin the '+BOXN[box].toLowerCase()}
 // GEAR SPIN (owner's request, dev 0.9.22): pay gold, get a piece from any of the six sets. The piece is rolled, paid and saved before the reel moves, so leaving early loses nothing
-const SPIN_COST=300,spinPool=()=>GIDS.filter(id=>GL(id)<GMAX);let gsp=null,gspFast=false;const spinW=()=>{const a=$('#gsStrip').children;return[a[1].offsetLeft-a[0].offsetLeft,a[0].offsetWidth/2]};// gsp: the spin on screen
+const SPIN_COST=300,spinCost=()=>SPIN_COST*gRound(),spinPool=()=>GIDS.filter(id=>GL(id)<gTop());let gsp=null,gspFast=false;const spinW=()=>{const a=$('#gsStrip').children;return[a[1].offsetLeft-a[0].offsetLeft,a[0].offsetWidth/2]};// gsp: the spin on screen
 const spinRoll=()=>pickR(spinPool().flatMap(id=>GL(id)?[id]:[id,id,id]));
 const gearTile=id=>{const d=prizeTile('gear',id);d.style.setProperty('--c',GSET[gPart(id)[0]].col);d.querySelector('.ric').style.color='';return d};
-function spinBtns(){const n=spinPool().length,need=Math.ceil(SPIN_COST-save.coins),b=$('#bSpin');b.disabled=!!gsp||!n||need>0;b.textContent=!n?'Everything found':need>0?fmtN(need)+' gold to go':`Spin for ${SPIN_COST} gold`;
- $('#gsN').textContent=`${GIDS.filter(id=>GL(id)).length} of ${GIDS.length} pieces found`;$('#gsCoins').textContent=fmtN(save.coins)+' gold'}
+function spinBtns(){const c=spinCost(),top=gTop()-1,need=Math.ceil(c-save.coins),all=GIDS.every(GL),b=$('#bSpin');b.disabled=!!gsp||need>0;b.textContent=!gsp&&need>0?fmtN(need)+' gold to go':`Spin for ${fmtN(c)} gold`;
+ $('#gsFine').textContent=(all?'Any piece of any set, one level stronger. ':'Any piece of any set. New pieces are three times as likely as repeats, and a repeat makes the piece stronger. ')+`When all ${GIDS.length} pieces are at +${top}, they can go up to +${top+3} and a spin costs ${fmtN(c+SPIN_COST)} gold.`;
+ $('#gsN').textContent=all?`${GIDS.filter(id=>GL(id)>top).length} of ${GIDS.length} pieces at +${top}`:`${GIDS.filter(id=>GL(id)).length} of ${GIDS.length} pieces found`;$('#gsCoins').textContent=fmtN(save.coins)+' gold'}
 function openSpin(){const c=$('#gspin .chest');c.className='chest idle';c.style.removeProperty('--c');$('#gsWin').querySelectorAll('.prize,.flash').forEach(e=>e.remove());$('#gsOut').innerHTML='';$('#bSpinW').hidden=true;
  const st=$('#gsStrip');st.innerHTML='';for(let i=0;i<14;i++)st.append(gearTile(pickR(GIDS)));spinBtns();show('#gspin');const[W,H]=spinW();st.style.transform=`translateX(${$('#gsWin').clientWidth/2-6*W-H}px)`;(($('#bSpin').disabled)?$('#gspin .back'):$('#bSpin')).focus()}
-function closeSpin(){gsp=null;fxP=[];fxS=0;renderMenu();show('#upg');$('#bGSpin').focus()}
-function spinGear(){if(gsp||!spinPool().length||save.coins<SPIN_COST)return;
- const id=spinRoll(),[k,s]=gPart(id),had=GSK.filter(q=>GL(k+'-'+q)).length;save.coins-=SPIN_COST;const{l,auto}=gearAdd(id),full=l===1&&had===5;gSlot=s;gSet=k;store();
+function closeSpin(){gsp=null;fxP=[];fxS=0;renderMenu();show('#gear');$('#bGSpin').focus()}
+function spinGear(){if(gsp||save.coins<spinCost())return;const rd=gRound();
+ const id=spinRoll(),[k,s]=gPart(id),had=GSK.filter(q=>GL(k+'-'+q)).length;save.coins-=spinCost();const{l,auto}=gearAdd(id),up=gRound()>rd,full=up||l===1&&had===5;gSlot=s;gSet=k;store();
  const me=gsp={},c=$('#gspin .chest'),rw=$('#gsWin'),st=$('#gsStrip'),nd=rw.querySelector('.cmark i'),N=64,WI=56,RN=RM?.5:4.2,SN=RM?.01:.26,HD=RM?0:.3;gspFast=false;
  rw.querySelectorAll('.prize,.flash').forEach(e=>e.remove());c.className='chest spin';$('#gsOut').innerHTML='';$('#bSpinW').hidden=true;spinBtns();st.innerHTML='';for(let i=0;i<N;i++)st.append(gearTile(i===WI?id:pickR(GIDS)));
  chSnd(.5,t=>{[0,.07,.15].forEach((d,i)=>sBell([84,88,93][i],t+d,.16,.5));sTone('sine',170,60,t,.002,.7,.16)});
@@ -2141,11 +2191,11 @@ function spinGear(){if(gsp||!spinPool().length||save.coins<SPIN_COST)return;
    for(const e of big)e.style.scale='';big=[];for(let j=i-1;j<=i+1;j++){const e=st.children[j];if(!e)continue;const d=Math.abs(j*STEP+HW-x-cw/2)/STEP;if(d<1){e.style.scale=(1+.14*(1-d)).toFixed(3);big.push(e)}}
    if(u>.6&&u<1)sfx('heart',560)}
   if(ph<2||T-ev<SN+HD){requestAnimationFrame(f);return}
-  spinWin(id,l,auto,full,win)};requestAnimationFrame(f)}
+  spinWin(id,l,auto,full,win,up)};requestAnimationFrame(f)}
 // the piece pops out in its set's colour; the sixth piece of a set gets the biggest celebration
-function spinWin(id,l,auto,full,tile){const[k,s]=gPart(id),x=GSET[k],c=$('#gspin .chest'),rw=$('#gsWin'),sp=CEL[full?'skin':l>1?'up':'relic'],col=[x.col,'#fff6dc',x.col],P=document.createElement('div');gsp=null;
+function spinWin(id,l,auto,full,tile,up){const[k,s]=gPart(id),x=GSET[k],c=$('#gspin .chest'),rw=$('#gsWin'),sp=CEL[full?'skin':l>1?'up':'relic'],col=[x.col,'#fff6dc',x.col],P=document.createElement('div');gsp=null;
  c.style.setProperty('--c',x.col);c.className='chest open cel-gear';P.className='prize';P.innerHTML=BURST;tile.style.scale='';P.append(tile);rw.append(P);rw.insertAdjacentHTML('beforeend','<i class="flash"></i>');
- $('#gsOut').innerHTML=`<small>${full?'Set complete: ':''}${x.name}${l>1?', found again':''}</small><b>${gName(id)}${gPlus(l)}</b><span>${GSLOT[s][0]}, ${gStat(id,l)}${save.worn[s]===k?'. '+(auto?'Now worn':'You wear this'):''}</span>`;
+ $('#gsOut').innerHTML=`<small>${up?'Every piece at +'+(gTop()-4)+': ':full?'Set complete: ':''}${x.name}${l>1?', found again':''}</small><b>${gName(id)}${gPlus(l)}</b><span>${GSLOT[s][0]}, ${gStat(id,l)}${save.worn[s]===k?'. '+(auto?'Now worn':'You wear this'):''}</span>${up?`<span>Pieces can now reach +${gTop()-1}. Spins cost ${fmtN(spinCost())} gold.</span>`:''}`;
  const w=$('#bSpinW');w.hidden=save.worn[s]===k;w.dataset.id=id;chSlam(.5);sfx('chest');if(full)chLegTune();else sfx('lvl');if(navigator.vibrate)try{navigator.vibrate(full?[60,40,120]:35)}catch(e){}
  const r=rw.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2;if(!RM){fxS=sp.sh;for(let i=0;i<sp.rings;i++)fxP.push({k:'r',x:X,y:Y,r:sp.d*.42+i*34,c:col[i%3],L:.75,t:-i*.1});if(full)fxP.push({k:'b',x:X,y:Y,r:150,c:x.col,L:1.5,t:0})}
  fxAdd('s',sp.n,X,Y,{v:sp.d*2,g:420,dr:2.6,r:3,L:1.1,c:col});if(full)fxAdd('f',80,X,Y,{v:900,sp:2.6,g:520,dr:1.6,r:5,L:2.8,c:[...col,'#ffd27a'],del:.15});spinBtns();$('#bSpin').disabled?$('#gspin .back').focus():$('#bSpin').focus()}
@@ -4868,11 +4918,13 @@ $('#bSetBack').onclick=closeSets;$('#bPSet').onclick=openSets;
 const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.closest('.ov');// read before renderMenu replaces b
  if(b.id==='bStart'){openMaps();return}
  if(b.dataset.map||b.dataset.fz){save.map=b.dataset.map||b.dataset.fz;save.fz=b.dataset.fz?1:0;store();openWeps();return}
- if(b.dataset.sel){const k=b.dataset.sel;if(ov.id==='wpick')wSel=k;else if(upTab==='tW')wuSel=k;else if(upTab==='tR')rSel=k;else if(upTab==='tG')gSet=k;else upSel=k;renderShop();$(`#${ov.id} [data-sel="${k}"]`).focus();return}
+ if(b.dataset.sel){const k=b.dataset.sel;if(ov.id==='wpick')wSel=k;else if(ov.id==='gear')gSet=k;else if(upTab==='tW')wuSel=k;else if(upTab==='tR')rSel=k;else upSel=k;renderShop();$(`#${ov.id} [data-sel="${k}"]`).focus();return}
  if(b.id==='bGSpin'){openSpin();return}
- if(b.dataset.slot){gSlot=b.dataset.slot;if(save.worn[gSlot])gSet=save.worn[gSlot];renderShop();$(`#upg [data-slot="${gSlot}"]`).focus();return}
+ if(b.dataset.slot){gSlot=b.dataset.slot;if(save.worn[gSlot])gSet=save.worn[gSlot];renderShop();$(`#gear [data-slot="${gSlot}"]`).focus();return}
  if(b.classList.contains('back')&&ov.id==='wpick'){openMaps();return}
  if(b.dataset.go){save.start=b.dataset.go;store();sfx('lvl');start();return}
+ if(ov.id==='gsets'&&b.closest('.two')){setClick(b);return}
+ if(b.dataset.scr){buyPick=null;buyMsg='';renderMenu();show(b.dataset.scr);if(b.dataset.scr==='#gsets'){sPick='';sDel=false;renderSets()}$(`${b.dataset.scr} [data-scr="${b.dataset.scr}"]`).focus();return}
  if(b.getAttribute('role')==='tab'){upTab=b.id;setTabs();ov.scrollTop=0;b.focus();return}
  if(b.dataset.toupg){upTab='tW';wuSel=wSel;setTabs();show('#upg');$('#tW').focus();return}
  if(b.id==='bSet'){openSets();return}
@@ -4890,8 +4942,9 @@ const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.c
  else if(b.dataset.gw){const[k,s]=gPart(b.dataset.gw);if(save.worn[s]===k)delete save.worn[s];else save.worn[s]=k;sfx('pick');focus=`[data-gw="${b.dataset.gw}"]`}
  else if(b.dataset.gall){const k=b.dataset.gall;for(const s of GSK)if(GL(k+'-'+s))save.worn[s]=k;sfx('lvl');focus=`#gP [data-sel="${k}"]`}
  store();renderMenu();const f=focus&&$(focus);(f&&!f.disabled?f:ov.querySelector('.back')||$('#bStart')).focus()};
-for(const id of['#menu','#upg','#skins','#mpick','#wpick'])$(id).addEventListener('click',menuClick);
+for(const id of['#menu','#upg','#skins','#gear','#gsets','#mpick','#wpick'])$(id).addEventListener('click',menuClick);
 {const ss=$('#ssel');ss.addEventListener('pointerover',previewOn);ss.addEventListener('focusin',previewOn);ss.addEventListener('pointerleave',()=>{const f=document.activeElement;if(f&&ss.contains(f)&&f.dataset.skin)previewSkin=f.dataset.skin;else previewSkin=null;showSkinLabel()});ss.addEventListener('focusout',e=>{if(!ss.contains(e.relatedTarget))previewOff()})}
+$('#stD').addEventListener('input',e=>{if(e.target.id!=='stI')return;const i=+sPick.slice(1),v=e.target.value.trim().slice(0,16)||'My set '+(i+1);save.gsets[i].n=v;store();$(`#stM [data-ms="${i}"] .nm`).textContent=v});$('#stD').addEventListener('keydown',e=>{if(e.target.id!=='stI')return;e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')e.target.blur()});// typing a name must not trigger the game's keys
 $('#gspin .back').onclick=closeSpin;$('#bSpin').onclick=e=>{e.stopPropagation();spinGear()};$('#bSpinW').onclick=e=>{const[k,s]=gPart(e.currentTarget.dataset.id);save.worn[s]=k;store();sfx('pick');e.currentTarget.hidden=true;$('#gsOut span').textContent+='. Now worn';$('#bSpin').focus()};$('#gspin .chest').addEventListener('pointerdown',()=>{if(gsp)gspFast=true;$('#gspin .chest').classList.toggle('hurry',!!gsp)});
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.tc');if(b)choose(+b.dataset.i)});
 $('#bLoot').onclick=e=>{e.stopPropagation();lootEnd()};$('#loot').addEventListener('click',lootSkip);
